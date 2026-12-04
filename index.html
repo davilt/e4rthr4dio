@@ -140,6 +140,7 @@ html.miku #pod .hl .st{transform-box:fill-box;transform-origin:50% 0}html.miku #
 #pod .eq{margin-top:auto;width:70px;display:flex;gap:2px;align-items:flex-end;height:6px}#pod .eq i{flex:1;background:var(--c);height:1px;opacity:.7}
 #pod.live .eq i{animation:eq .7s ease-in-out infinite alternate}#pod.live .eq i:nth-child(2){animation-delay:-.2s}#pod.live .eq i:nth-child(3){animation-delay:-.45s}#pod.live .eq i:nth-child(4){animation-delay:-.1s}#pod.live .eq i:nth-child(5){animation-delay:-.35s}
 @keyframes eq{from{height:1px}to{height:6px}}
+#pod.real .eq i{animation:none}
 #pod button{position:absolute;width:18px;height:18px;min-height:0;padding:0;border:1px solid var(--dim);border-radius:50%;background:rgba(var(--dk),.9);box-shadow:none;color:var(--tx);font-size:7px;line-height:1;display:grid;place-items:center}
 #pod .d.y{color:#e12885;border-color:#e12885;text-shadow:0 0 5px #e12885}#pod button:hover{color:#fff;border-color:var(--m);box-shadow:none}
 #pod .a{left:11px;top:60px}#pod .u{left:34px;top:64px}#pod .c{left:56px;top:58px;width:28px;height:28px;font-size:10px;border-color:var(--c)}#pod .d{left:88px;top:64px}#pod .b{left:111px;top:60px}
@@ -169,7 +170,7 @@ html,body{width:100%}
 #menu .gl{justify-content:center}#menu .gl>span{flex:0 0 auto}
 #menu select{text-align:center;text-align-last:center}
 #menu #am{text-align:center}
-#menu #sl{grid-column:1/-1}
+
 #menu #dl,#menu #lk{grid-column:1/-1}#menu #dl{font-weight:700;letter-spacing:.06em;border-color:var(--c)}#menu #dl:disabled{opacity:.6;cursor:default}
 #lk{display:flex;justify-content:center;gap:14px;font-size:10px;letter-spacing:.08em;padding-top:2px}#lk a{color:var(--dim);text-decoration:underline;text-underline-offset:2px}#lk a:hover{color:var(--tx)}
 #menu #pro{font-weight:700;letter-spacing:.08em;border-color:var(--c)}#menu #rm:empty{display:none}
@@ -194,6 +195,9 @@ html,body{width:100%}
 @keyframes ilc2{0%,100%{clip-path:inset(0 0 100% 0)}24%{clip-path:inset(55% 0 10% 0)}27%{clip-path:inset(0 0 100% 0)}61%{clip-path:inset(5% 0 70% 0)}63%{clip-path:inset(0 0 100% 0)}91%{clip-path:inset(40% 0 25% 0)}94%{clip-path:inset(0 0 100% 0)}}
 @media(min-width:560px){#ioslink{width:116px;height:42px}#ioslink pre{transform:scale(.4)}}
 @media(prefers-reduced-motion:reduce){#ioslink,#ioslink pre::before,#ioslink pre::after{animation:none}}
+/* iPhone Duo (and any iPhone held sideways): the Dynamic Island and status bar run down a side edge.
+   Keep the search and top buttons clear of it; the insets are 0 wherever the island is at the top. */
+#top{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
 </style></head><body>
 <canvas id="rain"></canvas>
 <canvas id="g"></canvas>
@@ -209,7 +213,7 @@ html,body{width:100%}
 █████   ▓██▓  ▒████░        █░  ░█ █      █     </pre></a>
 <div id="top"><h1><span id="lgo">E4RTH R4DIO</span></h1><input id="q" placeholder="se4rch ind3x" data-i18n-attr="placeholder:search" autocomplete="off"><button id="rnd" title="Shuffle" aria-label="Shuffle" data-i18n-attr="title:shuffle,aria-label:shuffle"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><button id="fav" title="Favorites" aria-label="Favorites" data-i18n-attr="title:favorites,aria-label:favorites"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button><button id="hb" title="History" aria-label="History" data-i18n-attr="title:history,aria-label:history"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button><button id="gb" title="Genre" aria-label="Genre filter" aria-haspopup="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></button><button id="pt" class="on" title="Show or hide the station list" aria-label="Show or hide the station list" data-i18n-attr="title:togglePanel,aria-label:togglePanel"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button></div>
 <div id="gpop" role="menu"><div class="gh" data-i18n="genre">Genre</div><div id="gc"></div></div>
-<div id="menu"><button id="ix" title="Random incoming transmissions" data-i18n-attr="title:interceptTip">Intercept: ON</button><button id="ar">Rotation: ON</button><button id="pf">Graphics: AUTO</button><button id="hp">Haptics: ON</button><button id="rx">Audio reactive: OFF</button><button id="sb">Satellite: OFF</button><button id="pb">Mini player: OFF</button><button id="th"></button><button id="sl">Sleep timer: OFF</button><label class="gl"><span data-i18n="dotGlow">Intensity</span> <input id="glw" type="range" min="0" max="100" value="35" aria-label="Intensity" data-i18n-attr="aria-label:dotGlow"></label><label class="gl"><span data-i18n="language">Language</span> <select id="lg" aria-label="Language" data-i18n-attr="aria-label:language"></select></label><button id="ic" hidden></button><button id="pro" hidden></button><button id="apl" hidden>Sign in with Apple</button><div id="am"></div><button id="dl" hidden></button><div id="lk"><a href="https://e4rth.net/support" target="_blank" rel="noopener" data-i18n="lnkSupport">Support</a><a href="https://e4rth.net/privacy" target="_blank" rel="noopener" data-i18n="lnkPrivacy">Privacy</a><a href="https://e4rth.net/terms" target="_blank" rel="noopener" data-i18n="lnkTerms">Terms</a></div></div>
+<div id="menu"><button id="ix" title="Random incoming transmissions" data-i18n-attr="title:interceptTip">Intercept: ON</button><button id="ar">Rotation: ON</button><button id="pf">Graphics: AUTO</button><button id="rx">Audio reactive: OFF</button><button id="sb">Satellite: OFF</button><button id="pb">Mini player: OFF</button><button id="th"></button><button id="sl">Sleep timer: OFF</button><label class="gl"><span data-i18n="dotGlow">Intensity</span> <input id="glw" type="range" min="0" max="100" value="35" aria-label="Intensity" data-i18n-attr="aria-label:dotGlow"></label><label class="gl"><span data-i18n="language">Language</span> <select id="lg" aria-label="Language" data-i18n-attr="aria-label:language"></select></label><button id="ic" hidden></button><button id="pro" hidden></button><button id="apl" hidden>Sign in with Apple</button><div id="am"></div><button id="dl" hidden></button><div id="lk"><a href="https://e4rth.net/support" target="_blank" rel="noopener" data-i18n="lnkSupport">Support</a><a href="https://e4rth.net/privacy" target="_blank" rel="noopener" data-i18n="lnkPrivacy">Privacy</a><a href="https://e4rth.net/terms" target="_blank" rel="noopener" data-i18n="lnkTerms">Terms</a></div></div>
 <div id="pw" role="dialog" aria-modal="true"><div class="pwc"><h3 data-i18n="proTitle">E4RTH R4DIO M4X</h3><p data-i18n="proTag">One-time purchase. No subscription.</p><ul><li data-i18n="proF1">Alternate app icons</li><li data-i18n="proF2">Spaceship mini player controls</li><li data-i18n="proF3">Audio-reactive glow, satellites and visualizer</li><li data-i18n="proF4">All genre filters</li><li data-i18n="proF5">Unlimited favorites</li><li data-i18n="proF6">Red colorway</li></ul><button id="pwb"></button><button id="pwr" data-i18n="proRestore">Restore purchase</button><button id="pwx" data-i18n="proClose">Not now</button><p id="pwm"></p></div></div>
 <div id="ip" role="dialog" aria-modal="true"><div class="pwc"><h3 data-i18n="appIcon">App icon</h3><div id="ig"></div><button id="ipx" data-i18n="proClose">Not now</button></div></div>
 <div id="tn" aria-hidden="true"><div class="tt" data-i18n="ttyTitle">tty0 // TUNING</div><pre><span id="tnn"></span>
@@ -676,13 +680,15 @@ function frame(t){
   if(drag&&t-lastAct>3000)drag=null;
   if(autoRot&&!drag&&!tween&&t-lastAct>2500)rot[0]+=dt*7/Math.sqrt(k);
   if(!drag&&!tween&&(vel[0]||vel[1])){   // momentum after a flick
-    rot[0]+=vel[0]*dt;rot[1]=Math.max(-85,Math.min(85,rot[1]+vel[1]*dt));const f=Math.pow(.06,dt);vel[0]*=f;vel[1]*=f;lastAct=t;if(Math.abs(vel[0])+Math.abs(vel[1])<1.5)vel=[0,0]}
+    rot[0]+=vel[0]*dt;rot[1]=Math.max(-85,Math.min(85,rot[1]+vel[1]*dt));spinTick(Math.hypot(vel[0],vel[1])*dt);const f=Math.pow(.06,dt);vel[0]*=f;vel[1]*=f;lastAct=t;if(Math.abs(vel[0])+Math.abs(vel[1])<1.5)vel=[0,0]}
   if(tween){const p=Math.min(1,(t-tween.t0)/tween.d),e=1-Math.pow(1-p,3);rot=[tween.a[0]+(tween.b[0]-tween.a[0])*e,tween.a[1]+(tween.b[1]-tween.a[1])*e];if(p>=1)tween=null}
   proj.scale(base*k).rotate([rot[0],rot[1]]);
-  const wantA=reactOn||satOn||csOn,canR=wantA&&au===B&&!!an;
+  const ct=au?au.currentTime:0;if(ct!==auCT){auCT=ct;auMv=t}
+  sndOn=live&&!!au&&!au.paused&&t-auMv<700;   // something is actually coming out: not paused, tuning, buffering or stalled
+  const wantA=true,canR=au===B&&!!an;
   if(canR&&live){an.getByteFrequencyData(fft);let tot=0;for(let i=0;i<24;i++)tot+=fft[i];if(tot>0){vzNz=t;vizFake=false}else if(t-vzNz>2500)vizFake=true}else vzNz=t;   // a stream the browser won't let us analyse reads as pure silence: fall back to the simulated bars
-  realOn=canR&&!vizFake;
-  if(wantA&&live){
+  realOn=canR&&!vizFake&&sndOn;
+  if(sndOn){
     let l=0,hit=false;
     if(realOn){   // auto-gain: scale to the loudest recent level so quiet and loud stations both swing the full range
       let sm=0,bs=0;for(let i=1;i<12;i++)sm+=fft[i];for(let i=1;i<5;i++)bs+=fft[i];
@@ -702,7 +708,7 @@ function frame(t){
   const gR=proj.scale(),gT=proj.translate(),gx=gT[0],gy=gT[1],ea=0;   // the earth itself breathes with the music
   ctx.beginPath();path(sphere);ctx.fillStyle='rgba('+TH.dk+',.92)';ctx.shadowColor=TH.c;ctx.shadowBlur=QL>=3?8:QL>=1?14+dl*20+bt*16:28+dl*40+bt*34;ctx.fill();ctx.shadowBlur=0;
   ctx.lineWidth=1.2+bt*2.6+dl*.8;ctx.strokeStyle=bt>.5?TH.m:TH.c;ctx.stroke();
-  if(QL<2){ctx.beginPath();path(grat);ctx.lineWidth=.5;ctx.strokeStyle='rgba('+TH.cr+',.14)';ctx.stroke()}
+  if(QL<2||GFX!=='perf'){ctx.beginPath();path(grat);ctx.lineWidth=.5;ctx.strokeStyle='rgba('+TH.cr+',.14)';ctx.stroke()}
   if(land){
     ctx.beginPath();path(land);ctx.fillStyle='rgba('+TH.mr+','+'.06'+')';ctx.fill();ctx.lineWidth=.8;ctx.strokeStyle='rgba('+TH.cr+',.8)';ctx.stroke();
     if(stateLines&&QL<2){ctx.beginPath();path(stateLines);ctx.lineWidth=.6;ctx.strokeStyle='rgba('+TH.cr+','+Math.min(.5,.12+.16*(k-.7))+')';ctx.stroke()}
@@ -723,7 +729,7 @@ function frame(t){
   if(k>1.5&&clus.length){ctx.fillStyle=TH.m;for(const q of clus){if(q.x*cx+q.y*cy+q.z*cz<.02)continue;const p=proj([q.lon,q.lat]);if(p)ctx.fillRect(p[0]-1.5,p[1]-1.5,3,3)}}
   if(hovCl&&hovCl.x*cx+hovCl.y*cy+hovCl.z*cz>.02){const p=proj([hovCl.lon,hovCl.lat]);if(p){ctx.strokeStyle='#e12885';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p[0],p[1],7,0,7);ctx.stroke()}}
   if(sel&&d3.geoDistance(sel,c)<1.5){const p=proj(sel),r=8+6*((t/600)%1);ctx.strokeStyle='#e12885';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p[0],p[1],5,0,7);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,'+(1-(t/600)%1)+')';ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.stroke()}
-  rain(t);viz(t);barAscii(t);governor(performance.now()-w0);requestAnimationFrame(frame);
+  rain(t);viz(t);barAscii(t);podEq();governor(performance.now()-w0);requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
@@ -748,8 +754,8 @@ function barAscii(t){
   bgx.globalAlpha=1;
 }
 function viz(t){
-  const w=220,h=64;vc.clearRect(0,0,w,h);vc.fillStyle=live?TH.m:TH.dim;
-  for(let i=0;i<22;i++){const a=live?(realOn?Math.max(3,Math.min(h,fft[i+1]/255*h*Math.min(2.6,.85/lvPk))):(.25+.75*Math.abs(Math.sin(t/180+i*.9)*Math.sin(t/410+i*1.7)))*h):3;vc.fillRect(i*10,h-a,7,a)}
+  const w=220,h=64;vc.clearRect(0,0,w,h);vc.fillStyle=sndOn?TH.m:TH.dim;
+  for(let i=0;i<22;i++){const a=sndOn?(realOn?Math.max(3,Math.min(h,fft[i+1]/255*h*Math.min(2.6,.85/lvPk))):(.25+.75*Math.abs(Math.sin(t/180+i*.9)*Math.sin(t/410+i*1.7)))*h):3;vc.fillRect(i*10,h-a,7,a)}
 }
 
 /* ---------- interaction ---------- */
@@ -760,7 +766,7 @@ cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);pinch=0;drag=nu
 cv.addEventListener('pointermove',e=>{
   if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[e.clientX,e.clientY]);
   if(ptrs.size==2){const d=pd();if(pinch)k=Math.max(.7,Math.min(KMAX,k*d/pinch));pinch=d;lastAct=performance.now();return}
-  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.m+=Math.abs(dx)+Math.abs(dy);const d0=dx*.35/k,d1=-dy*.35/k,mt=Math.max(4,e.timeStamp-mvT);mvT=e.timeStamp;vel=[vel[0]*.4+d0/mt*1000*.6,vel[1]*.4+d1/mt*1000*.6];rot[0]+=d0;rot[1]=Math.max(-85,Math.min(85,rot[1]+d1));lastAct=performance.now();return}
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.m+=Math.abs(dx)+Math.abs(dy);const d0=dx*.35/k,d1=-dy*.35/k,mt=Math.max(4,e.timeStamp-mvT);mvT=e.timeStamp;vel=[vel[0]*.4+d0/mt*1000*.6,vel[1]*.4+d1/mt*1000*.6];rot[0]+=d0;rot[1]=Math.max(-85,Math.min(85,rot[1]+d1));spinTick(Math.hypot(d0,d1));lastAct=performance.now();return}
   if(e.timeStamp-hvT<45)return;hvT=e.timeStamp;const ll=proj.invert(ptr(e));hoverF=null;let n='-';
   if(ll&&inGlobe(ptr(e))){for(const f of feats)if(d3.geoContains(f,ll)){hoverF=f;n=f.properties.name;break}}
   $('ctry').textContent=n;
@@ -1020,7 +1026,12 @@ $('rnd').onclick=()=>{haptic('heavy');if(!stations.length){noData();return}const
 /* ---------- audio ---------- */
 const mkAudio=c=>{const e=new Audio();e.setAttribute('playsinline','');e.preload='none';e.volume=1;if(c)e.crossOrigin='anonymous';return e};
 const A=mkAudio(false),B=mkAudio(true);let au=A;   // A: plain playback. B: CORS-enabled, feeds the analyser
-let satOn=false,csOn=false,reactOn=false,glowK=.35,an=null,fft=new Uint8Array(128),realOn=false,lvlS=0,lvPk=.2,lvMn=0,bsAvg=0,beat=0,lastBt=0,simBt=0,rips=[],bGraph=false,vizFake=false,vzNz=0;const corsBad=new Set();
+let satOn=false,csOn=false,reactOn=false,glowK=.35,an=null,fft=new Uint8Array(128),realOn=false,lvlS=0,lvPk=.2,lvMn=0,bsAvg=0,beat=0,lastBt=0,simBt=0,rips=[],bGraph=false,vizFake=false,vzNz=0,sndOn=false,auCT=-1,auMv=0;
+/* stations whose servers block audio analysis, remembered so they start straight on the plain path next time */
+const corsBad=new Set((()=>{try{return JSON.parse(localStorage.getItem('ng_cors')||'[]')}catch(e){return[]}})());
+/* analyse every station on computers; on phones only when an effect needs it, since browsers there silence analysed audio once the screen locks */
+const ANA_ALL=!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+function corsMark(id){corsBad.add(id);try{localStorage.setItem('ng_cors',JSON.stringify([...corsBad].slice(-2000)))}catch(e){}}
 try{const g=localStorage.getItem('ng_glow');if(g!==null)glowK=Math.min(1,Math.max(0,+g)||0);reactOn=localStorage.getItem('ng_react')==='on';satOn=localStorage.getItem('ng_sat')==='on'}catch(e){}
 function initGraph(){if(bGraph)return true;if(!ac)return false;try{const src=ac.createMediaElementSource(B);an=ac.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.5;src.connect(an);an.connect(ac.destination);bGraph=true}catch(e){an=null}return bGraph}
 let hlsI=null;const isHlsS=s=>s.h||/\.m3u8(\?|$)/i.test(s.u);
@@ -1033,7 +1044,7 @@ function setSrc(el,s){
     hlsI.loadSource(s.u);hlsI.attachMedia(el);
   }else el.src=s.u;
 }
-function pickEl(s){killHls();const want=((reactOn||satOn||csOn)&&!corsBad.has(s.id)&&initGraph())?B:A;if(au!==want){const o=au;au=want;o.pause();o.removeAttribute('src');o.load()}}
+function pickEl(s){killHls();const want=((ANA_ALL||reactOn||satOn||csOn)&&!corsBad.has(s.id)&&initGraph())?B:A;if(au!==want){const o=au;au=want;o.pause();o.removeAttribute('src');o.load()}}
 function playOn(el,s){killHls();const o=au;au=el;o.pause();o.removeAttribute('src');o.load();setSrc(au,s);au.play().catch(()=>{})}
 let ac=null;
 function tuneNoise(v){
@@ -1064,7 +1075,7 @@ function skip(why){
 const onPlaying=function(){if(this!==au)return;haptic('success');rxNote();if('mediaSession' in navigator)navigator.mediaSession.playbackState='playing';clearTimeout(wd);setStatus('LIVE',true);tries=0;tuneEnd(true);if(!histDone&&cur){histDone=true;addHist(cur);metaStart()}};
 const onWaiting=function(){if(this===au)setStatus('BUFFER',false)};
 const onError=function(){if(this!==au||!au.getAttribute('src'))return;haptic('err');
-  if(au===B&&cur){corsBad.add(cur.id);playOn(A,cur);return}   // stream blocks analysis: play it plainly instead
+  if(au===B&&cur){corsMark(cur.id);playOn(A,cur);return}   // stream blocks analysis: play it plainly instead
   clearTimeout(wd);skip('DEAD')};
 [A,B].forEach(e=>{e.onplaying=onPlaying;e.onwaiting=onWaiting;e.onerror=onError});
 $('play').onclick=()=>{
@@ -1098,9 +1109,11 @@ const FREE_FAVS=5,favFull=()=>!isPro()&&favs.length>=FREE_FAVS;   // free: 5 fav
 const genreLocked=k=>k!==null&&!FREE_G.has(k)&&!isPro();
 function post(m){try{NATIVE&&NATIVE.postMessage(m)}catch(e){}}
 /* ---------- haptics ---------- */
-let HAP=true,lastHap=0;try{HAP=localStorage.getItem('ng_hap')!=='off'}catch(e){}
-const HP={tick:[6],select:[9],light:[12],medium:[22],heavy:[40],success:[12,45,24],warn:[28,50,28],err:[40,60,40,60,40]};
-let hapLab=null;
+const HAP=true;let lastHap=0;
+const HP={detent:[4],tick:[6],select:[9],light:[12],medium:[22],heavy:[40],success:[12,45,24],warn:[28,50,28],err:[40,60,40,60,40]};
+let hapLab=null,spinAcc=0,spinT=0;
+/* globe detents: one click per step of rotation (drag and the coast after a flick), scaled by zoom so a swipe feels the same at any zoom */
+function spinTick(deg){spinAcc+=deg*k;if(spinAcc<12)return;spinAcc%=12;const t=performance.now();if(t-spinT<45)return;spinT=t;haptic('detent')}
 function haptic(k){
   if(!HAP)return;const t=performance.now();if(t-lastHap<28&&k==='tick')return;lastHap=t;k=k||'tick';
   if(NATIVE){post({type:'haptic',kind:k});return}
@@ -1156,8 +1169,6 @@ const pfLabel=()=>$('pf').textContent=T('gfx')+': '+T({perf:'gfxPerf',auto:'gfxA
 function applyGfx(){QMIN=GFX==='perf'?2:QBASE;QMAX=GFX==='qual'?0:3;QL=GFX==='qual'?0:GFX==='perf'?Math.max(QL,2):QBASE;fEma=6;qUp=0;qDn=0;resize();pfLabel()}
 try{const g=localStorage.getItem('ng_gfx');if(g==='perf'||g==='qual')GFX=g}catch(e){}
 if(GFX!=='auto')applyGfx();pfLabel();
-const hpLabel=()=>$('hp').textContent=T('hap')+': '+T(HAP?'on':'off');hpLabel();
-$('hp').onclick=()=>{HAP=!HAP;try{localStorage.setItem('ng_hap',HAP?'on':'off')}catch(e){}hpLabel();if(HAP)haptic('success')};
 $('pf').onclick=()=>{GFX={auto:'perf',perf:'qual',qual:'auto'}[GFX];try{localStorage.setItem('ng_gfx',GFX)}catch(e){}applyGfx()};
 const rGain=()=>.575;   // fixed reactive sensitivity (the old slider at 5%)
 const lk=()=>isPro()?'':' '+T('proLock');
@@ -1367,11 +1378,18 @@ $('sl').onclick=()=>{
   sleepEnd=Date.now()+nx*60000;clearInterval(sleepT);sleepT=setInterval(sleepTick,1000);slLabel();post({type:'sleep',end:sleepEnd})};
 slLabel();
 const podEl=$('pod'),pbLabel=()=>$('pb').textContent=T('miniPlayer')+': '+T(podOn?'on':'off');
+let podEqI=null;
+function podEq(){   // the mini player's five bars follow the real spectrum when it can be read
+  if(!podOn)return;const r=realOn,was=podEl.classList.contains('real');podEqI=podEqI||podEl.querySelectorAll('.eq i');
+  if(!r){if(was){podEl.classList.remove('real');podEqI.forEach(e=>e.style.height='')}return}   // back to the stylesheet (flat, or the bounce while playing)
+  if(!was)podEl.classList.add('real');const n=podEqI.length;
+  for(let i=0;i<n;i++){const v=fft[1+Math.floor(i*20/n)]/255;podEqI[i].style.height=(1+Math.min(5,v*v*7)).toFixed(1)+'px'}
+}
 function podTick(){
   if(!podOn)return;
   podEl.querySelector('.l1').textContent=cur?cur.n:T('noSignal');
   podEl.querySelector('.l2').textContent=track?'\u266A '+track:T(SK[stCode]||'stIdle');
-  podEl.classList.toggle('live',!!live);
+  podEl.classList.toggle('live',sndOn);
   {const y=!!cur&&favs.includes(cur.id),h=$('pd');h.classList.toggle('y',y);h.innerHTML=y?'&#9829;':'&#9825;'}
   $('pc').innerHTML=au&&!au.paused?'&#10074;&#10074;':'&#9654;';
 }
@@ -1525,7 +1543,7 @@ function applyLang(){
   const de=document.documentElement;de.lang=lang;de.classList.toggle('rtl',lang==='ar');
   document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=T(e.dataset.i18n)});
   document.querySelectorAll('[data-i18n-attr]').forEach(e=>e.dataset.i18nAttr.split(',').forEach(p=>{const a=p.split(':');e.setAttribute(a[0],T(a[1]))}));
-  ixLabel();arLabel();pfLabel();hpLabel();rxLabel();sbLabel();pbLabel();slLabel();rxNote();renderAcct();proUI();thLabel();dlLabel();
+  ixLabel();arLabel();pfLabel();rxLabel();sbLabel();pbLabel();slLabel();rxNote();renderAcct();proUI();thLabel();dlLabel();
   setCnt(cntK,cntV);$('st').textContent=T(SK[stCode]||'stIdle');
   renderGenres();gbLabel();if(activeGenre!==null)titleGenre(GN(activeGenre));
   renderTrack();
@@ -1732,6 +1750,7 @@ function virusTick(t,hit,lv){
 function bandVal(o,i,n,t,lv,real){
   let v;
   if(real){const idx=1+Math.floor(i*Math.min(64,fft.length-1)/n);v=Math.min(1,fft[idx]/255*1.25)}
+  else if(!lv)v=0;
   else v=Math.max(0,Math.min(1,(.35+.4*Math.sin(t/230+i*.6)*Math.sin(t/710+i*.23))*(.5+lv)+Math.random()*.12));
   const p=o.sv[i]||0;return o.sv[i]=v>p?v:p-.04;
 }
@@ -1743,7 +1762,7 @@ function drawViz(o,t,lv,real){
     out=L.join('\n');
   }else if(o.vt==='scope'){
     const g=[];for(let y=0;y<r;y++)g.push(Array(n).fill(' '));
-    const mid=(r-1)/2,amp=(.2+lv*.8)*mid;
+    const mid=(r-1)/2,amp=(real||lv?.2+lv*.8:0)*mid;
     for(let x=0;x<n;x++){const y=Math.round(mid+amp*Math.sin(x*.42+t/120)*Math.sin(x*.11+t/430));g[Math.max(0,Math.min(r-1,y))][x]='*';if(g[Math.round(mid)][x]===' ')g[Math.round(mid)][x]='-'}
     out=g.map(a=>a.join('')).join('\n');
   }else if(o.vt==='hz'){
@@ -2177,11 +2196,11 @@ function frame(t){
   if(t-last<28)return;   // ~30fps cap for the .exe layer and visualizer
   const dt=Math.min(.1,(t-last)/1000||.016);last=t;
   const fi=F();if(fi!==frame.fi){frame.fi=fi;layer.style.setProperty('--csi',fi.toFixed(2))}
-  const isLive=typeof live!=='undefined'&&live,real=isLive&&typeof realOn!=='undefined'&&realOn;
-  const lv=real?lvlS:.35+.3*Math.abs(Math.sin(t/190)*Math.sin(t/520));
+  const isLive=typeof sndOn!=='undefined'&&sndOn,real=isLive&&typeof realOn!=='undefined'&&realOn;
+  const lv=real?lvlS:isLive?.35+.3*Math.abs(Math.sin(t/190)*Math.sin(t/520)):0;   // silent: everything settles
   let hit=false;
   if(real){const b=beat;if(b>prevB+.4)hit=true;prevB=b;if(!hit&&t-lastHit>800)hit=true}   // the page's own beat detector, with a steady pulse when it goes quiet
-  else if(t-simT>560){simT=t;hit=true}        // streams the browser won't let us analyse: steady pulse instead
+  else if(isLive&&t-simT>560){simT=t;hit=true}        // streams the browser won't let us analyse: steady pulse instead
   if(hit){const d=t-lastHit;if(d>250&&d<1500)bpmS=bpmS?bpmS*.7+60000/d*.3:60000/d;lastHit=t}
   if(on)exeFrame(t,dt,lv,real,hit);
   if(vmode!=='off')vizFrame(t,dt,lv,real,hit);
