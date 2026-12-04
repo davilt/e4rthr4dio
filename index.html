@@ -7,19 +7,6 @@
 :root{--c:#00ff41;--m:#b6ffc8;--bg:#000000;--dim:#0b7a2a;--cr:0,255,65;--mr:182,255,200;--dk:0,12,3;--bk:#020a03;--bk2:#031a08;--hd:#0a3a14;--tn:0,70,22;--tx:var(--c)}
 html.miku{--c:#86cecb;--m:#bec8d1;--dim:#137a7f;--cr:134,206,203;--mr:190,200,209;--dk:8,16,17;--bk:#0b0e0f;--bk2:#14191a;--hd:#373b3e;--tn:19,122,127;--tx:#e12885}
 html.red{--c:#ff0000;--m:#ff3b30;--dim:#8a0000;--cr:255,0,0;--mr:255,59,48;--dk:8,0,0;--bk:#050000;--bk2:#120000;--hd:#2e0000;--tn:70,0,0}   /* iOS StandBy night-mode red: pure red on black, no pink */
-html.eva{--c:#ff6a00;--m:#b45cff;--dim:#8a3a00;--cr:255,106,0;--mr:180,92,255;--dk:16,4,0;--bk:#08030c;--bk2:#1b0b2e;--hd:#2d1247;--tn:96,40,0;--tx:#ff8a1f}
-html.eva body{font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue",Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase}
-html.eva button,html.eva #menu,html.eva #bar,html.eva #pod{border-radius:0}
-html.eva button{clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);border-color:var(--c);background:rgba(20,6,0,.88);font-weight:700}
-html.eva button:hover,html.eva button:focus-visible{background:var(--c);color:#000;box-shadow:none}
-html.eva h1{font-family:"Arial Narrow",Impact,sans-serif;font-weight:900;letter-spacing:.12em;text-shadow:3px 0 var(--m),-3px 0 var(--c);animation:none;color:var(--c)}
-html.eva body::before{content:"";position:fixed;left:0;right:0;top:0;height:9px;z-index:49;pointer-events:none;background:repeating-linear-gradient(-45deg,var(--c) 0 10px,#120600 10px 20px);border-bottom:2px solid var(--m)}
-html.eva #top{padding-top:calc(20px + env(safe-area-inset-top,0px))}
-html.eva #bar{border-top:3px solid var(--c);background:linear-gradient(90deg,rgba(20,6,0,.96),rgba(30,10,50,.96));box-shadow:0 -2px 0 var(--m)}
-html.eva #menu{border:2px solid var(--c);box-shadow:6px 6px 0 var(--m);background:rgba(10,3,14,.97)}
-html.eva .st{border-bottom:1px solid rgba(var(--cr),.3);border-left:4px solid transparent}
-html.eva .st:hover{border-left-color:var(--m);background:rgba(var(--mr),.12)}
-html.eva #rain{opacity:.12}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:#000;color-scheme:dark}
 body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -1494,17 +1481,17 @@ $('pwr').onclick=()=>{proBusy=true;proMsg='';renderPw();post({type:'pro',action:
 $('pwx').onclick=()=>$('pw').classList.remove('on');$('ipx').onclick=()=>$('ip').classList.remove('on');
 [$('pw'),$('ip')].forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('on')}));
 /* colorway: green (default), miku or red; red is part of M4X */
-let theme='green';try{const v=localStorage.getItem('ng_theme');theme=v==='red'?'red':v==='eva'?'eva':v==='miku'||v==='teal'?'miku':'green'}catch(e){}
-const thName=()=>theme==='red'&&isPro()?T('themeRed'):theme==='miku'?'Miku':theme==='eva'?'EVA':T('themeGreen');
+let theme='green';try{const v=localStorage.getItem('ng_theme');theme=v==='red'?'red':v==='miku'||v==='teal'?'miku':'green'}catch(e){}
+const thName=()=>theme==='red'&&isPro()?T('themeRed'):theme==='miku'?'Miku':T('themeGreen');
 const thLabel=()=>$('th').textContent=T('colorway')+': '+thName()+lk();
 function applyTheme(){
   const red=theme==='red'&&isPro();
-  document.documentElement.classList.toggle('red',red);document.documentElement.classList.toggle('miku',theme==='miku');document.documentElement.classList.toggle('eva',theme==='eva');
+  document.documentElement.classList.toggle('red',red);document.documentElement.classList.toggle('miku',theme==='miku');
   const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();
   TH.c=g('--c');TH.m=g('--m');TH.dim=g('--dim');TH.cr=g('--cr');TH.mr=g('--mr');TH.dk=g('--dk');
   mkGlow();thLabel();
 }
-$('th').onclick=()=>{const nx={green:'miku',miku:'eva',eva:'red',red:'green'}[theme];if(nx==='red'&&!isPro())return openPaywall();theme=nx;try{localStorage.setItem('ng_theme',theme)}catch(e){}applyTheme()};
+$('th').onclick=()=>{const nx={green:'miku',miku:'red',red:'green'}[theme];if(nx==='red'&&!isPro())return openPaywall();theme=nx;try{localStorage.setItem('ng_theme',theme)}catch(e){}applyTheme()};
 podEl.addEventListener('click',e=>{if(!NATIVE||isPro()||!e.target.closest('button'))return;e.stopImmediatePropagation();e.preventDefault();openPaywall()},true);   // the mini player shows for everyone; its buttons need M4X
 enforcePro();applyTheme();
 /* ---------- language switcher ---------- */
