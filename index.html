@@ -6,6 +6,7 @@
 <style>html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 :root{--c:#00ff41;--m:#b6ffc8;--bg:#000000;--dim:#0b7a2a;--cr:0,255,65;--mr:182,255,200;--dk:0,12,3;--bk:#020a03;--bk2:#031a08;--hd:#0a3a14;--tn:0,70,22;--tx:var(--c)}
 html.miku{--c:#86cecb;--m:#bec8d1;--dim:#137a7f;--cr:134,206,203;--mr:190,200,209;--dk:8,16,17;--bk:#0b0e0f;--bk2:#14191a;--hd:#373b3e;--tn:19,122,127;--tx:#e12885}
+html.oled{--c:#ffffff;--m:#c4c4c4;--bg:#000000;--dim:#707070;--cr:255,255,255;--mr:196,196,196;--dk:0,0,0;--bk:#000000;--bk2:#000000;--hd:#2b2b2b;--tn:64,64,64;--tx:#ececec}   /* OLED mono: true black, greys only, no colour */
 html.red{--c:#ff0000;--m:#ff3b30;--dim:#8a0000;--cr:255,0,0;--mr:255,59,48;--dk:8,0,0;--bk:#050000;--bk2:#120000;--hd:#2e0000;--tn:70,0,0}   /* iOS StandBy night-mode red: pure red on black, no pink */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:#000;color-scheme:dark}
@@ -1479,18 +1480,18 @@ $('pwb').onclick=()=>{if(isPro()||proBusy)return;proBusy=true;proMsg='';renderPw
 $('pwr').onclick=()=>{proBusy=true;proMsg='';renderPw();post({type:'pro',action:'restore'})};
 $('pwx').onclick=()=>$('pw').classList.remove('on');$('ipx').onclick=()=>$('ip').classList.remove('on');
 [$('pw'),$('ip')].forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('on')}));
-/* colorway: green (default), miku or red; red is part of M4X */
-let theme='green';try{const v=localStorage.getItem('ng_theme');theme=v==='red'?'red':v==='miku'||v==='teal'?'miku':'green'}catch(e){}
-const thName=()=>theme==='red'&&isPro()?T('themeRed'):theme==='miku'?'Miku':T('themeGreen');
+/* colorway: green (default), miku, OLED mono or red; red and OLED mono are part of M4X in the apps, free on the website */
+let theme='green';try{const v=localStorage.getItem('ng_theme');theme=v==='red'?'red':v==='oled'?'oled':v==='miku'||v==='teal'?'miku':'green'}catch(e){}
+const thName=()=>theme==='red'&&isPro()?T('themeRed'):theme==='miku'?'Miku':theme==='oled'&&isPro()?'OLED Mono':T('themeGreen');
 const thLabel=()=>$('th').textContent=T('colorway')+': '+thName()+lk();
 function applyTheme(){
   const red=theme==='red'&&isPro();
-  document.documentElement.classList.toggle('red',red);document.documentElement.classList.toggle('miku',theme==='miku');
+  document.documentElement.classList.toggle('red',red);document.documentElement.classList.toggle('miku',theme==='miku');document.documentElement.classList.toggle('oled',theme==='oled'&&isPro());
   const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();
   TH.c=g('--c');TH.m=g('--m');TH.dim=g('--dim');TH.cr=g('--cr');TH.mr=g('--mr');TH.dk=g('--dk');
   mkGlow();thLabel();
 }
-$('th').onclick=()=>{const nx={green:'miku',miku:'red',red:'green'}[theme];if(nx==='red'&&!isPro())return openPaywall();theme=nx;try{localStorage.setItem('ng_theme',theme)}catch(e){}applyTheme()};
+$('th').onclick=()=>{const nx={green:'miku',miku:'oled',oled:'red',red:'green'}[theme];if((nx==='red'||nx==='oled')&&!isPro())return openPaywall();theme=nx;try{localStorage.setItem('ng_theme',theme)}catch(e){}applyTheme()};
 podEl.addEventListener('click',e=>{if(!NATIVE||isPro()||!e.target.closest('button'))return;e.stopImmediatePropagation();e.preventDefault();openPaywall()},true);   // the mini player shows for everyone; its buttons need M4X
 enforcePro();applyTheme();
 /* ---------- language switcher ---------- */
