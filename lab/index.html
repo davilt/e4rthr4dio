@@ -111,10 +111,7 @@ canvas.m{display:block;width:100%}
 <div id="app">
   <div id="top"><span><a href="/" style="color:inherit;text-decoration:none"><b>E4RTH R4DIO</b></a> / LAB 01 — SIGNAL VISUALIZER <a href="/" style="color:inherit;opacity:.6">[ back ]</a></span><span class="r" id="clk">--:--:--Z</span><span class="r" id="fps">-- FPS</span></div>
   <div id="bar">
-    <button id="bSynth">▶ Synth A</button>
-    <select id="bSongs" aria-label="Futuristic hardstyle tracks"><option value="">▶ Futuristic hardstyle…</option><option value="0">C · Neon Protocol (150)</option><option value="1">D · Chrome Riot (155)</option><option value="2">E · Orbital Drift (145)</option>
-<option value="3">F · Electric Drift · slowed phonk (112)</option><option value="4">G · Drift Hardstyle (150)</option></select>
-    <button id="bSynthB">▶ Synth B · Hardstyle</button>
+    <select id="bSongs" aria-label="Tracks"><option value="">▶ Tracks…</option><option value="A">Untitled 1</option><option value="B">Untitled 2</option><option value="0">Untitled 3</option><option value="1">Untitled 4</option><option value="2">Untitled 5</option><option value="3">Untitled 6</option><option value="4">Untitled 7</option></select>
     <label class="btn" for="file">Load audio</label><input id="file" type="file" accept="audio/*" hidden>
     <button id="bMode">Mode: Globe</button>
     <button id="bTheme">Theme: Green</button>
@@ -144,7 +141,7 @@ canvas.m{display:block;width:100%}
         <label>KEY <button id="pKm">−</button><output id="pKey">F MIN</output><button id="pKp">+</button></label></div>
       <div class="pw"><div id="padgrid"></div><div id="sqw"><div id="sq"></div></div></div></div>
     <div id="rack"><div class="hd"><span class="t"><i>R4</i>MIX-1 · FX RACK</span><span><button id="bReset">Reset</button> <button id="bClose">Close</button></span></div><div id="slides"></div></div>
-    <div id="hint">PRESS A SYNTH TRACK OR LOAD AUDIO</div>
+    <div id="hint">PICK A TRACK, HIT THE PADS OR LOAD AUDIO</div>
   </div>
   <div id="foot">
     <div><h4><span>SCOPE</span><span>TIME DOMAIN</span></h4><canvas id="cScope"></canvas></div>
@@ -260,14 +257,13 @@ function playB(s,t){
 function playStep(s,t){track>=2?playSong(SONGS[track-2],s,t):track?playB(s,t):playA(s,t)}
 function trackLen(){return track>=2?SONGS[track-2].bars*16:(track?128:64)}
 function sched(){while(nextT<AC.currentTime+.12){playStep(step,nextT);nextT+=60/bpm/4;step=(step+1)%trackLen()}}
-function stopAll(){seqStop();$("#bSongs").selectedIndex=0;$("#bSongs").classList.remove("on");live.forEach(function(n){try{n.stop()}catch(e){}});live.length=0;if(synthTimer){clearInterval(synthTimer);synthTimer=null}if(mediaEl){mediaEl.pause();mediaEl=null}src="IDLE";$("#iSrc").textContent="IDLE";$("#bSynth").classList.remove("on");$("#bSynthB").classList.remove("on");$("#hint").style.opacity=.9;$("#iBpm").textContent="—"}
-function startTrack(i,btn){stopAll();ensureAudio();track=i;baseBpm=i>=2?SONGS[i-2].bpm:(i?150:140);bpm=baseBpm*P.tempo;if(ensureAudio.dl)ensureAudio.dl.delayTime.value=60/bpm*.75;step=0;nextT=AC.currentTime+.06;synthTimer=setInterval(sched,25);src="SYNTH";$("#iSrc").textContent=i>=2?SONGS[i-2].name:(i?"SYNTH B · HARDSTYLE":"SYNTH A");$("#iBpm").textContent=Math.round(bpm)+" BPM";if(btn)btn.classList.add("on");$("#hint").style.opacity=0}
-$("#bSynth").onclick=function(){startTrack(0,this)};
-$("#bSynthB").onclick=function(){startTrack(1,this)};
-$("#bSongs").onchange=function(){if(this.value==="")return;var v=+this.value;startTrack(2+v,null);this.selectedIndex=v+1;this.classList.add("on")};
+function stopAll(){seqStop();$("#bSongs").selectedIndex=0;$("#bSongs").classList.remove("on");live.forEach(function(n){try{n.stop()}catch(e){}});live.length=0;if(synthTimer){clearInterval(synthTimer);synthTimer=null}if(mediaEl){mediaEl.pause();mediaEl=null}src="IDLE";$("#iSrc").textContent="IDLE";$("#hint").style.opacity=.9;$("#iBpm").textContent="—"}
+function startTrack(i,btn){stopAll();ensureAudio();track=i;baseBpm=i>=2?SONGS[i-2].bpm:(i?150:140);bpm=baseBpm*P.tempo;if(ensureAudio.dl)ensureAudio.dl.delayTime.value=60/bpm*.75;step=0;nextT=AC.currentTime+.06;synthTimer=setInterval(sched,25);src="SYNTH";$("#iSrc").textContent=i>=2?SONGS[i-2].name:(i?"UNTITLED 2":"UNTITLED 1");$("#iBpm").textContent=Math.round(bpm)+" BPM";if(btn)btn.classList.add("on");$("#hint").style.opacity=0}
+$("#bSongs").onchange=function(){var v=this.value;if(v==="")return;var i=this.selectedIndex;if(v==="M"){}else startTrack(v==="A"?0:v==="B"?1:2+(+v),null);this.selectedIndex=i;this.classList.add("on")};
 $("#bStop").onclick=stopAll;
 function playMedia(a,label,tag){a.loop=true;a.playbackRate=P.tempo;var n=AC.createMediaElementSource(a);n.connect(master);a.play().catch(function(){addLog("! playback blocked, press again")});mediaEl=a;src="FILE";$("#iSrc").textContent=label;$("#iBpm").textContent=tag;$("#hint").style.opacity=0}
 $("#file").onchange=function(e){var f=e.target.files[0];if(!f)return;stopAll();ensureAudio();var a=new Audio();a.src=URL.createObjectURL(f);playMedia(a,f.name.slice(0,22).toUpperCase(),"FILE");e.target.value=""};
+
 
 /* ---------- futuristic hardstyle songs (original compositions) ---------- */
 function fmBell(t,n,dur){var f=mf(n),c=AC.createOscillator(),m=AC.createOscillator(),mg=AC.createGain(),g=AC.createGain();c.frequency.value=f;m.frequency.value=f*3.5;mg.gain.setValueAtTime(f*2.4,t);mg.gain.exponentialRampToValueAtTime(f*.2,t+dur);m.connect(mg);mg.connect(c.frequency);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);c.connect(g);g.connect(master);g.connect(ensureAudio.dl);c.start(t);m.start(t);c.stop(t+dur+.02);m.stop(t+dur+.02)}
@@ -280,11 +276,11 @@ function zap(t,f0){var o=AC.createOscillator(),g=AC.createGain();o.type="sine";o
 function whoop(t,dur){var o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type="sawtooth";o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(1800,t+dur);fl.type="lowpass";fl.frequency.setValueAtTime(400,t);fl.frequency.exponentialRampToValueAtTime(6000,t+dur);g.gain.setValueAtTime(.01,t);g.gain.linearRampToValueAtTime(.12,t+dur);g.gain.linearRampToValueAtTime(0,t+dur+.03);o.connect(fl);fl.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05);live.push(o)}
 var CHO=[0,-4,3,-2], MELA=[12,-99,-99,12,-99,7,-99,12,15,-99,-99,14,-99,12,-99,7], MELB=[12,-99,15,-99,19,-99,15,-99,14,-99,12,-99,7,-99,12,-99], ARPI=[0,1,2,3,2,1,2,3,0,1,2,3,4,3,2,1];
 var SONGS=[
- {name:"NEON PROTOCOL",bpm:150,root:42,raw:0,screech:0,sec:[["INTRO",8],["MELODY",8],["BUILD",8],["DROP",8],["DROP",8]]},
- {name:"CHROME RIOT",bpm:155,root:41,raw:1,screech:1,sec:[["INTRO",4],["DROP",8],["MELODY",4],["BUILD",4],["DROP",8],["DROP",4]]},
- {name:"ORBITAL DRIFT",bpm:145,root:45,raw:0,screech:0,sec:[["INTRO",8],["MELODY",8],["BUILD",4],["DROP",8],["MELODY",4],["BUILD",4],["DROP",8]]},
- {name:"ELECTRIC DRIFT",bpm:112,root:41,phonk:1,hyb:0,sec:[["INTRO",4],["VERSE",8],["HOOK",8],["BREAK",4],["HOOK",8]]},
- {name:"DRIFT HARDSTYLE",bpm:150,root:42,phonk:1,hyb:1,sec:[["INTRO",4],["VERSE",8],["HOOK",8],["BREAK",4],["HOOK",8]]}];
+ {name:"UNTITLED 3",bpm:150,root:42,raw:0,screech:0,sec:[["INTRO",8],["MELODY",8],["BUILD",8],["DROP",8],["DROP",8]]},
+ {name:"UNTITLED 4",bpm:155,root:41,raw:1,screech:1,sec:[["INTRO",4],["DROP",8],["MELODY",4],["BUILD",4],["DROP",8],["DROP",4]]},
+ {name:"UNTITLED 5",bpm:145,root:45,raw:0,screech:0,sec:[["INTRO",8],["MELODY",8],["BUILD",4],["DROP",8],["MELODY",4],["BUILD",4],["DROP",8]]},
+ {name:"UNTITLED 6",bpm:112,root:41,phonk:1,hyb:0,sec:[["INTRO",4],["VERSE",8],["HOOK",8],["BREAK",4],["HOOK",8]]},
+ {name:"UNTITLED 7",bpm:150,root:42,phonk:1,hyb:1,sec:[["INTRO",4],["VERSE",8],["HOOK",8],["BREAK",4],["HOOK",8]]}];
 SONGS.forEach(function(g){g.bars=g.sec.reduce(function(a,x){return a+x[1]},0)});
 function secAt(sg,bar){var b=bar;for(var i=0;i<sg.sec.length;i++){if(b<sg.sec[i][1])return {n:sg.sec[i][0],i:b,len:sg.sec[i][1]};b-=sg.sec[i][1]}return {n:"DROP",i:0,len:1}}
 function playSong(sg,s,t){if(sg.phonk)return playPhonk(sg,s,t);
