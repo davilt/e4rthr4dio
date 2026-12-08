@@ -14,6 +14,7 @@ body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-us
 input{-webkit-user-select:text;user-select:text}
 html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,var(--bk2) 0,var(--bg) 70%);color:var(--tx);font:13px/1.4 "Share Tech Mono",ui-monospace,Menlo,Consolas,monospace;overflow:hidden}
 #rain{position:fixed;inset:0;width:100%;height:100%;opacity:.3;pointer-events:none}
+#scp{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none}
 canvas#g{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
 canvas#g:active{cursor:grabbing}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);z-index:50}
@@ -208,6 +209,7 @@ html,body{width:100%}
 #top{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
 </style></head><body>
 <canvas id="rain"></canvas>
+<canvas id="scp"></canvas>
 <canvas id="g"></canvas>
 <a id="ioslink" href="/app" hidden aria-label="Get the iOS app"><pre>  █                                             
         ▓██▓   ▓███▒          ██   █████░ █████░
@@ -1035,14 +1037,14 @@ $('rnd').onclick=()=>{if(!stations.length){noData();return}const L=S();if(!L.len
 /* ---------- audio ---------- */
 const mkAudio=c=>{const e=new Audio();e.setAttribute('playsinline','');e.preload='none';e.volume=1;if(c)e.crossOrigin='anonymous';return e};
 const A=mkAudio(false),B=mkAudio(true);let au=A;   // A: plain playback. B: CORS-enabled, feeds the analyser
-let satOn=false,csOn=false,reactOn=false,glowK=.35,an=null,fft=new Uint8Array(128),realOn=false,lvlS=0,lvPk=.2,lvMn=0,bsAvg=0,beat=0,lastBt=0,simBt=0,rips=[],bGraph=false,vizFake=false,vzNz=0,sndOn=false,auCT=-1,auMv=0;
+let satOn=false,csOn=false,anS=null,reactOn=false,glowK=.35,an=null,fft=new Uint8Array(128),realOn=false,lvlS=0,lvPk=.2,lvMn=0,bsAvg=0,beat=0,lastBt=0,simBt=0,rips=[],bGraph=false,vizFake=false,vzNz=0,sndOn=false,auCT=-1,auMv=0;
 /* stations whose servers block audio analysis, remembered so they start straight on the plain path next time */
 const corsBad=new Set((()=>{try{return JSON.parse(localStorage.getItem('ng_cors')||'[]')}catch(e){return[]}})());
 /* analyse every station on computers; on phones only when an effect needs it, since browsers there silence analysed audio once the screen locks */
 const ANA_ALL=!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
 function corsMark(id){corsBad.add(id);try{localStorage.setItem('ng_cors',JSON.stringify([...corsBad].slice(-2000)))}catch(e){}}
 try{const g=localStorage.getItem('ng_glow');if(g!==null)glowK=Math.min(1,Math.max(0,+g)||0);reactOn=localStorage.getItem('ng_react')==='on';satOn=localStorage.getItem('ng_sat')==='on'}catch(e){}
-function initGraph(){if(bGraph)return true;if(!ac)return false;try{const src=ac.createMediaElementSource(B);an=ac.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.5;src.connect(an);an.connect(ac.destination);bGraph=true}catch(e){an=null}return bGraph}
+function initGraph(){if(bGraph)return true;if(!ac)return false;try{const src=ac.createMediaElementSource(B);an=ac.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.5;src.connect(an);an.connect(ac.destination);try{anS=ac.createAnalyser();anS.fftSize=2048;anS.smoothingTimeConstant=0;src.connect(anS)}catch(e2){anS=null}bGraph=true}catch(e){an=null}return bGraph}
 let hlsI=null;const isHlsS=s=>s.h||/\.m3u8(\?|$)/i.test(s.u);
 function killHls(){if(hlsI){try{hlsI.destroy()}catch(e){}hlsI=null}}
 function setSrc(el,s){
@@ -2153,7 +2155,7 @@ function drawDenied(o,t,lv,real,hit){
 }
 function rk(){const r=Math.random();return mode==='virus'?(r<.2?'denied':r<.36?'skull':r<.5?'eye':r<.62?'art':'err'):(r<.08?'denied':r<.18?'skull':r<.26?'eye':r<.4?'art':'win')}
 /* standalone visualizer toggle: popup windows, or one docked strip that stays on */
-const VMODES=['off','popup','on'];let vmode='off',vwins=[],dock=null,dockB=0;
+const VMODES=['off','popup','on','scope'];let vmode='off',vwins=[],dock=null,dockB=0;
 function mkDock(){
   const vw=innerWidth,w=Math.min(360,vw-24),h=100;
   const el=document.createElement('div');el.className='csw tap';
@@ -2167,7 +2169,34 @@ function mkDock(){
   });
   return d;
 }
+/* fullscreen XY scope behind the globe (Visualizer: SCOPE) */
+const scpC=document.getElementById('scp'),scx=scpC.getContext('2d'),scWv=new Uint8Array(2048);let scG=1,scTr=[],scW=0,scH=0,scD=1;
+function scopeClear(){scTr.length=0;scx.setTransform(1,0,0,1,0,0);scx.clearRect(0,0,scpC.width,scpC.height)}
+function scopeFrame(t,lv,real){
+  scD=Math.min(devicePixelRatio||1,QL>=2?1:2);const W2=Math.round(innerWidth*scD),H2=Math.round(innerHeight*scD);
+  if(scpC.width!==W2||scpC.height!==H2){scpC.width=W2;scpC.height=H2}
+  const w=W2,h=H2,cx=w/2,cy=h/2-20*scD,N=QL>=2?256:512,ok=real&&!!anS,ts=t/1000,live=typeof sndOn!=='undefined'&&sndOn;
+  scx.setTransform(1,0,0,1,0,0);scx.clearRect(0,0,w,h);
+  if(ok)anS.getByteTimeDomainData(scWv);
+  const pts=new Float32Array(N*2),ang=RM?0:ts*.12,ca=Math.cos(ang),sa=Math.sin(ang),S=Math.min(w,h)*.46*(1+(live?lv:0)*.07);
+  let pk=.05;
+  for(let i=0;i<N;i++){const u=i/N;let x,y;
+    if(ok){const k=Math.floor(u*(2048-300));x=(scWv[k]-128)/128;y=(scWv[k+256]-128)/128}
+    else{const a=live?1:.45;x=Math.sin(u*6.2832*3+ts*.9)*(.6+.2*Math.sin(ts*.5))*a;y=Math.sin(u*6.2832*2+ts*.7+1.2)*.7*a}
+    pts[i*2]=x;pts[i*2+1]=y;const ax=Math.abs(x),ay=Math.abs(y);if(ax>pk)pk=ax;if(ay>pk)pk=ay}
+  const tg=Math.min(4,ok?.85/pk:1);scG=tg<scG?tg:scG+(tg-scG)*.05;
+  for(let i=0;i<N;i++){const x2=pts[i*2]*scG,y2=pts[i*2+1]*scG;pts[i*2]=cx+(x2*ca-y2*sa)*S;pts[i*2+1]=cy+(x2*sa+y2*ca)*S}
+  scTr.unshift(pts);const TL=QL>=2?3:6;while(scTr.length>TL)scTr.pop();
+  scx.lineWidth=scD;scx.strokeStyle='rgba('+TH.cr+',.14)';scx.beginPath();scx.moveTo(0,cy);scx.lineTo(w,cy);scx.moveTo(cx,0);scx.lineTo(cx,h);
+  for(let i=-12;i<=12;i++){const d=i*S*.22;scx.moveTo(cx+d,cy-4*scD);scx.lineTo(cx+d,cy+4*scD);scx.moveTo(cx-4*scD,cy+d);scx.lineTo(cx+4*scD,cy+d)}
+  scx.stroke();scx.beginPath();scx.arc(cx,cy,S,0,6.2832);scx.moveTo(cx+S*1.1,cy);scx.arc(cx,cy,S*1.1,0,6.2832);scx.stroke();
+  for(let k2=scTr.length-1;k2>=0;k2--){const p=scTr[k2];if(p.length!==N*2)continue;
+    scx.strokeStyle=k2?'rgba('+TH.cr+','+(.5*(1-k2/TL))+')':'rgb('+TH.mr+')';scx.lineWidth=(k2?1:1.8)*scD;
+    if(!k2&&QL<2){scx.shadowColor=TH.c;scx.shadowBlur=10*scD}
+    scx.beginPath();scx.moveTo(p[0],p[1]);for(let i=1;i<N;i++)scx.lineTo(p[i*2],p[i*2+1]);scx.stroke();scx.shadowBlur=0}
+}
 function vizFrame(t,dt,lv,real,hit){
+  if(vmode==='scope'){scopeFrame(t,lv,real);return}
   if(vmode==='popup'){
     if(hit&&vwins.length<Math.max(1,Math.round((innerWidth<560?2:3)*F()))&&(vwins.length<1||Math.random()<.5*F()))vwins.push(mk('viz'));
     for(const o of vwins)o.draw(o,t,lv,real,hit);
@@ -2238,6 +2267,7 @@ const vlabel=()=>vbtn.textContent='Visualizer: '+vmode.toUpperCase();
 function setV(m){
   const was=need();vmode=VMODES.includes(m)?m:'off';sync();vlabel();
   vwins.forEach(o=>o.el.remove());vwins=[];if(dock){dock.el.remove();dock=null}
+  scopeClear();scpC.style.display=vmode==='scope'?'block':'none';
   ensure();return was!==need();
 }
 vbtn.onclick=()=>{
