@@ -2179,8 +2179,8 @@ function lineScope(t,lv,real){
   const ok=real&&!!anS,live=typeof sndOn!=='undefined'&&sndOn,ts=t/1000,cy=h/2-20*D,n=2048,step=Math.max(1,Math.round(2*D));
   scx.setTransform(1,0,0,1,0,0);scx.clearRect(0,0,w,h);
   let pk=.05;if(ok){anS.getByteTimeDomainData(scWv);for(let i=0;i<n;i+=4){const a=Math.abs(scWv[i]-128)/128;if(a>pk)pk=a}}
-  const tg=Math.min(4,ok?.8/pk:1);scG=tg<scG?tg:scG+(tg-scG)*.04;
-  const amp=h*.4*scG;
+  const tg=Math.min(1.4,ok?.5/pk:1);scG=tg<scG?tg:scG+(tg-scG)*.04;
+  const amp=h*.28*scG;
   scx.beginPath();
   for(let x=0;x<=w;x+=step){const u=x/w;let v;
     if(ok)v=(scWv[Math.floor(u*(n-1))]-128)/128;
