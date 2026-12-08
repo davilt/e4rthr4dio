@@ -97,6 +97,7 @@ canvas.m{display:block;width:100%}
 #sq .c{height:20px;min-width:0;padding:0!important;border:1px solid rgba(var(--cr),.22)!important;border-radius:2px!important;background:transparent!important}
 #sq .c.q{border-color:rgba(var(--cr),.5)!important}
 #sq .c.on{background:rgb(var(--cr))!important}
+#sq .c.lk{opacity:.22}
 #sq .c.g1.on{background:rgb(var(--ar))!important}
 #sq .c.g2.on{background:#fff!important}
 #sq .c.ph{box-shadow:0 0 0 1px #fff inset}
@@ -136,7 +137,7 @@ canvas.m{display:block;width:100%}
     </div>
     <div id="pads"><div class="hd"><span class="t"><i>R4</i>PAD-16 · HARDSTYLE LAB</span><span><button id="pClose">Close</button></span></div>
       <div class="pctl"><button id="pPlay">▶ Play</button><button id="pRec" class="rec">● Rec</button><button id="pClr">Clear</button>
-        <select id="pPre" aria-label="Preset"><option>Hardstyle</option><option>Rawstyle</option><option>Hard techno</option><option>Empty</option></select>
+        <select id="pPre" aria-label="Preset"><option>Hardstyle</option><option>Rawstyle</option><option>Hard techno</option><option>Layer build</option><option>Empty</option></select>
         <label>BPM <input id="pBpm" type="range" min="100" max="190" step="1" value="150"><output id="pBpmV">150</output></label>
         <label>KEY <button id="pKm">−</button><output id="pKey">F MIN</output><button id="pKp">+</button></label></div>
       <div class="pw"><div id="padgrid"></div><div id="sqw"><div id="sq"></div></div></div></div>
@@ -288,7 +289,7 @@ function whoop(t,dur){var o=AC.createOscillator(),g=AC.createGain(),fl=AC.create
 /* ---------- PAD LAB ---------- */
 var PADS=[["KICK","1",0],["RAW KICK","2",0],["CLAP","3",0],["SNARE","4",0],["HAT C","Q",0],["HAT O","W",0],["RIDE","E",0],["CRASH","R",0],["REV BASS","A",1],["SUB DROP","S",1],["STAB","D",1],["RISER","F",1],["LEAD I","Z",2],["LEAD bIII","X",2],["LEAD V","C",2],["LEAD bVII","V",2]];
 var PKEYS="1234qwerasdfzxcv", LEADDEG=[0,3,7,10], NOTEN=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
-var seqBpm=150, seqKey=0, seqTimer=null, seqStep=0, seqNext=0, seqPlay=false, recOn=false, curCol=-1, lastStepT=0, SEQ=[], CELLS=[], PADEL=[], kd2=null;
+var seqBar=0,layersOn=false,LAYR={0:0,8:3,4:4,5:4,2:6,6:8,12:9,13:9,14:9,15:9},seqBpm=150, seqKey=0, seqTimer=null, seqStep=0, seqNext=0, seqPlay=false, recOn=false, curCol=-1, lastStepT=0, SEQ=[], CELLS=[], PADEL=[], kd2=null;
 for(var rr0=0;rr0<16;rr0++)SEQ.push(new Array(16).fill(0));
 function rawKick(t){
   if(!kd2){kd2=AC.createWaveShaper();var n=1024,c=new Float32Array(n);for(var i=0;i<n;i++){var x=i/(n-1)*2-1;c[i]=Math.tanh(x*14)/Math.tanh(14)}kd2.curve=c;kd2.oversample="2x";var kg=AC.createGain();kg.gain.value=.62;kd2.connect(kg);kg.connect(master)}
@@ -322,20 +323,24 @@ function hitPad(r){
 function paintCell(r,c){CELLS[r][c].classList.toggle("on",!!SEQ[r][c])}
 function paintAll(){for(var r=0;r<16;r++)for(var c=0;c<16;c++)paintCell(r,c)}
 function markStep(c){if(curCol>=0)for(var r=0;r<16;r++)CELLS[r][curCol].classList.remove("ph");curCol=c;lastStepT=AC.currentTime;if(c>=0)for(var r2=0;r2<16;r2++)CELLS[r2][c].classList.add("ph")}
+function layerUI(bar){for(var r=0;r<16;r++){var on=bar<0||!layersOn||LAYR[r]===undefined||LAYR[r]<=bar;for(var c=0;c<16;c++)CELLS[r][c].classList.toggle("lk",!on)}
+  if(layersOn&&bar>=0&&seqPlay){var ly=1+(bar>=3)+(bar>=4)+(bar>=6)+(bar>=8)+(bar>=9)*2;$("#iBpm").textContent=seqBpm+" BPM · BAR "+(bar+1)+"/16 · L"+ly+"/7"}}
 function seqSched(){while(seqNext<AC.currentTime+.12){var t=seqNext,s=seqStep,d=t-AC.currentTime;
-  for(var r=0;r<16;r++)if(SEQ[r][s]){playPad(r,t);flashPad(r,d)}
-  (function(s,d){setTimeout(function(){if(seqPlay)markStep(s)},Math.max(0,d*1000))})(s,d);
-  seqNext+=60/seqBpm/4;seqStep=(seqStep+1)%16}}
-function seqStart(){stopAll();ensureAudio();if(ensureAudio.dl)ensureAudio.dl.delayTime.value=60/seqBpm*.75;seqStep=0;seqNext=AC.currentTime+.06;seqTimer=setInterval(seqSched,25);seqPlay=true;src="PADS";$("#iSrc").textContent="PAD SEQ";$("#iBpm").textContent=seqBpm+" BPM";$("#pPlay").textContent="■ Stop";$("#pPlay").classList.add("on");$("#hint").style.opacity=0}
-function seqStop(){if(seqTimer){clearInterval(seqTimer);seqTimer=null}seqPlay=false;if(AC)markStep(-1);var b=$("#pPlay");if(b){b.textContent="▶ Play";b.classList.remove("on")}}
+  if(layersOn&&s===0&&seqBar>=9&&(seqBar-9)%2===0){var rt=41+seqKey+12+((seqBar-9)%4?-4:0),bl=60/seqBpm*4;apad(t,CT.m9.map(function(q){return rt+q}),bl*Math.min(2,16-seqBar)*.98)}
+  for(var r=0;r<16;r++)if(SEQ[r][s]&&!(layersOn&&LAYR[r]!==undefined&&LAYR[r]>seqBar)){playPad(r,t);flashPad(r,d)}
+  (function(s,d,b){setTimeout(function(){if(seqPlay){markStep(s);if(s===0)layerUI(b)}},Math.max(0,d*1000))})(s,d,seqBar);
+  seqNext+=60/seqBpm/4;seqStep=(seqStep+1)%16;if(seqStep===0)seqBar=(seqBar+1)%16}}
+function seqStart(){stopAll();ensureAudio();if(ensureAudio.dl)ensureAudio.dl.delayTime.value=60/seqBpm*.75;seqStep=0;seqBar=0;seqNext=AC.currentTime+.06;seqTimer=setInterval(seqSched,25);seqPlay=true;src="PADS";$("#iSrc").textContent="PAD SEQ";$("#iBpm").textContent=seqBpm+" BPM";$("#pPlay").textContent="■ Stop";$("#pPlay").classList.add("on");$("#hint").style.opacity=0}
+function seqStop(){if(typeof layerUI==="function"&&CELLS.length)layerUI(-1);if(seqTimer){clearInterval(seqTimer);seqTimer=null}seqPlay=false;if(AC)markStep(-1);var b=$("#pPlay");if(b){b.textContent="▶ Play";b.classList.remove("on")}}
 function closePads(){$("#pads").classList.remove("open");$("#bPads").classList.remove("on")}
 function pat(str){var a=[];for(var i=0;i<16;i++)a.push(str.charAt(i)==="x"?1:0);return a}
 var PRE={
  "Hardstyle":[150,0,{0:"x...x...x...x...",2:"....x.......x...",4:".x.x.x.x.x.x.x.x",5:"..x...x...x...x.",7:"x...............",8:".x...x...x...x..",10:"x.........x.....",12:"x.......x.......",13:"...x.......x....",14:"......x.......x.",15:"..........x....."}],
  "Rawstyle":[155,0,{1:"x...x...x...x...",2:"....x.......x...",3:"..............x.",5:"..x...x...x...x.",8:".x...x...x...x..",9:"x...............",10:"x.....x.........",12:"x...x...........",13:"......x.......x.",14:"........x...x...",15:"..........x....."}],
  "Hard techno":[145,0,{0:"x...x...x...x...",2:"....x.......x...",4:"x.x.x.x.x.x.x.x.",5:"..x...x...x...x.",6:"..x...x...x...x.",8:"..x...x...x...x.",10:"..x.....x.......",13:"x.......x.......",14:"....x.......x..."}],
+ "Layer build":[140,6,{0:"x...x...x...x...",8:"..x...x...x...x.",4:"xxxxxxxxxxxxxxxx",5:"..x...x...x...x.",2:"....x.......x...",6:"x.x.x.x.x.x.x.x.",12:"x.xx.x..x.xx.x..",13:"......x.........",15:".............x.."},true],
  "Empty":[150,0,{}]};
-function loadPreset(n){var p=PRE[n];for(var r=0;r<16;r++)SEQ[r]=pat(p[2][r]||"................");seqBpm=p[0];seqKey=p[1];$("#pBpm").value=seqBpm;syncPadUI();paintAll()}
+function loadPreset(n){var p=PRE[n];layersOn=!!p[3];layerUI(-1);for(var r=0;r<16;r++)SEQ[r]=pat(p[2][r]||"................");seqBpm=p[0];seqKey=p[1];$("#pBpm").value=seqBpm;syncPadUI();paintAll()}
 function syncPadUI(){$("#pBpmV").textContent=seqBpm;$("#pKey").textContent=NOTEN[(41+seqKey+120)%12]+" MIN";if(seqPlay)$("#iBpm").textContent=seqBpm+" BPM";if(AC&&ensureAudio.dl)ensureAudio.dl.delayTime.value=60/seqBpm*.75}
 (function(){
   var grid=$("#padgrid"),sq=$("#sq");
