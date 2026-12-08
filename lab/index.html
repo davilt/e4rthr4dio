@@ -114,7 +114,7 @@ canvas.m{display:block;width:100%}
   <div id="bar">
     <select id="bSongs" aria-label="Tracks"><option value="">▶ Tracks…</option><option value="0">Untitled 1</option><option value="1">Untitled 2</option><option value="2">Untitled 3</option><option value="3">Untitled 4</option><option value="4">Untitled 5</option></select>
     <label class="btn" for="file">Load audio</label><input id="file" type="file" accept="audio/*" hidden>
-    <select id="bMode" aria-label="Visual mode"><option value="0">Mode: Globe</option><option value="1">Mode: Ring</option><option value="2">Mode: City</option><option value="3">Mode: Tunnel</option><option value="4">Mode: Terrain</option><option value="5">Mode: Radar</option><option value="6">Mode: Galaxy</option><option value="7">Mode: Scope</option><option value="8">Mode: Network</option><option value="9">Mode: Helix</option><option value="10">Mode: Matrix</option><option value="11">Mode: LED Wall</option><option value="12">Mode: Sunburst</option><option value="13">Mode: Ribbon</option><option value="14">Mode: Hex</option><option value="15">Mode: Warp</option><option value="16">Mode: Knot</option><option value="17">Mode: Lattice</option><option value="18">Mode: Aurora</option></select>
+    <select id="bMode" aria-label="Visual mode"><option value="0">Mode: Globe</option><option value="1">Mode: Ring</option><option value="2">Mode: City</option><option value="3">Mode: Tunnel</option><option value="4">Mode: Terrain</option><option value="5">Mode: Radar</option><option value="7">Mode: Scope</option><option value="8">Mode: Network</option><option value="9">Mode: Helix</option><option value="10">Mode: Matrix</option><option value="11">Mode: LED Wall</option><option value="12">Mode: Sunburst</option><option value="15">Mode: Warp</option><option value="16">Mode: Knot</option><option value="17">Mode: Lattice</option></select>
     <button id="bTheme">Theme: Green</button>
     <button id="bStop">■ Stop</button>
     <button id="bFx">FX Rack</button>
@@ -647,17 +647,6 @@ function drawRadar(cx,cy,R,t){
     c.sx=px;c.sy=py;c.sz=1;gx.fillStyle="rgba("+AR+","+(.25+.75*gl)+")";var sz=(2+gl*4+(i===tuned?2:0))*DPR;gx.fillRect(px-sz/2,py-sz/2,sz,sz);
     if(gl>.25||i===tuned){gx.strokeStyle="rgba("+AR+","+gl*.8+")";gx.beginPath();gx.arc(px,py,(4+gl*10)*DPR,0,TAU);gx.stroke();gx.fillStyle="rgba("+CR+",.95)";gx.font=(8*DPR)+"px ui-monospace,Menlo,monospace";var lab=c.n+" "+c.f.toFixed(1);gx.fillText(lab,px>x0+mw*.78?px-gx.measureText(lab).width-8*DPR:px+8*DPR,py+3*DPR)}}
   gx.strokeStyle="rgb("+AR+")";var q=7*DPR;gx.strokeRect(hx-q,hy-q,q*2,q*2);$("#iN").textContent=CU.length;gx.restore()}
-var GN=4200,GR=[],GT=[],GY=[];
-for(var gi=0;gi<GN;gi++){var rg=Math.pow(Math.random(),.6)*.95+.04;GR.push(rg);GT.push((gi%4)*TAU/4+rg*5.2+(Math.random()-.5)*(.45+(1-rg)*.3));GY.push((Math.random()-.5)*.07*(1-rg*.7))}
-function drawGalaxy(cx,cy,R,t){
-  if(flash>.7&&shock<0)shock=0;if(shock>=0){shock+=fdt*.9;if(shock>1.2)shock=-1}
-  var yaw=rot*.3,pit=.95+tilt*.15,F=R*3.2,B=[[],[],[]],i,gr=gx.createRadialGradient(cx,cy,0,cx,cy,R*.35);
-  gr.addColorStop(0,"rgba("+AR+","+(.25+low*.5)+")");gr.addColorStop(1,"rgba("+CR+",0)");gx.fillStyle=gr;gx.fillRect(cx-R,cy-R,R*2,R*2);
-  for(i=0;i<GN;i++){var r=GR[i],ang=GT[i]+t*.22/(r+.18),rr=r*(1+spec[Math.floor(r*(NB-1))]*.22),lit=0;
-    if(shock>=0){var ds=Math.abs(r-shock);if(ds<.09){rr+=(.09-ds)*1.6;lit=1}}
-    pj(Math.cos(ang)*rr*R*1.25,GY[i]*R*(1+low),Math.sin(ang)*rr*R*1.25,yaw,pit,cx,cy,F);B[lit?2:(r<.28?1:0)].push(PX,PY)}
-  var cols=[["rgba("+CR+",.55)",1],["rgba("+AR+",.85)",1.2],["rgba(255,255,255,.95)",1.8]];
-  for(var b=0;b<3;b++){gx.fillStyle=cols[b][0];var sz=Math.max(1,Math.round(DPR*cols[b][1]));for(i=0;i<B[b].length;i+=2)gx.fillRect(B[b][i],B[b][i+1],sz,sz)}}
 var scopeG=1;
 function drawScope2(cx,cy,R,t){
   var live=an&&src!=="IDLE",N=512,pts=new Float32Array(N*2),a=t*.12,ca=Math.cos(a),sa=Math.sin(a),S=R*(.8+low*.25),i;
@@ -713,20 +702,6 @@ function drawSun(cx,cy,R,t){
   var g=gx.createRadialGradient(cx,cy,0,cx,cy,r0*.7);g.addColorStop(0,"rgba("+AR+","+(.35+low*.6)+")");g.addColorStop(1,"rgba("+CR+",0)");gx.fillStyle=g;gx.beginPath();gx.arc(cx,cy,r0*.7,0,TAU);gx.fill();
   gx.fillStyle="rgba("+AR+",.8)";for(i=0;i<48;i++){var b=-i/48*TAU-rt*1.7;gx.fillRect(cx+Math.cos(b)*R*1.28-DPR,cy+Math.sin(b)*R*1.28-DPR,2*DPR,2*DPR)}
   gx.restore()}
-function drawRibbon(cx,cy,R,t){
-  var N=180,live=an&&src!=="IDLE",yaw=.5+rot*.4+Math.sin(t*.2)*.2,pit=.5+tilt*.4,F=R*3,A=[],B=[],i;gx.save();gx.lineWidth=DPR*1.2;
-  for(i=0;i<N;i++){var u=i/(N-1),x=(u-.5)*R*2.5,v=live?(wave[Math.floor(u*(wave.length-1))]-128)/128:Math.sin(u*14+t*2)*.2*Math.sin(u*3+t*.5),y=v*R*.9,zc=Math.sin(u*TAU*1.5+t*.8)*R*.45,w=R*(.16+low*.2);
-    pj(x,y,zc-w,yaw,pit,cx,cy,F);A.push([PX,PY,PF]);pj(x,y,zc+w,yaw,pit,cx,cy,F);B.push([PX,PY,PF])}
-  for(i=0;i<N;i+=3){gx.strokeStyle="rgba("+CR+","+(.12+.2*dAl(A[i][2]))+")";gx.beginPath();gx.moveTo(A[i][0],A[i][1]);gx.lineTo(B[i][0],B[i][1]);gx.stroke()}
-  [A,B].forEach(function(E,k){gx.strokeStyle="rgba("+(k?AR:CR)+",.9)";gx.beginPath();E.forEach(function(q,j){j?gx.lineTo(q[0],q[1]):gx.moveTo(q[0],q[1])});gx.stroke()});
-  gx.restore()}
-function drawHex(cx,cy,R,t){
-  var K=7,s2=Math.min(W,H)*.052,q,r2;gx.save();gx.lineWidth=DPR;
-  for(q=-K;q<=K;q++)for(r2=Math.max(-K,-q-K);r2<=Math.min(K,-q+K);r2++){
-    var x=cx+s2*Math.sqrt(3)*(q+r2/2),y=cy+s2*1.5*r2,ring=Math.max(Math.abs(q),Math.abs(r2),Math.abs(-q-r2)),ang=Math.atan2(y-cy,x-cx),v=hist[Math.min(47,ring*3)][Math.floor((ang/Math.PI+1)/2*(NB-1))];
-    gx.beginPath();for(var k=0;k<6;k++){var a=Math.PI/6+k*Math.PI/3,px=x+Math.cos(a)*s2*.92,py=y+Math.sin(a)*s2*.92;k?gx.lineTo(px,py):gx.moveTo(px,py)}gx.closePath();
-    gx.fillStyle="rgba("+(v>.6?AR:CR)+","+(v*.75)+")";gx.fill();gx.strokeStyle="rgba("+CR+","+(.12+v*.6)+")";gx.stroke()}
-  gx.restore()}
 var WS=[];for(var wi=0;wi<500;wi++)WS.push([(Math.random()*2-1),(Math.random()*2-1),Math.random()*.95+.05]);
 function drawWarp(cx,cy,R,t){
   var spd=.25+low*2.2,i;gx.save();gx.lineCap="round";
@@ -749,15 +724,6 @@ function drawLattice(cx,cy,R,t){
   gx.strokeStyle="rgba("+CR+",.3)";gx.lineWidth=DPR;var cs=[-1,1],e=cell*4.6,fr=[];cs.forEach(function(a){cs.forEach(function(b2){cs.forEach(function(c){pj(a*e,b2*e,c*e,yaw,pit,cx,cy,F);fr.push([PX,PY])})})});
   [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]].forEach(function(q){gx.beginPath();gx.moveTo(fr[q[0]][0],fr[q[0]][1]);gx.lineTo(fr[q[1]][0],fr[q[1]][1]);gx.stroke()});
   gx.restore()}
-var AST=[];for(var asi=0;asi<90;asi++)AST.push([Math.random(),Math.random()*.55,Math.random()]);
-function drawAurora(cx,cy,R,t){
-  var L=5,i,l,gxy=gx;gx.save();gx.fillStyle="rgba("+AR+",.7)";AST.forEach(function(q){var tw=.3+.7*Math.abs(Math.sin(t*(.5+q[2])+q[2]*9));gx.globalAlpha=tw;gx.fillRect(q[0]*W,q[1]*H,DPR,DPR)});gx.globalAlpha=1;
-  for(l=L-1;l>=0;l--){var base=cy+R*.55-l*R*.2,row=hist[l*6],pts=[],ng=gx.createLinearGradient(0,base-R*1.1,0,base+R*.5);
-    ng.addColorStop(0,"rgba("+(l%2?AR:CR)+",0)");ng.addColorStop(.7,"rgba("+(l%2?AR:CR)+","+(.16+low*.18)+")");ng.addColorStop(1,"rgba("+CR+",0)");
-    gx.beginPath();for(i=0;i<=80;i++){var u=i/80,v=row[Math.floor(Math.abs(u*2-1)*(NB-1))],y=base-v*R*.95-Math.sin(u*7+t*.8+l)*R*.07;i?gx.lineTo(u*W,y):gx.moveTo(0,y);pts.push(y)}
-    gx.strokeStyle="rgba("+(l%2?AR:CR)+",.9)";gx.lineWidth=1.4*DPR;gx.stroke();gx.lineTo(W,base+R*.6);gx.lineTo(0,base+R*.6);gx.closePath();gx.fillStyle=ng;gx.fill();
-    gx.strokeStyle="rgba("+CR+",.07)";gx.beginPath();for(i=0;i<=80;i+=2){gx.moveTo(i/80*W,pts[i]);gx.lineTo(i/80*W,base+R*.5)}gx.stroke()}
-  gx.restore()}
 var lastLog=0,fpsT=0,fpsN=0,last=performance.now();
 function frame(now){
   var dt=Math.min(.05,(now-last)/1000);last=now;tm+=dt;fpsN++;
@@ -772,7 +738,7 @@ function frame(now){
   var cx=W/2,cy=H*.52,R=Math.min(W*.4,H*.36);
   if(flash>.02){var g=gx.createRadialGradient(cx,cy,R*.4,cx,cy,R*1.6);g.addColorStop(0,"rgba("+CR+","+(flash*.16*P.glow)+")");g.addColorStop(1,"rgba("+CR+",0)");gx.fillStyle=g;gx.fillRect(0,0,W,H)}
   fdt=dt;pushHist(tm);
-  switch(mode){case 0:drawGlobe(cx,cy,R*(1+low*.04),tm);break;case 1:drawRing(cx,cy,R*(1+low*.05),tm);break;case 2:noStations();drawCity(cx,cy,R,tm);break;case 3:noStations();drawTunnel(cx,cy,R,tm);break;case 4:noStations();drawTerrain(cx,cy,R,tm);break;case 5:drawRadar(cx,cy,R,tm);break;case 6:noStations();drawGalaxy(cx,cy,R,tm);break;case 7:noStations();drawScope2(cx,cy,R,tm);break;case 8:drawNet(cx,cy,R*(1+low*.03),tm);break;case 9:noStations();drawHelix(cx,cy,R,tm);break;case 10:noStations();drawMatrix(cx,cy,R,tm);break;case 11:noStations();drawLED(cx,cy,R,tm);break;case 12:noStations();drawSun(cx,cy,R,tm);break;case 13:noStations();drawRibbon(cx,cy,R,tm);break;case 14:noStations();drawHex(cx,cy,R,tm);break;case 15:noStations();drawWarp(cx,cy,R,tm);break;case 16:noStations();drawKnot(cx,cy,R,tm);break;case 17:noStations();drawLattice(cx,cy,R,tm);break;default:noStations();drawAurora(cx,cy,R,tm)}
+  switch(mode){case 0:drawGlobe(cx,cy,R*(1+low*.04),tm);break;case 1:drawRing(cx,cy,R*(1+low*.05),tm);break;case 2:noStations();drawCity(cx,cy,R,tm);break;case 3:noStations();drawTunnel(cx,cy,R,tm);break;case 4:noStations();drawTerrain(cx,cy,R,tm);break;case 5:drawRadar(cx,cy,R,tm);break;case 7:noStations();drawScope2(cx,cy,R,tm);break;case 8:drawNet(cx,cy,R*(1+low*.03),tm);break;case 9:noStations();drawHelix(cx,cy,R,tm);break;case 10:noStations();drawMatrix(cx,cy,R,tm);break;case 11:noStations();drawLED(cx,cy,R,tm);break;case 12:noStations();drawSun(cx,cy,R,tm);break;case 15:noStations();drawWarp(cx,cy,R,tm);break;case 16:noStations();drawKnot(cx,cy,R,tm);break;case 17:noStations();drawLattice(cx,cy,R,tm);break;default:drawGlobe(cx,cy,R*(1+low*.04),tm)}
   drawSpec();drawScope(tm);drawWater();
   var c=CU[tuned];$("#iCity").textContent=c.n+" · "+c.cc;$("#iFreq").textContent=c.f.toFixed(1)+" MHz";$("#iLL").textContent=Math.abs(c.lat).toFixed(2)+(c.lat>=0?"N":"S")+" "+Math.abs(c.lon).toFixed(2)+(c.lon>=0?"E":"W");
   var set=function(id,v){$("#m"+id).style.width=Math.min(100,v*130)+"%";$("#v"+id).textContent=Math.round(Math.min(1,v*1.3)*100)};set("L",low);set("M",mid);set("H",high);
