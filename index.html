@@ -427,7 +427,8 @@ const saveFavs=()=>saveAll();
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rc=$('rain'),rx=rc.getContext('2d'),CH='アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789';let drops=[],rl=0;
 function rainSize(){rc.width=W;rc.height=H;drops=Array.from({length:Math.ceil(W/16)},()=>Math.random()*H/16)}
-function rain(t){if(RM||QL>=3||t-rl<(QL>=2?120:QL>=1?80:55))return;rl=t;rx.fillStyle='rgba(0,0,0,.09)';rx.fillRect(0,0,W,H);rx.font='14px monospace';for(let i=0;i<drops.length;i++){rx.fillStyle=Math.random()<.04?TH.m:TH.c;rx.fillText(CH[Math.floor(Math.random()*CH.length)],i*16,drops[i]*16);if(drops[i]*16>H&&Math.random()>.975)drops[i]=0;drops[i]++}}
+let rainOff=false;
+function rain(t){if(rainOff||RM||QL>=3||t-rl<(QL>=2?120:QL>=1?80:55))return;rl=t;rx.fillStyle='rgba(0,0,0,.09)';rx.fillRect(0,0,W,H);rx.font='14px monospace';for(let i=0;i<drops.length;i++){rx.fillStyle=Math.random()<.04?TH.m:TH.c;rx.fillText(CH[Math.floor(Math.random()*CH.length)],i*16,drops[i]*16);if(drops[i]*16>H&&Math.random()>.975)drops[i]=0;drops[i]++}}
 const glow=document.createElement('canvas');glow.width=glow.height=64;
 function mkGlow(){const g2=glow.getContext('2d');g2.clearRect(0,0,64,64);const gr=g2.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba('+TH.cr+',1)');gr.addColorStop(.4,'rgba('+TH.cr+',.25)');gr.addColorStop(1,'rgba('+TH.cr+',0)');g2.fillStyle=gr;g2.fillRect(0,0,64,64)}mkGlow()
 let clus=[];
@@ -2274,7 +2275,7 @@ set(init);
 const scbtn=document.createElement('button');scbtn.id='sc';
 vbtn.nextSibling?menu.insertBefore(scbtn,vbtn.nextSibling):menu.appendChild(scbtn);
 const sclabel=()=>scbtn.textContent='Scope: '+(scOn?'ON':'OFF');
-function setSc(v){const was=need();scOn=!!v;sync();sclabel();scopeClear();scpC.style.display=scOn?'block':'none';ensure();return was!==need()}
+function setSc(v){const was=need();scOn=!!v;sync();sclabel();scopeClear();scpC.style.display=scOn?'block':'none';rainOff=scOn;document.getElementById('rain').style.display=scOn?'none':'';ensure();return was!==need()}
 scbtn.onclick=()=>{
   const changed=setSc(!scOn);
   try{localStorage.setItem('ng_sc',scOn?'on':'off')}catch(e){}
