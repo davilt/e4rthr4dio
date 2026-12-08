@@ -2155,7 +2155,7 @@ function drawDenied(o,t,lv,real,hit){
 }
 function rk(){const r=Math.random();return mode==='virus'?(r<.2?'denied':r<.36?'skull':r<.5?'eye':r<.62?'art':'err'):(r<.08?'denied':r<.18?'skull':r<.26?'eye':r<.4?'art':'win')}
 /* standalone visualizer toggle: popup windows, or one docked strip that stays on */
-const VMODES=['off','popup','on','scope'];let vmode='off',vwins=[],dock=null,dockB=0;
+const VMODES=['off','popup','on'];let vmode='off',vwins=[],dock=null,dockB=0;
 function mkDock(){
   const vw=innerWidth,w=Math.min(360,vw-24),h=100;
   const el=document.createElement('div');el.className='csw tap';
@@ -2169,34 +2169,28 @@ function mkDock(){
   });
   return d;
 }
-/* fullscreen XY scope behind the globe (Visualizer: SCOPE) */
-const scpC=document.getElementById('scp'),scx=scpC.getContext('2d'),scWv=new Uint8Array(2048);let scG=1,scTr=[],scW=0,scH=0,scD=1;
-function scopeClear(){scTr.length=0;scx.setTransform(1,0,0,1,0,0);scx.clearRect(0,0,scpC.width,scpC.height)}
-function scopeFrame(t,lv,real){
-  scD=Math.min(devicePixelRatio||1,QL>=2?1:2);const W2=Math.round(innerWidth*scD),H2=Math.round(innerHeight*scD);
-  if(scpC.width!==W2||scpC.height!==H2){scpC.width=W2;scpC.height=H2}
-  const w=W2,h=H2,cx=w/2,cy=h/2-20*scD,N=QL>=2?256:512,ok=real&&!!anS,ts=t/1000,live=typeof sndOn!=='undefined'&&sndOn;
+/* fullscreen line scope (the oscilloscope line from the lab) behind the globe; its own toggle under Visualizer */
+const scpC=document.getElementById('scp'),scx=scpC.getContext('2d'),scWv=new Uint8Array(2048);let scOn=false,scG=1;
+function scopeClear(){scx.setTransform(1,0,0,1,0,0);scx.clearRect(0,0,scpC.width,scpC.height)}
+function lineScope(t,lv,real){
+  const D=Math.min(devicePixelRatio||1,QL>=2?1:2),w=Math.round(innerWidth*D),h=Math.round(innerHeight*D);
+  if(scpC.width!==w||scpC.height!==h){scpC.width=w;scpC.height=h}
+  const ok=real&&!!anS,live=typeof sndOn!=='undefined'&&sndOn,ts=t/1000,cy=h/2-20*D,n=2048,step=Math.max(1,Math.round(2*D));
   scx.setTransform(1,0,0,1,0,0);scx.clearRect(0,0,w,h);
-  if(ok)anS.getByteTimeDomainData(scWv);
-  const pts=new Float32Array(N*2),ang=RM?0:ts*.12,ca=Math.cos(ang),sa=Math.sin(ang),S=Math.min(w,h)*.46*(1+(live?lv:0)*.07);
-  let pk=.05;
-  for(let i=0;i<N;i++){const u=i/N;let x,y;
-    if(ok){const k=Math.floor(u*(2048-300));x=(scWv[k]-128)/128;y=(scWv[k+256]-128)/128}
-    else{const a=live?1:.45;x=Math.sin(u*6.2832*3+ts*.9)*(.6+.2*Math.sin(ts*.5))*a;y=Math.sin(u*6.2832*2+ts*.7+1.2)*.7*a}
-    pts[i*2]=x;pts[i*2+1]=y;const ax=Math.abs(x),ay=Math.abs(y);if(ax>pk)pk=ax;if(ay>pk)pk=ay}
-  const tg=Math.min(4,ok?.85/pk:1);scG=tg<scG?tg:scG+(tg-scG)*.05;
-  for(let i=0;i<N;i++){const x2=pts[i*2]*scG,y2=pts[i*2+1]*scG;pts[i*2]=cx+(x2*ca-y2*sa)*S;pts[i*2+1]=cy+(x2*sa+y2*ca)*S}
-  scTr.unshift(pts);const TL=QL>=2?3:6;while(scTr.length>TL)scTr.pop();
-  scx.lineWidth=scD;scx.strokeStyle='rgba('+TH.cr+',.14)';scx.beginPath();scx.moveTo(0,cy);scx.lineTo(w,cy);scx.moveTo(cx,0);scx.lineTo(cx,h);
-  for(let i=-12;i<=12;i++){const d=i*S*.22;scx.moveTo(cx+d,cy-4*scD);scx.lineTo(cx+d,cy+4*scD);scx.moveTo(cx-4*scD,cy+d);scx.lineTo(cx+4*scD,cy+d)}
-  scx.stroke();scx.beginPath();scx.arc(cx,cy,S,0,6.2832);scx.moveTo(cx+S*1.1,cy);scx.arc(cx,cy,S*1.1,0,6.2832);scx.stroke();
-  for(let k2=scTr.length-1;k2>=0;k2--){const p=scTr[k2];if(p.length!==N*2)continue;
-    scx.strokeStyle=k2?'rgba('+TH.cr+','+(.5*(1-k2/TL))+')':'rgb('+TH.mr+')';scx.lineWidth=(k2?1:1.8)*scD;
-    if(!k2&&QL<2){scx.shadowColor=TH.c;scx.shadowBlur=10*scD}
-    scx.beginPath();scx.moveTo(p[0],p[1]);for(let i=1;i<N;i++)scx.lineTo(p[i*2],p[i*2+1]);scx.stroke();scx.shadowBlur=0}
+  scx.lineWidth=D;scx.strokeStyle='rgba('+TH.cr+',.2)';scx.beginPath();scx.moveTo(0,cy);scx.lineTo(w,cy);scx.stroke();
+  let pk=.05;if(ok){anS.getByteTimeDomainData(scWv);for(let i=0;i<n;i+=4){const a=Math.abs(scWv[i]-128)/128;if(a>pk)pk=a}}
+  const tg=Math.min(4,ok?.8/pk:1);scG=tg<scG?tg:scG+(tg-scG)*.04;
+  const amp=h*.4*scG;
+  scx.beginPath();
+  for(let x=0;x<=w;x+=step){const u=x/w;let v;
+    if(ok)v=(scWv[Math.floor(u*(n-1))]-128)/128;
+    else v=(live?.16:.07)*Math.sin(u*30+ts*3)*Math.sin(u*5+ts);
+    const y=cy-v*(ok?amp:h*.4);x?scx.lineTo(x,y):scx.moveTo(x,y)}
+  scx.strokeStyle='rgb('+TH.mr+')';scx.lineWidth=1.8*D;
+  if(QL<2){scx.shadowColor=TH.c;scx.shadowBlur=12*D}
+  scx.stroke();scx.shadowBlur=0;
 }
 function vizFrame(t,dt,lv,real,hit){
-  if(vmode==='scope'){scopeFrame(t,lv,real);return}
   if(vmode==='popup'){
     if(hit&&vwins.length<Math.max(1,Math.round((innerWidth<560?2:3)*F()))&&(vwins.length<1||Math.random()<.5*F()))vwins.push(mk('viz'));
     for(const o of vwins)o.draw(o,t,lv,real,hit);
@@ -2223,6 +2217,7 @@ function frame(t){
   if(hit){const d=t-lastHit;if(d>250&&d<1500)bpmS=bpmS?bpmS*.7+60000/d*.3:60000/d;lastHit=t}
   if(on)exeFrame(t,dt,lv,real,hit);
   if(vmode!=='off')vizFrame(t,dt,lv,real,hit);
+  if(scOn)lineScope(t,lv,real);
 }
 function exeFrame(t,dt,lv,real,hit){
   if(mode==='virus')virusTick(t,hit,lv);
@@ -2246,7 +2241,7 @@ function exeFrame(t,dt,lv,real,hit){
   }
   if(mode!=='virus')wins=wins.filter(o=>{if(t>o.die&&(hit||t>o.die+1500)){kill(o);return false}return true});
 }
-const need=()=>on||vmode!=='off';
+const need=()=>on||vmode!=='off'||scOn;
 function sync(){try{csOn=need()}catch(e){}}
 function ensure(){if(need()){if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}else{cancelAnimationFrame(raf);raf=0}}
 function label(){btn.textContent={off:'e4rthr4dio.exe',storm:'terminal.exe',ascii:'ascii.exe',virus:'m4lware.exe'}[mode]||'e4rthr4dio.exe'}
@@ -2267,7 +2262,6 @@ const vlabel=()=>vbtn.textContent='Visualizer: '+vmode.toUpperCase();
 function setV(m){
   const was=need();vmode=VMODES.includes(m)?m:'off';sync();vlabel();
   vwins.forEach(o=>o.el.remove());vwins=[];if(dock){dock.el.remove();dock=null}
-  scopeClear();scpC.style.display=vmode==='scope'?'block':'none';
   ensure();return was!==need();
 }
 vbtn.onclick=()=>{
@@ -2277,8 +2271,19 @@ vbtn.onclick=()=>{
 };
 let init='off';try{init=localStorage.getItem('ng_cs')||'off';if(init==='on')init='storm'}catch(e){}
 set(init);
+const scbtn=document.createElement('button');scbtn.id='sc';
+vbtn.nextSibling?menu.insertBefore(scbtn,vbtn.nextSibling):menu.appendChild(scbtn);
+const sclabel=()=>scbtn.textContent='Scope: '+(scOn?'ON':'OFF');
+function setSc(v){const was=need();scOn=!!v;sync();sclabel();scopeClear();scpC.style.display=scOn?'block':'none';ensure();return was!==need()}
+scbtn.onclick=()=>{
+  const changed=setSc(!scOn);
+  try{localStorage.setItem('ng_sc',scOn?'on':'off')}catch(e){}
+  if(changed)try{if(typeof cur!=='undefined'&&cur&&live&&typeof play==='function')play(cur,list,true)}catch(e){}
+};
 let vi='off';try{vi=localStorage.getItem('ng_vz')||'off'}catch(e){}
 setV(vi);
+let sci=false;try{sci=localStorage.getItem('ng_sc')==='on'}catch(e){}
+setSc(sci);
 })();
 </script>
 </body></html>
