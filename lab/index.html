@@ -32,6 +32,7 @@ button:hover,label.btn:hover,button.on{background:rgba(var(--cr),.18);color:#fff
 #pLog{left:8px;top:8px;width:min(260px,52%)}
 #log{height:96px;overflow:hidden;opacity:.9;white-space:nowrap;display:flex;flex-direction:column;justify-content:flex-end}
 #log div{flex:none;overflow:hidden;text-overflow:ellipsis}
+#log div.art{white-space:pre;line-height:1.05;opacity:.8}
 #log div:last-child::after{content:"▌";animation:bl 1s steps(2) infinite}
 @keyframes bl{50%{opacity:0}}
 #pSpec{right:8px;top:8px;width:min(236px,44%)}
@@ -381,7 +382,18 @@ function syncPadUI(){$("#pBpmV").textContent=seqBpm;$("#pKey").textContent=NOTEN
 var spec=new Float32Array(NB), peak=new Float32Array(NB), low=0, mid=0, high=0, bassAvg=0, lastBeat=0, beats=0, flash=0;
 var mode=0, rot=0, tilt=.35, tRot=0, tTilt=.3, tuned=0, tunedAt=0, drag=null, hold=0, tm=0;
 var logEl=$("#log"), logN=0;
-function addLog(t){var d=document.createElement("div");d.textContent=t;logEl.appendChild(d);while(logEl.children.length>9)logEl.removeChild(logEl.firstChild)}
+var ARTS=[
+["    .-\"\"\"-.    ","  .'  _ _  '.  "," /  (_) (_)  \\ ","|   .-'-.   |  "," \\  '-...-'  /  ","  '._     _.'  ","     '---'     "],
+["      ((o))      ","       |||       ","      /|||\\      ","     / ||| \\     ","    /__|||__\\    ","       |||       "],
+["  _______________ "," | .-----. o o | "," | |/\\/\\/| ___ | "," | '-----' ooo | "," |_____________| "],
+["  .      *    .   ","     .-\"\"-.   *  ","  * /  ()  \\    ","   |  /||\\  |  . ","  . \\ /__\\ /    ","     '-..-'  *   "],
+["/\\  /\\/\\   /\\/\\  ","  \\/    \\_/    \\ ","~~~~~~~~~~~~~~~~~~","\\    /\\_   /\\   /"," \\/\\/   \\_/  \\/ "],
+["  .-=========-.  ","  | E4RTH     | ","  | R4DIO  ))) | ","  | [o] [o]    | ","  '-=========-'  "],
+["#=#=#=#=#=#=#=#=#","=#=#=#=#=#=#=#=#=","#=#=#=#=#=#=#=#=#"]
+], artQ=[];
+function nextLog(c){if(artQ.length){addLog(artQ.shift(),true);return}if(Math.random()<.06){artQ=ARTS[Math.random()*ARTS.length|0].slice();addLog("> render(ascii)");return}addLog(POOL[Math.random()*POOL.length|0](c))}
+
+function addLog(t,art){var d=document.createElement("div");if(art)d.className="art";d.textContent=t;logEl.appendChild(d);while(logEl.children.length>9)logEl.removeChild(logEl.firstChild)}
 var POOL=[
  function(c){return "GET /json/stations/search?country="+c.cc+"&limit=50 → 200"},
  function(){return "mirror de1.api.radio-browser.info ok "+(24+Math.random()*60|0)+"ms"},
@@ -747,7 +759,7 @@ function frame(now){
   var c=CU[tuned];$("#iCity").textContent=c.n+" · "+c.cc;$("#iFreq").textContent=c.f.toFixed(1)+" MHz";$("#iLL").textContent=Math.abs(c.lat).toFixed(2)+(c.lat>=0?"N":"S")+" "+Math.abs(c.lon).toFixed(2)+(c.lon>=0?"E":"W");
   var set=function(id,v){$("#m"+id).style.width=Math.min(100,v*130)+"%";$("#v"+id).textContent=Math.round(Math.min(1,v*1.3)*100)};set("L",low);set("M",mid);set("H",high);
   if(LEDS.length){var lv=Math.min(1,(low*.5+mid*.3+high*.2)*1.7)*LEDS.length;for(var li=0;li<LEDS.length;li++){var on=li<lv;if(LEDS[li]._o!==on){LEDS[li]._o=on;LEDS[li].classList.toggle("on",on)}}}
-  if(tm-lastLog>.22){lastLog=tm;addLog(POOL[Math.random()*POOL.length|0](c))}
+  if(tm-lastLog>.22){lastLog=tm;nextLog(c)}
   requestAnimationFrame(frame);
 }
 setTheme(ti);resize();tune(0);rot=tRot;tilt=tTilt;
