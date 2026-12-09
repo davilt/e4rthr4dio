@@ -525,9 +525,9 @@ function analyse(t){
 /* ---------- draw ---------- */
 var BK=[[],[],[],[]];
 var RING=[];(function(){for(var i=0;i<1500;i++){var r=1.45+Math.random()*.6;if(r>1.72&&r<1.78)r+=.1;RING.push({a:Math.random()*TAU,r:r,s:Math.random()<.2?2:1,b:(Math.random()*NB)|0,w:Math.random()<.35})}})();
-function drawDust(cx,cy,R,t,front){var rt=-.42,c2=Math.cos(rt),s2=Math.sin(rt),k,p,a,x,z,y2,z2,pxx,pyy,sz;
+function drawDust(cx,cy,R,t,front){var rt=.42,c2=Math.cos(rt),s2=Math.sin(rt),k,p,a,x,z,y2,z2,pxx,pyy,sz;
   for(var pass=0;pass<2;pass++){gx.fillStyle=pass?"rgba("+AR+",.9)":"rgba("+CR+",.8)";
-    for(k=0;k<RING.length;k++){p=RING[k];if(p.w!==!!pass)continue;a=p.a+t*.05/p.r;x=p.r*Math.cos(a);z=p.r*Math.sin(a);y2=-z*s2;z2=z*c2;if((z2>=0)!==front)continue;if(!front&&x*x+y2*y2<1)continue;
+    for(k=0;k<RING.length;k++){p=RING[k];if(p.w!==!!pass)continue;a=p.a+t*.05/p.r;x=p.r*Math.cos(a);z=p.r*Math.sin(a);y2=-z*s2;z2=z*c2;if((z2>=0)!==front)continue;if(!front&&x*x+y2*y2<1.03)continue;
       sz=Math.max(2,Math.round((p.s+1+spec[p.b]*2.5)*DPR));gx.fillRect(cx+x*R,cy-y2*R,sz,sz)}}}
 function drawGlobe(cx,cy,R,t){
   var cr=Math.cos(rot),sr=Math.sin(rot),ct=Math.cos(tilt),st=Math.sin(tilt),i,k;
