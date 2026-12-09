@@ -201,7 +201,6 @@ function dmgPt(ang,a){var D=DMG.D,T1=DMG.T1,T2=DMG.T2,c=Math.cos(ang),s=Math.sin
 function makeDamage(){var i,k,j,n;CHK.length=0;CRK.length=0;EMB.length=0;
   for(i=0;i<14;i++){var h=null;for(k=0;k<80;k++){var c=HOLE[(Math.random()*HOLE.length)|0];if(c.q>.25){h=c;break}}if(!h)continue;var rad=.06+Math.random()*.08,cs=Math.cos(rad),L=1.12+Math.random()*.55,mx=40+((Math.random()*50)|0);n=0;
     for(j=0;j<HOLE.length*2&&n<mx;j++){var q=HOLE[(Math.random()*HOLE.length)|0];if(q.x*h.x+q.y*h.y+q.z*h.z>cs){CHK.push({x:q.x,y:q.y,z:q.z,id:i,L:L+Math.random()*.05,hx:h.x,hy:h.y,hz:h.z});n++}}}
-  for(i=0;i<12;i++){var a=Math.random()*TAU,rim=dmgRim(a),len=.35+Math.random()*.8,steps=14,pl=[];for(k=0;k<=steps;k++){pl.push(dmgPt(rim*(.92+.08*k/steps)+len*k/steps,a));a+=(Math.random()-.5)*.16}CRK.push(pl)}
   for(i=0;i<170;i++){var e=HOLE[(Math.random()*HOLE.length)|0];if(e.q>.75){i--;continue}EMB.push({x:e.x,y:e.y,z:e.z,r:e.r,sp:.4+Math.random()*.9,ph:Math.random(),h:.35+Math.random()*.9,jx:(Math.random()-.5)*.5,jy:(Math.random()-.5)*.5,jz:(Math.random()-.5)*.5})}}
 var HSTY=["rgba(200,255,0,.9)","rgba(160,40,20,.8)","rgba(255,70,40,.85)","rgba(255,170,60,.95)","rgba(255,236,170,1)"];
 function drawDamage(cx,cy,R,t,cr,sr,ct,st){var i,k,p,x1,z1,y2,z2,r,D=DMG.D;
@@ -215,8 +214,6 @@ function drawDamage(cx,cy,R,t,cr,sr,ct,st){var i,k,p,x1,z1,y2,z2,r,D=DMG.D;
   for(a=0;a<=TAU+.06;a+=.04){q2=dmgPt(dmgRim(a),a);x1=q2[0]*cr+q2[2]*sr;z1=-q2[0]*sr+q2[2]*cr;y2=q2[1]*ct-z1*st;z2=q2[1]*st+z1*ct;if(z2<=0){on=false;continue}px=cx+x1*R*1.012;py=cy-y2*R*1.012;if(on)gx.lineTo(px,py);else gx.moveTo(px,py);on=true}gx.stroke();
   var pr=(t*.00022)%1;gx.lineWidth=DPR;gx.strokeStyle="rgba("+AR+","+(.5*(1-pr))+")";gx.beginPath();on=false;
   for(a=0;a<=TAU+.06;a+=.05){q2=dmgPt(dmgRim(a)*(1.12+pr*.75),a);x1=q2[0]*cr+q2[2]*sr;z1=-q2[0]*sr+q2[2]*cr;y2=q2[1]*ct-z1*st;z2=q2[1]*st+z1*ct;if(z2<=0){on=false;continue}px=cx+x1*R*1.003;py=cy-y2*R*1.003;if(on)gx.lineTo(px,py);else gx.moveTo(px,py);on=true}gx.stroke();
-  gx.lineWidth=DPR;gx.strokeStyle="rgba("+AR+",.75)";gx.beginPath();
-  for(i=0;i<CRK.length;i++){var pl=CRK[i];on=false;for(k=0;k<pl.length;k++){var u=pl[k];x1=u[0]*cr+u[2]*sr;z1=-u[0]*sr+u[2]*cr;y2=u[1]*ct-z1*st;z2=u[1]*st+z1*ct;if(z2<=0){on=false;continue}px=cx+x1*R*1.004;py=cy-y2*R*1.004;if(on)gx.lineTo(px,py);else gx.moveTo(px,py);on=true}}gx.stroke();
   // embers rising from the molten interior
   gx.fillStyle="rgba(255,210,90,.9)";
   for(i=0;i<EMB.length;i++){p=EMB[i];var u2=(p.ph+t*.00025*p.sp)%1,rr=p.r+u2*p.h,ex=p.x*rr+p.jx*u2*.5,ey=p.y*rr+p.jy*u2*.5,ez=p.z*rr+p.jz*u2*.5;
