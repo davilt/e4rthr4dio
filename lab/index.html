@@ -29,7 +29,8 @@ button:hover,label.btn:hover,button.on{background:rgba(var(--cr),.18);color:#fff
 .p{position:absolute;border:1px solid rgba(var(--cr),.32);background:rgba(0,0,0,.58);padding:5px 7px;pointer-events:none}
 .p h4{margin:0 0 4px;font-weight:400;font-size:9px;letter-spacing:.16em;display:flex;justify-content:space-between;opacity:.85;border-bottom:1px solid rgba(var(--cr),.2);padding-bottom:2px}
 .p h4 i{font-style:normal;opacity:.55}
-#pLog{left:8px;top:8px;width:min(260px,52%)}
+#pLog{left:8px;top:8px;width:min(420px,58%)}
+@media (max-width:760px){#pLog{width:min(260px,52%)}}
 #log{height:96px;overflow:hidden;opacity:.9;white-space:nowrap;display:flex;flex-direction:column;justify-content:flex-end}
 #log div{flex:none;overflow:hidden;text-overflow:ellipsis}
 #log div.art{white-space:pre;line-height:1.05;opacity:.8}
@@ -528,6 +529,54 @@ function drawDust(cx,cy,R,t,front){var rt=-.42,c2=Math.cos(rt),s2=Math.sin(rt),k
   for(var pass=0;pass<2;pass++){gx.fillStyle=pass?"rgba("+AR+",.9)":"rgba("+CR+",.8)";
     for(k=0;k<RING.length;k++){p=RING[k];if(p.w!==!!pass)continue;a=p.a+t*.05/p.r;x=p.r*Math.cos(a);z=p.r*Math.sin(a);y2=-z*s2;z2=z*c2;if((z2>=0)!==front)continue;if(!front&&x*x+y2*y2<1)continue;
       sz=Math.max(2,Math.round((p.s+1+spec[p.b]*2.5)*DPR));gx.fillRect(cx+x*R,cy-y2*R,sz,sz)}}}
+/* Tau Ceti IV: the broken world — a cracked, cratered shell hanging open over the planet, a spire through it, falling shards and a storm below */
+var SH={pts:[],cr:[],ck:[],sh:[],dust:[],win:[],storm:[]};
+function cutY(a){return -.1+.16*Math.sin(3*a)+.1*Math.sin(7*a+1)+.06*Math.sin(13*a+2)}
+(function(){var N=3200,ga=Math.PI*(3-Math.sqrt(5)),i,k;
+  for(i=0;i<N;i++){var y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*ga,x=r*Math.cos(a),z=r*Math.sin(a);SH.pts.push({x:x,y:y,z:z,c:cutY(Math.atan2(z,x))})}
+  for(i=0;i<16;i++){var a2=Math.random()*TAU,yy=-.02+Math.random()*.96,rr=Math.sqrt(1-yy*yy);SH.cr.push({x:rr*Math.cos(a2),y:yy,z:rr*Math.sin(a2),s:.07+Math.random()*.12})}
+  for(i=0;i<8;i++){var lon=Math.random()*TAU,lat=.5+Math.random()*.45,pl=[];for(k=0;k<12;k++){pl.push([Math.cos(lat)*Math.cos(lon),Math.sin(lat),Math.cos(lat)*Math.sin(lon)]);lon+=(Math.random()-.5)*.35;lat-=.06+Math.random()*.06}SH.ck.push(pl)}
+  for(i=0;i<16;i++)SH.sh.push({a:Math.random()*TAU,r:.8+Math.random()*.7,y0:Math.random(),sp:.4+Math.random()*.8,s:.02+Math.random()*.05,ph:Math.random()*TAU});
+  for(i=0;i<170;i++)SH.dust.push({a:Math.random()*TAU,r:.6+Math.random()*1.1,y0:Math.random(),sp:.3+Math.random()});
+  for(i=0;i<70;i++)SH.win.push({f:Math.random(),s:Math.random()<.5?-1:1,w:Math.random()<.4});
+  for(i=0;i<260;i++)SH.storm.push({arm:i%3,t:Math.random(),j:(Math.random()-.5)*.12})})();
+function drawShell(cx,cy,R,t){
+  var rs=.5*R,sx=cx,sy=cy-.36*R,ang=t*.00006,ca=Math.cos(ang),sa=Math.sin(ang),N=SH.pts.length,i,k,p,X,Y,Z,al,b;
+  // storm swirling on the planet below
+  var stx=cx-.34*R,sty=cy+.34*R,sr=.3*R,ph=t*.0004;gx.fillStyle="rgba(225,255,190,.5)";
+  for(i=0;i<SH.storm.length;i++){var q=SH.storm[i],th=q.arm*TAU/3+q.t*5.2+ph,rad=sr*(.08+q.t*.92);gx.fillRect(stx+rad*Math.cos(th)+q.j*sr,sty+rad*Math.sin(th)*.85+q.j*sr,1.5*DPR,1.5*DPR)}
+  // spire (behind the shell silhouette's dark disc? no: through it) - lower + upper part
+  var yT=cy-1.03*R,yB=cy+1.4*R,sp=function(y){return cx-.05*R*((y-yT)/(yB-yT))},hw=function(y){return R*(.007+.012*((y-yT)/(yB-yT)))};
+  // shell body: dark disc so the planet behind is dimmed, then points
+  gx.fillStyle="rgba(5,7,0,.9)";gx.beginPath();gx.arc(sx,sy,rs,0,TAU);gx.fill();
+  var B=[[],[],[],[],[],[]],IN=[];
+  for(i=0;i<N;i++){p=SH.pts[i];X=p.x*ca+p.z*sa;Z=-p.x*sa+p.z*ca;Y=p.y;
+    if(Y>p.c){if(Z<=0)continue;al=Math.max(0,-X*.5+Y*.7+Z*.5);b=Math.min(5,(.1+al*5)|0);B[b].push(sx+X*rs,sy-Y*rs)}
+    else if(Z<0)IN.push(sx+X*rs,sy-Y*rs)}
+  gx.fillStyle="rgba("+CR+",.22)";for(k=0;k<IN.length;k+=2)gx.fillRect(IN[k],IN[k+1],DPR,DPR);
+  for(b=0;b<6;b++){gx.fillStyle="rgba("+CR+","+(.5+b*.1)+")";var s2=Math.max(1,Math.round((b>3?2:1.5)*DPR));for(k=0;k<B[b].length;k+=2)gx.fillRect(B[b][k],B[b][k+1],s2,s2)}
+  // craters
+  gx.lineWidth=DPR;gx.strokeStyle="rgba("+CR+",.55)";
+  for(i=0;i<SH.cr.length;i++){p=SH.cr[i];X=p.x*ca+p.z*sa;Z=-p.x*sa+p.z*ca;Y=p.y;if(Z<.12)continue;var pr=p.s*rs;gx.beginPath();gx.ellipse(sx+X*rs,sy-Y*rs,pr,pr*Z,Math.atan2(-Y,X)+Math.PI/2,0,TAU);gx.stroke()}
+  // cracks
+  gx.strokeStyle="rgba("+AR+",.6)";
+  for(i=0;i<SH.ck.length;i++){var pl=SH.ck[i],on=false;gx.beginPath();for(k=0;k<pl.length;k++){X=pl[k][0]*ca+pl[k][2]*sa;Z=-pl[k][0]*sa+pl[k][2]*ca;Y=pl[k][1];if(Z<=0){on=false;continue}var px=sx+X*rs,py=sy-Y*rs;if(on)gx.lineTo(px,py);else gx.moveTo(px,py);on=true}gx.stroke()}
+  // the jagged break line
+  gx.strokeStyle="rgba("+AR+",.95)";gx.lineWidth=1.4*DPR;gx.beginPath();var on2=false;
+  for(var a=0;a<=TAU+.05;a+=.04){var cyy=cutY(a),rr=Math.sqrt(1-cyy*cyy),lx=rr*Math.cos(a),lz=rr*Math.sin(a);X=lx*ca+lz*sa;Z=-lx*sa+lz*ca;if(Z<=0){on2=false;continue}var qx=sx+X*rs,qy=sy-cyy*rs;if(on2)gx.lineTo(qx,qy);else gx.moveTo(qx,qy);on2=true}gx.stroke();
+  gx.lineWidth=DPR;gx.strokeStyle="rgba("+CR+",.55)";gx.beginPath();gx.arc(sx,sy,rs,0,TAU);gx.stroke();
+  // spire
+  gx.fillStyle="rgba("+CR+",.14)";gx.beginPath();gx.moveTo(sp(yT)-hw(yT),yT);gx.lineTo(sp(yT)+hw(yT),yT);gx.lineTo(sp(yB)+hw(yB),yB);gx.lineTo(sp(yB)-hw(yB),yB);gx.closePath();gx.fill();
+  gx.strokeStyle="rgba("+CR+",.85)";gx.beginPath();gx.moveTo(sp(yT)-hw(yT),yT);gx.lineTo(sp(yB)-hw(yB),yB);gx.moveTo(sp(yT)+hw(yT),yT);gx.lineTo(sp(yB)+hw(yB),yB);gx.stroke();
+  gx.strokeStyle="rgba("+CR+",.3)";gx.beginPath();for(var y=yT;y<yB;y+=.07*R){gx.moveTo(sp(y)-hw(y),y);gx.lineTo(sp(y)+hw(y),y)}gx.stroke();
+  gx.fillStyle="rgba("+AR+",.9)";for(i=0;i<SH.win.length;i++){var w=SH.win[i],y2=yT+w.f*(yB-yT);if(w.w&&Math.sin(t*.003+i)<0)continue;gx.fillRect(sp(y2)+w.s*hw(y2)*.5-DPR,y2,2*DPR,1.5*DPR)}
+  gx.fillStyle="rgba("+AR+",.95)";gx.fillRect(sp(yT)-2*DPR,yT-5*DPR,4*DPR,5*DPR);
+  // falling shards + dust from the break
+  for(i=0;i<SH.sh.length;i++){var h=SH.sh[i],f=(h.y0+t*.00003*h.sp)%1,aa=h.a+ang*.5;X=Math.cos(aa)*h.r;Z=Math.sin(aa)*h.r;Y=-.2-f*1.5;var hx=sx+X*rs,hy=sy-Y*rs,hs=h.s*R,ro=h.ph+t*.001*h.sp;
+    gx.fillStyle="rgba("+(i%3?CR:AR)+","+((Z>0?.8:.35)*(1-f*.7))+")";gx.beginPath();gx.moveTo(hx+Math.cos(ro)*hs,hy+Math.sin(ro)*hs);gx.lineTo(hx+Math.cos(ro+2.3)*hs*.8,hy+Math.sin(ro+2.3)*hs*.8);gx.lineTo(hx+Math.cos(ro+4.1)*hs*.6,hy+Math.sin(ro+4.1)*hs*.6);gx.closePath();gx.fill()}
+  gx.fillStyle="rgba("+CR+",.45)";
+  for(i=0;i<SH.dust.length;i++){var d=SH.dust[i],f2=(d.y0+t*.00002*d.sp)%1,a3=d.a+ang*.3;gx.fillRect(sx+Math.cos(a3)*d.r*rs,sy-(-.15-f2*1.7)*rs,1.3*DPR,1.3*DPR)}
+}
 function drawGlobe(cx,cy,R,t){
   var cr=Math.cos(rot),sr=Math.sin(rot),ct=Math.cos(tilt),st=Math.sin(tilt),i,k;
   BK[0].length=BK[1].length=BK[2].length=BK[3].length=0;
@@ -547,7 +596,6 @@ function drawGlobe(cx,cy,R,t){
     if(z2>.05&&h>.4&&(i%4===0))spikes.push(cx+x1*R,cy-y2*R,px,py,h);
   }
   gx.save();
-  if(planetKind)drawDust(cx,cy,R,t,false);
   // graticule
   gx.lineWidth=DPR;gx.strokeStyle="rgba("+CR+",.16)";
   var a,b,j;
@@ -560,7 +608,6 @@ function drawGlobe(cx,cy,R,t){
   var cols=[.2,.42,.8,1],sz=[1,1,1,1.6],q;
   gx.fillStyle="rgba("+CR+",.12)";for(k=0;k<BK[0].length;k+=2)gx.fillRect(BK[0][k],BK[0][k+1],DPR,DPR);
   for(q=1;q<4;q++){gx.fillStyle="rgba("+(q===3?AR:CR)+","+cols[q]+")";var s2=Math.max(1,Math.round(sz[q]*DPR));for(k=0;k<BK[q].length;k+=2)gx.fillRect(BK[q][k],BK[q][k+1],s2,s2)}
-  if(planetKind)drawDust(cx,cy,R,t,true);
   // spikes
   gx.strokeStyle="rgba("+AR+",.5)";gx.lineWidth=DPR;gx.beginPath();for(k=0;k<spikes.length;k+=5){gx.moveTo(spikes[k],spikes[k+1]);gx.lineTo(spikes[k+2],spikes[k+3])}gx.stroke();
   // stations
@@ -575,6 +622,7 @@ function drawGlobe(cx,cy,R,t){
     if(i!==tuned&&z2>.55){gx.fillStyle="rgba("+CR+",.7)";gx.font=(8*DPR)+"px "+FNT;gx.fillText(c.n,c.sx+7*DPR,c.sy+3*DPR)}
   }
   $("#iN").textContent=inView;
+  if(planetKind)drawShell(cx,cy,R,t);
   // tuned callout
   var c=CU[tuned];
   if(c.sz>0){
