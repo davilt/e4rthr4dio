@@ -111,46 +111,14 @@ canvas.m{display:block;width:100%}
 #fx{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.65))}
 #hint{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);text-align:center;letter-spacing:.2em;pointer-events:none;color:#fff;opacity:.0;transition:opacity .6s}
 @media (max-width:640px){#pInfo .hide{display:none}#log{height:84px}#foot canvas{height:60px}button,label.btn{padding:5px 6px}}
-
-/* ===== MARATHON-inspired theme (body.mt) ===== */
-:root{--mr:255,45,45;--mo:255,98,0;--mb:40,70,255}
-body.mt{font-family:"Space Mono",ui-monospace,Menlo,Consolas,monospace}
-body.mt #top{background:rgb(var(--cr));color:#000;border-bottom:0;letter-spacing:.06em;font-family:"Rubik Mono One","Arial Black",Impact,sans-serif;font-size:10px;text-transform:uppercase;align-items:center}
-body.mt #top b{color:#000;text-shadow:none}
-body.mt #top .r{opacity:1;font-family:"Space Mono",monospace;font-weight:700}
-body.mt #bar{border-bottom:3px solid rgb(var(--cr));padding:8px 10px;gap:6px}
-body.mt button,body.mt label.btn,body.mt #bar select{border:2px solid rgb(var(--cr));border-radius:0;background:#000;color:rgb(var(--cr));font-family:"Rubik Mono One","Arial Black",Impact,sans-serif;font-size:9px;letter-spacing:.04em}
-body.mt button:hover,body.mt label.btn:hover,body.mt button.on,body.mt #bar select.on,body.mt #bar select:hover{background:rgb(var(--cr));color:#000}
-body.mt #bTheme{border-color:rgb(var(--mr));color:rgb(var(--mr))}
-body.mt #bTheme:hover{background:rgb(var(--mr));color:#000}
-body.mt .p{border:1px solid rgb(var(--cr));border-radius:0;background:rgba(0,0,0,.84);box-shadow:4px 4px 0 rgba(var(--mr),.95)}
-body.mt .p h4,body.mt #foot h4{background:rgb(var(--cr));color:#000;opacity:1;padding:2px 5px;border-bottom:0;font-family:"Silkscreen","Space Mono",monospace;font-weight:400;letter-spacing:.08em}
-body.mt .p h4 i{opacity:.75}
-body.mt .p::after{content:"+";position:absolute;right:-5px;top:-9px;color:rgb(var(--mr));font:700 13px/1 "Space Mono",monospace}
-body.mt #pInfo .big{font-family:"Rubik Mono One","Arial Black",sans-serif;font-size:14px;text-shadow:none;color:rgb(var(--cr))}
-body.mt .mt span.b{border-color:rgb(var(--cr));border-radius:0}
-body.mt .mt span.b em{background:rgb(var(--cr))}
-body.mt .mt:nth-child(3) span.b em{background:rgb(var(--mo))}
-body.mt .mt:nth-child(4) span.b em{background:rgb(var(--mr))}
-body.mt #foot{border-top:3px solid rgb(var(--cr))}
-body.mt #foot>div{border-right:2px solid rgb(var(--cr))}
-body.mt #fx{background:radial-gradient(circle,rgba(0,0,0,.22) 0 .7px,transparent .9px) 0 0/3px 3px,radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.75))}
-#mtd{display:none;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:min(330px,calc(100% - 560px));align-items:center;gap:8px;pointer-events:none;color:#fff;font:9px/1.25 "Space Mono",monospace;letter-spacing:.06em}
-body.mt #mtd{display:flex}
-@media (max-width:980px){body.mt #mtd{display:none}}
-#mtd .rg{display:flex;gap:2px}#mtd .rg i{width:8px;height:8px;display:block}
-#mtd .bc{flex:none;width:64px;height:14px;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 4px,#fff 4px 5px,transparent 5px 8px)}
-#mtd .n{font:700 13px "Rubik Mono One","Arial Black",sans-serif;color:rgb(var(--cr))}
-#mtd .tx{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
-#mtd .tx b{color:rgb(var(--mo))}
 </style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-mono@5/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-mono@5/700.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/rubik-mono-one@5/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5/400.css">
+
 </head>
 <body>
 <div id="app">
   <div id="top"><span><a href="/" style="color:inherit;text-decoration:none"><b>E4RTH R4DIO</b></a> / LAB 01 — SIGNAL VISUALIZER <a href="/" style="color:inherit;opacity:.6">[ back ]</a></span><span class="r" id="clk">--:--:--Z</span><span class="r" id="fps">-- FPS</span></div>
   <div id="bar">
-    <select id="bSongs" aria-label="Tracks"><option value="">▶ Tracks…</option><option value="0">Untitled 1</option><option value="1">Untitled 2</option><option value="2">Untitled 3</option><option value="3">Untitled 4</option><option value="4">Untitled 5</option><option value="5">Tau Ceti IV</option></select>
+    <select id="bSongs" aria-label="Tracks"><option value="">▶ Tracks…</option><option value="0">Untitled 1</option><option value="1">Untitled 2</option><option value="2">Untitled 3</option><option value="3">Untitled 4</option><option value="4">Untitled 5</option></select>
     <label class="btn" for="file">Load audio</label><input id="file" type="file" accept="audio/*" hidden>
     <select id="bMode" aria-label="Visual mode"><option value="0">Mode: Globe</option><option value="1">Mode: Ring</option><option value="2">Mode: City</option><option value="3">Mode: Tunnel</option><option value="4">Mode: Terrain</option><option value="5">Mode: Radar</option><option value="7">Mode: Scope</option><option value="8">Mode: Network</option><option value="9">Mode: Helix</option><option value="10">Mode: Matrix</option><option value="11">Mode: LED Wall</option><option value="12">Mode: Sunburst</option><option value="15">Mode: Warp</option><option value="16">Mode: Knot</option><option value="17">Mode: Lattice</option></select>
     <button id="bTheme">Theme: Green</button>
@@ -180,7 +148,6 @@ body.mt #mtd{display:flex}
         <label>KEY <button id="pKm">−</button><output id="pKey">F MIN</output><button id="pKp">+</button></label></div>
       <div class="pw"><div id="padgrid"></div><div id="sqw"><div id="sq"></div></div></div></div>
     <div id="rack"><div class="hd"><span class="t"><i>R4</i>MIX-1 · FX RACK</span><span><button id="bReset">Reset</button> <button id="bClose">Close</button></span></div><div id="slides"></div></div>
-    <div id="mtd"><div class="rg"><i style="background:#ff2d2d"></i><i style="background:#2dff5a"></i><i style="background:#2d46ff"></i></div><div class="bc"></div><span class="n" id="mtn">2850</span><div class="tx" id="mtx">TAU CETI IV // BAND 04<br><b>KEEP SIGNAL. KEEP SAFE.</b></div></div>
     <div id="hint">PICK A TRACK, HIT THE PADS OR LOAD AUDIO</div>
   </div>
   <div id="foot">
@@ -194,10 +161,10 @@ body.mt #mtd{display:flex}
 "use strict";
 var $=function(s){return document.querySelector(s)};
 var TAU=Math.PI*2, NB=64;
-var THEMES=[["GREEN","51,255,102","190,255,200","#020503"],["MIKU","57,230,220","255,110,185","#020607"],["MONO","236,236,236","255,255,255","#000"],["RED","255,50,60","255,175,125","#060102"],["MARATHON","200,255,0","255,70,40","#050505"]];
+var THEMES=[["GREEN","51,255,102","190,255,200","#020503"],["MIKU","57,230,220","255,110,185","#020607"],["MONO","236,236,236","255,255,255","#000"],["RED","255,50,60","255,175,125","#060102"],["TAU CETI","200,255,0","255,70,40","#050505"]];
 var FNT="ui-monospace,Menlo,monospace";
 var ti=0, CR="51,255,102", AR="190,255,200";
-function setTheme(i){var prev=ti;ti=((i%THEMES.length)+THEMES.length)%THEMES.length;var t=THEMES[ti];document.body.classList.toggle("mt",ti===4);FNT=ti===4?'"Space Mono",ui-monospace,Menlo,monospace':"ui-monospace,Menlo,monospace";var want=ti===4?1:0;if(typeof planetKind!=="undefined"&&want!==planetKind){buildPlanet(want);rebuildRP();setSites(want);trails.length=0}if(ti===4&&prev!==4&&AC){sfx("boot")}CR=t[1];AR=t[2];document.documentElement.style.setProperty("--cr",CR);document.documentElement.style.setProperty("--ar",AR);document.body.style.background=t[3];$("#bTheme").textContent="Theme: "+t[0].charAt(0)+t[0].slice(1).toLowerCase();try{localStorage.setItem("r4v_t",ti)}catch(e){}}
+function setTheme(i){var prev=ti;ti=((i%THEMES.length)+THEMES.length)%THEMES.length;var t=THEMES[ti];var want=ti===4?1:0;if(typeof planetKind!=="undefined"&&want!==planetKind){buildPlanet(want);rebuildRP();setSites(want);trails.length=0}CR=t[1];AR=t[2];document.documentElement.style.setProperty("--cr",CR);document.documentElement.style.setProperty("--ar",AR);document.body.style.background=t[3];$("#bTheme").textContent="Theme: "+t[0].charAt(0)+t[0].slice(1).toLowerCase();try{localStorage.setItem("r4v_t",ti)}catch(e){}}
 try{var s=parseInt(localStorage.getItem("r4v_t"));if(s>=0)ti=s}catch(e){}
 
 /* ---------- stylized land (coarse polygons, lon/lat) ---------- */
@@ -264,17 +231,6 @@ function ensureAudio(){
   var dl=AC.createDelay(1);dl.delayTime.value=60/bpm*.75;var fb=AC.createGain();fb.gain.value=.34;var wet=AC.createGain();wet.gain.value=.5;
   dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(master);ensureAudio.dl=dl;applyAll();
 }
-
-var ug=null;
-function uiOut(){if(!ug){ug=AC.createGain();ug.gain.value=.22;ug.connect(AC.destination)}return ug}
-function ub(t,f1,f2,dur,type,vol){var o=AC.createOscillator(),g=AC.createGain();o.type=type||"square";o.frequency.setValueAtTime(f1,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol||.6,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(uiOut());o.start(t);o.stop(t+dur+.02)}
-function ubn(t,dur,f,vol){var s=AC.createBufferSource();s.buffer=noiseBuf;var fl=AC.createBiquadFilter();fl.type="bandpass";fl.frequency.value=f;fl.Q.value=2;var g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl);fl.connect(g);g.connect(uiOut());s.start(t);s.stop(t+dur+.02)}
-function sfx(k){if(ti!==4||!AC||AC.state!=="running"||!noiseBuf)return;var t=AC.currentTime+.005,i;
-  if(k==="click"){ub(t,2600,2000,.035,"square",.5);ub(t+.04,1300,900,.05,"square",.4)}
-  else if(k==="tune"){var F=[880,1320,1760,2640,3520,1100];for(i=0;i<7;i++)ub(t+i*.035,F[Math.random()*6|0],0,.03,"square",.35);ubn(t,.18,5200,.25)}
-  else if(k==="boot"){ub(t,70,520,.55,"sawtooth",.6);ubn(t,.5,900,.3);for(i=0;i<3;i++)ub(t+.6+i*.16,640,0,.09,"square",.5);ub(t+1.1,1900,300,.25,"square",.3)}
-}
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button,label.btn,select");if(!b||ti!==4)return;try{ensureAudio()}catch(x){}sfx("click")},true);
 function mf(n){return 440*Math.pow(2,(n-69)/12)}
 function kick(t){var o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+.38);o.connect(g);g.connect(master);o.start(t);o.stop(t+.4)}
 function noise(t,dur,type,f,vol){var s=AC.createBufferSource();s.buffer=noiseBuf;var fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;var g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl);fl.connect(g);g.connect(master);s.start(t);s.stop(t+dur+.02)}
@@ -300,7 +256,6 @@ var SONGS=[
 {name:"UNTITLED 4",bpm:68,root:49,prog:[[0,"m11"],[3,"M9"],[-4,"M9"],[-2,"m9"]],mel:[-9,-9,-9,-9,4,-9,-9,-9,-9,-9,2,-9,-9,-9,-9,-9,-9,-9,-9,-9,3,-9,-9,-9,1,-9,-9,-9,-9,-9,-9,-9],bars:24,beat:[0,0],k:"",s:"",h:"",sub:0},
 {name:"UNTITLED 5",bpm:104,root:55,prog:[[0,"L"],[2,"m9"],[-3,"M9"],[-5,"s4"]],mel:[5,-9,4,-9,2,4,-9,5,7,-9,-9,5,4,-9,2,-9,5,-9,4,-9,7,5,-9,4,2,-9,-9,0,2,-9,-9,-9],bars:32,beat:[8,28],k:"x...x..x..x.x...",s:"....x..x....x...",h:"x.x.xxx.x.x.xx.x",sub:1}
 ];
-SONGS.push({name:"TAU CETI IV",bpm:64,root:41,prog:[[0,"m11"],[-2,"m9"],[3,"s4"],[-5,"m7"]],mel:[-9,-9,3,-9,-9,-9,-9,-9,1,-9,-9,-9,-9,-9,4,-9,-9,-9,-9,2,-9,-9,-9,-9,0,-9,-9,-9,-9,-9,-9,-9],bars:32,beat:[4,28],k:"x.......x.......",s:"",h:"..x...x...x...x.",sub:1,mt:1});
 SONGS.forEach(function(g){g.sw=0});
 function apad(t,notes,dur){var fl=AC.createBiquadFilter();fl.type="lowpass";fl.Q.value=.6;fl.frequency.setValueAtTime(380,t);fl.frequency.linearRampToValueAtTime(1500,t+dur*.55);fl.frequency.linearRampToValueAtTime(420,t+dur);var g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.05,t+dur*.4);g.gain.linearRampToValueAtTime(.0001,t+dur);fl.connect(g);g.connect(master);g.connect(ensureAudio.dl);
   notes.forEach(function(n){[-9,0,9].forEach(function(dt){var o=AC.createOscillator();o.type=dt?"sawtooth":"triangle";o.frequency.value=mf(n);o.detune.value=dt;o.connect(fl);o.start(t);o.stop(t+dur+.05)})})}
@@ -314,7 +269,6 @@ function playSong(sg,s,t){
   if(md>-9&&bar>=2){var dg=md+(evo&&ms>15?2:0);abell(t,sg.root+12+SC[((dg%5)+5)%5]+12*Math.floor(dg/5),bt*2.4,bar<4?.05:.07)}
   if(bar>=4&&st%4===2&&((s*7+bar)%5<2)){var ar=ct[(s>>2)%ct.length];abell(t,rt+24+ar-12*((s>>3)%2),bt*1.1,.025)}
   if(on){if(sg.k.charAt(st)==="x")asoft(t,.5);if(sg.s.charAt(st)==="x"){noise(t,.2,"bandpass",1500,.2);noise(t,.07,"highpass",5000,.1)}if(sg.h.charAt(st)==="x")noise(t,.03,"highpass",8200,.09+(st%4===2?.05:0));if(bar%8===7&&st>11&&st%2)noise(t,.04,"highpass",6500,.14)}
-  if(sg.mt){if(bar>=2&&st%4===0&&bar%4===3)tone(t,sg.root+36+(st>>2)*3,.07,"square",3200,.035);if(bar%8===0&&st===0)noise(t,1.8,"lowpass",320,.2);if(bar%2===1&&st===8)noise(t,.05,"bandpass",3600,.1)}
   if(bar%16===0&&st===0)noise(t,2.4,"bandpass",2600,.03)
 }
 function playStep(s,t){playSong(SONGS[track],s,t)}
@@ -447,8 +401,7 @@ var ARTS=[
 ["  .-=========-.  ","  | E4RTH     | ","  | R4DIO  ))) | ","  | [o] [o]    | ","  '-=========-'  "],
 ["#=#=#=#=#=#=#=#=#","=#=#=#=#=#=#=#=#=","#=#=#=#=#=#=#=#=#"]
 ], artQ=[];
-var MTP=["SEE | SAY","WATCH | LISTEN","REPORT | RESULT","TOMORROW. TODAY. TOGETHER.","colony.sync band=04 ok","atmo.scan o2=19.4% dust=high","ration.check ok // do not exceed allowance",function(c){return "relay "+c.dcc+" handshake "+(10+Math.random()*80|0)+"ms"},function(){return "ring.dust density "+(Math.random()*9).toFixed(2)},function(){return "growth belt yield +"+(Math.random()*7).toFixed(1)+"%"},function(c){return "signal "+c.n+" lock "+(0.5+Math.random()*.5).toFixed(2)}];
-function nextLog(c){if(ti===4&&!artQ.length&&Math.random()<.5){var m=MTP[Math.random()*MTP.length|0];addLog(typeof m==="function"?m(c):m);return}if(artQ.length){addLog(artQ.shift(),true);return}if(Math.random()<.06){artQ=ARTS[Math.random()*ARTS.length|0].slice();addLog("> render(ascii)");return}addLog(POOL[Math.random()*POOL.length|0](c))}
+function nextLog(c){if(artQ.length){addLog(artQ.shift(),true);return}if(Math.random()<.06){artQ=ARTS[Math.random()*ARTS.length|0].slice();addLog("> render(ascii)");return}addLog(POOL[Math.random()*POOL.length|0](c))}
 
 function addLog(t,art){var d=document.createElement("div");if(art)d.className="art";d.textContent=t;logEl.appendChild(d);while(logEl.children.length>9)logEl.removeChild(logEl.firstChild)}
 var POOL=[
@@ -462,7 +415,7 @@ var POOL=[
  function(c){return "votes.sync "+(40+Math.random()*900|0)+" stations @ "+c.cc},
  function(){return "geo.resolve ok lat/lon cached"}
 ];
-function tune(i){tuned=i;tunedAt=tm;hold=0;var c=CU[i];tTilt=Math.max(-.9,Math.min(.9,c.lat*Math.PI/180*.8));tRot=-c.lon*Math.PI/180;addLog("> tune("+c.n+", "+c.f.toFixed(1)+" MHz)");sfx("tune")}
+function tune(i){tuned=i;tunedAt=tm;hold=0;var c=CU[i];tTilt=Math.max(-.9,Math.min(.9,c.lat*Math.PI/180*.8));tRot=-c.lon*Math.PI/180;addLog("> tune("+c.n+", "+c.f.toFixed(1)+" MHz)")}
 
 /* ---------- canvases ---------- */
 var G=$("#g"),gx=G.getContext("2d"),cSpec=$("#cSpec"),sx=cSpec.getContext("2d"),cScope=$("#cScope"),scx=cScope.getContext("2d"),cWater=$("#cWater"),wx=cWater.getContext("2d");
@@ -827,7 +780,6 @@ function frame(now){
   if(tm-lastLog>.22){lastLog=tm;nextLog(c)}
   requestAnimationFrame(frame);
 }
-var MTS=["SEE | SAY","WATCH | LISTEN","REPORT | RESULT","TOMORROW. TODAY. TOGETHER."],mtI=0;setInterval(function(){if(ti!==4)return;mtI++;$("#mtn").textContent=2850+((mtI*7)%990);$("#mtx").innerHTML="TAU CETI IV // BAND 04<br><b>"+MTS[mtI%MTS.length]+"</b>"},1800);
 setTheme(ti);resize();tune(0);rot=tRot;tilt=tTilt;
 ["> e4rth r4dio signal visualizer","> land points: "+NL+" / ocean: "+NO,"> awaiting audio…"].forEach(addLog);
 $("#hint").style.opacity=.9;
