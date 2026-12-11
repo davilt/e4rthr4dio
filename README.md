@@ -1,6 +1,18 @@
-# e4rth.net
+# E4RTH R4DIO
 
-Static site for E4RTH R4DIO (GitHub Pages).
+Intercept live radio from anywhere on Earth. Spin a green terminal globe, tap a signal and listen.
+
+![E4RTH R4DIO](og-globe.jpg)
+
+- Web: https://e4rth.net
+- iOS: https://apps.apple.com/us/app/e4rth-r4dio/id6831391291
+- Lab: https://e4rth.net/lab/ (audio-reactive signal visualizer with a hardstyle pad sequencer)
+
+Station data comes from the community [Radio Browser](https://api.radio-browser.info) database.
+
+## Deploying
+
+Static site for GitHub Pages at e4rth.net.
 
 - `/` is the globe itself (the browser version of the app)
 - `/support/`, `/privacy/`, `/terms/` are the App Store URLs (also linked from the globe's settings menu)
