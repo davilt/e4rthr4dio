@@ -4,6 +4,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b0e0f"><meta name="color-scheme" content="dark">
 <title>E4RTH R4DIO</title>
 <meta name="description" content="Intercept live radio from anywhere on Earth. Spin a green terminal globe, tap a signal and listen. Free on the web and iOS.">
+<meta name="apple-itunes-app" content="app-id=6831391291">
+<link rel="canonical" href="https://e4rth.net/">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"E4RTH R4DIO","url":"https://e4rth.net/","applicationCategory":"MultimediaApplication","operatingSystem":"Any (web browser)","description":"Spin a green terminal globe, tap a signal and listen to live radio from anywhere on Earth.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://e4rth.net/og-globe.jpg"},{"@type":"MobileApplication","name":"E4RTH R4DIO","operatingSystem":"iOS","applicationCategory":"MusicApplication","installUrl":"https://apps.apple.com/us/app/e4rth-r4dio/id6831391291","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
 <meta property="og:type" content="website"><meta property="og:site_name" content="E4RTH R4DIO"><meta property="og:title" content="E4RTH R4DIO — tune the globe"><meta property="og:description" content="Spin a rotating globe and tune live radio stations from around the world."><meta property="og:url" content="https://e4rth.net/"><meta property="og:image" content="https://e4rth.net/og-globe.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="E4RTH R4DIO — tune the globe"><meta name="twitter:description" content="Spin a rotating globe and tune live radio stations from around the world."><meta name="twitter:image" content="https://e4rth.net/og-globe.jpg">
@@ -1076,7 +1079,7 @@ if('mediaSession' in navigator){const ms=navigator.mediaSession;
   [['play',()=>{if(cur&&au.paused)play(cur,list)}],['pause',()=>{if(!au.paused)$('play').click()}],['stop',()=>{if(!au.paused)$('play').click()}],['nexttrack',()=>step(1)],['previoustrack',()=>step(-1)]].forEach(([a,f])=>{try{ms.setActionHandler(a,f)}catch(e){}})}
 let playTok=0,wd=0;
 function play(s,arr,auto){
-  if(!s)return;if(!auto)tries=0;cur=s;try{history.replaceState(null,'',location.pathname+location.search+'#s='+encodeURIComponent(s.id))}catch(e){}list=arr||list;tuneNoise(.3);vizFake=false;vzNz=performance.now();const pt=++playTok;clearTimeout(wd);
+  if(!s)return;if(!auto)tries=0;cur=s;document.title=s.n+' · E4RTH R4DIO';try{history.replaceState(null,'',location.pathname+location.search+'#s='+encodeURIComponent(s.id))}catch(e){}list=arr||list;tuneNoise(.3);vizFake=false;vzNz=performance.now();const pt=++playTok;clearTimeout(wd);
   $('np').innerHTML='<div class="n">'+esc(s.n)+'</div><div class="s">'+esc([s.st,s.c].filter(Boolean).join(', '))+'</div>';
   track='';metaStop();renderTrack();mediaMeta(s);syncBf();histDone=false;tuneStart(s);setStatus('TUNING',false);$('play').innerHTML='&#9632;';
   pickEl(s);setSrc(au,s);au.play().catch(e=>{if(pt===playTok&&e&&e.name==='NotAllowedError')setStatus('TAP PLAY',false)});
@@ -1089,7 +1092,7 @@ function skip(why){
   const i=list.findIndex(s=>cur&&s.id===cur.id);
   if(i>=0&&i<list.length-1&&tries<5){tries++;setTimeout(()=>play(list[i+1],list,true),600)}else{$('play').innerHTML='&#9654;';tuneEnd(false)}
 }
-const onPlaying=function(){if(this!==au)return;rxNote();if('mediaSession' in navigator)navigator.mediaSession.playbackState='playing';clearTimeout(wd);setStatus('LIVE',true);tries=0;tuneEnd(true);if(!histDone&&cur){histDone=true;addHist(cur);metaStart()}};
+const onPlaying=function(){if(this!==au)return;rxNote();if('mediaSession' in navigator)navigator.mediaSession.playbackState='playing';clearTimeout(wd);setStatus('LIVE',true);tries=0;tuneEnd(true);if(!histDone&&cur){histDone=true;addHist(cur);metaStart();rbClick(cur.id)}};
 const onWaiting=function(){if(this===au)setStatus('BUFFER',false)};
 const onError=function(){if(this!==au||!au.getAttribute('src'))return;
   if(au===B&&cur){corsMark(cur.id);playOn(A,cur);return}   // stream blocks analysis: play it plainly instead
@@ -1450,6 +1453,8 @@ async function openShared(id){
   showList((s.st?s.st+', ':'')+s.c,T('nStations',{n:arr.length}),arr);
   play(s,arr);
 }
+let mirP=null;   // count a play with Radio Browser, as its API asks apps to, so good stations rank higher
+function rbClick(id){if(!id)return;(mirP=mirP||mirrors()).then(h=>fetch(h[0]+'/json/url/'+encodeURIComponent(id),{signal:tmo(6000)})).catch(()=>{})}
 const sharedId=()=>{const m=/^#s=([0-9a-fA-F-]{8,40})$/.exec(location.hash);return m?m[1]:null};
 {const id=sharedId();if(id)openShared(id)}
 addEventListener('hashchange',()=>{const id=sharedId();if(id&&(!cur||cur.id!==id))openShared(id)});
