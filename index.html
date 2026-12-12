@@ -76,7 +76,7 @@ h1{white-space:nowrap;min-width:0;overflow:hidden}
 h1 .gt{margin-left:.55em;color:var(--tx);text-shadow:none}
 h1 .mx{margin-left:.55em;color:var(--tx);text-shadow:none}
 #sat{position:fixed;right:16px;bottom:calc(100px + env(safe-area-inset-bottom,0px));width:104px;height:104px;display:none;z-index:8;pointer-events:none;perspective:420px;filter:drop-shadow(0 0 8px rgba(var(--cr),.6))}
-#sat.on{display:block}#sati{width:100%;height:100%;will-change:transform}
+#sat.on{display:block;pointer-events:auto;-webkit-tap-highlight-color:transparent}#sati{width:100%;height:100%;will-change:transform}
 #sati .leeksvg{display:none}html.miku #sati .satsvg{display:none}html.miku #sati .leeksvg{display:block}
 @media(max-width:559px){#sat{width:84px;height:84px;bottom:calc(36% + 104px + env(safe-area-inset-bottom,0px))}}
 #mn{width:44px;height:44px;padding:0;flex:none;border:0;background:none;box-shadow:none;font-size:24px;line-height:1}
@@ -1256,6 +1256,13 @@ const sbLabel=()=>$('sb').textContent=T('satellite')+': '+T(satOn?'on':'off')+lk
 function applySat(){satEl.classList.toggle('on',satOn);sbLabel();rxNote()}
 $('sb').onclick=()=>{if(!isPro())return openPaywall();satOn=!satOn;try{localStorage.setItem('ng_sat',satOn?'on':'off')}catch(e){}applySat();if(cur&&live)play(cur,list,true)};
 applySat();
+/* hidden: tap the satellite 5 times (within ~2s of each other) to open the lab */
+let satTaps=0,satTapT=0;
+satEl.addEventListener('click',e=>{
+  e.stopPropagation();clearTimeout(satTapT);
+  if(++satTaps>=5){satTaps=0;location.href='/lab';return}
+  satTapT=setTimeout(()=>satTaps=0,2000);
+});
 /* ---------- M4X owners: now and then the logo types out M4X ---------- */
 let mxT=0,mxLoop=0;
 function typeMx(){
