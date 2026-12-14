@@ -126,6 +126,7 @@ canvas.m{display:block;width:100%}
     <select id="bSongs" aria-label="Tracks"><option value="">▶ Tracks…</option><option value="0">Untitled 1</option><option value="1">Untitled 2</option><option value="2">Untitled 3</option><option value="3">Untitled 4</option><option value="4">Untitled 5</option><option value="5">Untitled 6</option><option value="6">Untitled 7</option><option value="7">Untitled 8</option><option value="8">Untitled 9</option><option value="9">Untitled 10</option><option value="10">Untitled 11</option><option value="11">Untitled 12</option></select>
     <label class="btn" for="file">Load audio</label><input id="file" type="file" accept="audio/*" hidden>
     <select id="bMode" aria-label="Visual mode"><option value="0">Mode: Globe</option><option value="1">Mode: Ring</option><option value="2">Mode: City</option><option value="3">Mode: Tunnel</option><option value="4">Mode: Terrain</option><option value="5">Mode: Radar</option><option value="7">Mode: Scope</option><option value="8">Mode: Network</option><option value="9">Mode: Helix</option><option value="10">Mode: Matrix</option><option value="11">Mode: LED Wall</option><option value="12">Mode: Sunburst</option><option value="15">Mode: Warp</option><option value="16">Mode: Knot</option><option value="17">Mode: Lattice</option></select>
+    <select id="bBg" aria-label="Background layer"><option value="0">BG: Off</option><option value="1">BG: Sunburst</option><option value="2">BG: Warp</option><option value="3">BG: Knot</option><option value="4">BG: City</option><option value="5">BG: Mix</option></select>
     <button id="bTheme">Theme: Green</button>
     <button id="bStop">■ Stop</button>
     <button id="bFx">FX Rack</button>
@@ -566,6 +567,7 @@ window.addEventListener("orientationchange",function(){setTimeout(resize,300)});
 G.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY,m:false};G.setPointerCapture(e.pointerId);G.style.cursor="grabbing"});
 G.addEventListener("pointermove",function(e){if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)drag.m=true;rot+=dx*.006;tilt=Math.max(-1.2,Math.min(1.2,tilt+dy*.005));tRot=rot;tTilt=tilt;hold=4;drag.x=e.clientX;drag.y=e.clientY});
 G.addEventListener("pointerup",function(e){G.style.cursor="grab";if(drag&&!drag.m&&(mode===0||mode===5||mode===8)){var r=G.getBoundingClientRect(),mx=(e.clientX-r.left)*DPR,my=(e.clientY-r.top)*DPR,best=-1,bd=28*DPR;CU.forEach(function(c,i){if(c.sz<0)return;var d=Math.hypot(c.sx-mx,c.sy-my);if(d<bd){bd=d;best=i}});if(best>=0){tune(best);playStation(best)}}drag=null});
+var bgm=0;$("#bBg").onchange=function(){bgm=+this.value;this.classList.toggle("on",bgm>0)};
 $("#bMode").onchange=function(){mode=+this.value;trails.length=0;shock=-1};
 $("#bTheme").onclick=function(){setTheme(ti+1)};
 var P={};
@@ -911,6 +913,13 @@ function frame(now){
   var cx=W/2,cy=H*.52,R=Math.min(W*.4,H*.36);
   if(flash>.02){var g=gx.createRadialGradient(cx,cy,R*.4,cx,cy,R*1.6);g.addColorStop(0,"rgba("+CR+","+(flash*.16*P.glow)+")");g.addColorStop(1,"rgba("+CR+",0)");gx.fillStyle=g;gx.fillRect(0,0,W,H)}
   fdt=dt;pushHist(tm);
+  if(bgm){gx.save();
+    var bw=function(m,al,fn,rm){if(mode===m)return;gx.globalAlpha=al;fn(cx,cy,R*rm,tm)};
+    if(bgm===2||bgm===5)bw(15,bgm===5?.5:.6,drawWarp,1.3);
+    if(bgm===4||bgm===5)bw(2,bgm===5?.3:.4,drawCity,1.15);
+    if(bgm===1||bgm===5)bw(12,bgm===5?.3:.4,drawSun,1.45);
+    if(bgm===3||bgm===5)bw(16,bgm===5?.4:.45,drawKnot,1.1);
+    gx.restore()}
   switch(mode){case 0:drawGlobe(cx,cy,R*(1+low*.04),tm);break;case 1:drawRing(cx,cy,R*(1+low*.05),tm);break;case 2:noStations();drawCity(cx,cy,R,tm);break;case 3:noStations();drawTunnel(cx,cy,R,tm);break;case 4:noStations();drawTerrain(cx,cy,R,tm);break;case 5:drawRadar(cx,cy,R,tm);break;case 7:noStations();drawScope2(cx,cy,R,tm);break;case 8:drawNet(cx,cy,R*(1+low*.03),tm);break;case 9:noStations();drawHelix(cx,cy,R,tm);break;case 10:noStations();drawMatrix(cx,cy,R,tm);break;case 11:noStations();drawLED(cx,cy,R,tm);break;case 12:noStations();drawSun(cx,cy,R,tm);break;case 15:noStations();drawWarp(cx,cy,R,tm);break;case 16:noStations();drawKnot(cx,cy,R,tm);break;case 17:noStations();drawLattice(cx,cy,R,tm);break;default:drawGlobe(cx,cy,R*(1+low*.04),tm)}
   drawSpec();drawScope(tm);drawWater();
   var c=CU[tuned];$("#iCity").textContent=c.n+" · "+(c.dcc||c.cc);$("#iFreq").textContent=c.f.toFixed(1)+" MHz";$("#iLL").textContent=Math.abs(c.lat).toFixed(2)+(c.lat>=0?"N":"S")+" "+Math.abs(c.lon).toFixed(2)+(c.lon>=0?"E":"W");
