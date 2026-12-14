@@ -2168,7 +2168,7 @@ function drawDenied(o,t,lv,real,hit){
 }
 function rk(){const r=Math.random();return mode==='virus'?(r<.2?'denied':r<.36?'skull':r<.5?'eye':r<.62?'art':'err'):(r<.08?'denied':r<.18?'skull':r<.26?'eye':r<.4?'art':'win')}
 /* standalone visualizer toggle: popup windows, or one docked strip that stays on */
-const VMODES=['off','popup','on'];let vmode='off',vwins=[],dock=null,dockB=0;
+const VMODES=['off','popup','on','scope'];let vmode='off',vwins=[],dock=null,dockB=0;
 function mkDock(){
   const vw=innerWidth,w=Math.min(360,vw-24),h=100;
   const el=document.createElement('div');el.className='csw tap';
@@ -2204,6 +2204,7 @@ function lineScope(t,lv,real){
   scx.stroke();scx.shadowBlur=0;
 }
 function vizFrame(t,dt,lv,real,hit){
+  if(vmode==='scope'){lineScope(t,lv,real);return}
   if(vmode==='popup'){
     if(hit&&vwins.length<Math.max(1,Math.round((innerWidth<560?2:3)*F()))&&(vwins.length<1||Math.random()<.5*F()))vwins.push(mk('viz'));
     for(const o of vwins)o.draw(o,t,lv,real,hit);
@@ -2230,7 +2231,6 @@ function frame(t){
   if(hit){const d=t-lastHit;if(d>250&&d<1500)bpmS=bpmS?bpmS*.7+60000/d*.3:60000/d;lastHit=t}
   if(on)exeFrame(t,dt,lv,real,hit);
   if(vmode!=='off')vizFrame(t,dt,lv,real,hit);
-  if(scOn)lineScope(t,lv,real);
 }
 function exeFrame(t,dt,lv,real,hit){
   if(mode==='virus')virusTick(t,hit,lv);
@@ -2254,7 +2254,7 @@ function exeFrame(t,dt,lv,real,hit){
   }
   if(mode!=='virus')wins=wins.filter(o=>{if(t>o.die&&(hit||t>o.die+1500)){kill(o);return false}return true});
 }
-const need=()=>on||vmode!=='off'||scOn;
+const need=()=>on||vmode!=='off';
 function sync(){try{csOn=need()}catch(e){}}
 function ensure(){if(need()){if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}else{cancelAnimationFrame(raf);raf=0}}
 function label(){btn.textContent={off:'e4rthr4dio.exe',storm:'terminal.exe',ascii:'ascii.exe',virus:'m4lware.exe'}[mode]||'e4rthr4dio.exe'}
@@ -2273,7 +2273,8 @@ const vbtn=document.createElement('button');vbtn.id='vz';
 btn.nextSibling?menu.insertBefore(vbtn,btn.nextSibling):menu.appendChild(vbtn);
 const vlabel=()=>vbtn.textContent='Visualizer: '+vmode.toUpperCase();
 function setV(m){
-  const was=need();vmode=VMODES.includes(m)?m:'off';sync();vlabel();
+  const was=need();vmode=VMODES.includes(m)?m:'off';scOn=vmode==='scope';sync();vlabel();
+  scopeClear();scpC.style.display=scOn?'block':'none';rainOff=scOn;document.getElementById('rain').style.display=scOn?'none':'';
   vwins.forEach(o=>o.el.remove());vwins=[];if(dock){dock.el.remove();dock=null}
   ensure();return was!==need();
 }
@@ -2284,19 +2285,8 @@ vbtn.onclick=()=>{
 };
 let init='off';try{init=localStorage.getItem('ng_cs')||'off';if(init==='on')init='storm'}catch(e){}
 set(init);
-const scbtn=document.createElement('button');scbtn.id='sc';
-vbtn.nextSibling?menu.insertBefore(scbtn,vbtn.nextSibling):menu.appendChild(scbtn);
-const sclabel=()=>scbtn.textContent='Scope: '+(scOn?'ON':'OFF');
-function setSc(v){const was=need();scOn=!!v;sync();sclabel();scopeClear();scpC.style.display=scOn?'block':'none';rainOff=scOn;document.getElementById('rain').style.display=scOn?'none':'';ensure();return was!==need()}
-scbtn.onclick=()=>{
-  const changed=setSc(!scOn);
-  try{localStorage.setItem('ng_sc',scOn?'on':'off')}catch(e){}
-  if(changed)try{if(typeof cur!=='undefined'&&cur&&live&&typeof play==='function')play(cur,list,true)}catch(e){}
-};
 let vi='off';try{vi=localStorage.getItem('ng_vz')||'off'}catch(e){}
 setV(vi);
-let sci=false;try{sci=localStorage.getItem('ng_sc')==='on'}catch(e){}
-setSc(sci);
 })();
 </script>
 </body></html>
