@@ -8,8 +8,6 @@ Intercept live radio from anywhere on Earth. Spin a green terminal globe, tap a 
 - iOS: https://apps.apple.com/us/app/e4rth-r4dio/id6831391291
 - Lab: https://e4rth.net/lab/ (audio-reactive signal visualizer with a hardstyle pad sequencer)
 
-Station data comes from the community [Radio Browser](https://api.radio-browser.info) database.
-
 ## Deploying
 
 Static site for GitHub Pages at e4rth.net.
