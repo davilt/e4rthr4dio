@@ -20,6 +20,9 @@ input{-webkit-user-select:text;user-select:text}
 html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,var(--bk2) 0,var(--bg) 70%);color:var(--tx);font:13px/1.4 "Share Tech Mono",ui-monospace,Menlo,Consolas,monospace;overflow:hidden}
 #rain{position:fixed;inset:0;width:100%;height:100%;opacity:.3;pointer-events:none}
 #scp{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+#bgm{position:fixed;right:16px;bottom:calc(100px + env(safe-area-inset-bottom,0px));width:150px;height:100px;display:none;z-index:8;pointer-events:none;background:rgba(0,12,3,.55);border:1px solid rgba(var(--cr),.55);box-shadow:0 0 10px rgba(var(--cr),.25)}
+body.satOn #bgm,html.satOn #bgm{right:128px}
+@media(max-width:559px){#bgm{width:120px;height:80px;bottom:calc(36% + 104px + env(safe-area-inset-bottom,0px))}}
 #bgl{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none}
 canvas#g{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
 canvas#g:active{cursor:grabbing}
@@ -217,6 +220,7 @@ html,body{width:100%}
 <canvas id="rain"></canvas>
 <canvas id="scp"></canvas>
 <canvas id="bgl"></canvas>
+<canvas id="bgm" aria-hidden="true"></canvas>
 <canvas id="g"></canvas>
 <a id="ioslink" href="/app" hidden aria-label="Get the iOS app"><pre>  █                                             
         ▓██▓   ▓███▒          ██   █████░ █████░
@@ -1255,7 +1259,7 @@ function satTick(dt){
   satI.style.transform=(mk?'rotateZ('+satA.toFixed(1)+'deg)':'rotateZ(-18deg) rotateY('+satA.toFixed(1)+'deg)')+' scale('+sc+')';
 }
 const sbLabel=()=>$('sb').textContent=T('satellite')+': '+T(satOn?'on':'off')+lk();
-function applySat(){satEl.classList.toggle('on',satOn);sbLabel();rxNote()}
+function applySat(){satEl.classList.toggle('on',satOn);document.documentElement.classList.toggle('satOn',satOn);sbLabel();rxNote()}
 $('sb').onclick=()=>{if(!isPro())return openPaywall();satOn=!satOn;try{localStorage.setItem('ng_sat',satOn?'on':'off')}catch(e){}applySat();if(cur&&live)play(cur,list,true)};
 applySat();
 /* hidden: tap the satellite 5 times (within ~2s of each other) to open the lab */
@@ -2170,7 +2174,7 @@ function drawDenied(o,t,lv,real,hit){
 }
 function rk(){const r=Math.random();return mode==='virus'?(r<.2?'denied':r<.36?'skull':r<.5?'eye':r<.62?'art':'err'):(r<.08?'denied':r<.18?'skull':r<.26?'eye':r<.4?'art':'win')}
 /* standalone visualizer toggle: popup windows, or one docked strip that stays on */
-const VMODES=['off','popup','on'];let vmode='off',vwins=[],dock=null,dockB=0;
+const VMODES=['off','popup','on','scope'];let vmode='off',vwins=[],dock=null,dockB=0;
 function mkDock(){
   const vw=innerWidth,w=Math.min(360,vw-24),h=100;
   const el=document.createElement('div');el.className='csw tap';
@@ -2215,8 +2219,9 @@ function vizFrame(t,dt,lv,real,hit){
     if(!dock)dock=mkDock();
     if(!dock.pt||t-dock.pt>200){dock.pt=t;   // ride above the bottom bar, which grows taller when a song is identified
       try{const br=document.getElementById('bar');if(br){const tp=br.getBoundingClientRect().top;if(tp>0)dock.el.style.bottom=Math.round(innerHeight-tp+16)+'px'}}catch(e){}}
+    if(vmode==='scope')dock.vt='scope';
     dock.draw(dock,t,lv,real,hit);
-    if(hit&&++dockB%24===0&&!dock.lock){const o=VTS.filter(v=>v!==dock.vt);dock.vt=pick(o)}
+    if(vmode!=='scope'&&hit&&++dockB%24===0&&!dock.lock){const o=VTS.filter(v=>v!==dock.vt);dock.vt=pick(o)}
   }
 }
 function frame(t){
@@ -2302,7 +2307,7 @@ let sci=false;try{sci=localStorage.getItem('ng_sc')==='on'}catch(e){}
 setSc(sci);
 
 /* BG layer under Scope: sunburst, warp, knot, city, or a mix of all four, drawn behind the globe (ported from the lab) */
-const bgC=document.getElementById('bgl'),bgx=bgC.getContext('2d'),BGM=['off','sunburst','warp','knot','city','mix'],BNB=64;
+const bgC=document.getElementById('bgl'),bgM=document.getElementById('bgm'),bgMx=bgM.getContext('2d');let bgx=bgC.getContext('2d');const bgBig=bgx,BGM=['off','sunburst','warp','knot','city','satellite','mix'],BNB=64;
 const bgSp=new Float32Array(BNB),bgFq=new Uint8Array(1024),bgHist=[],bgWS=[],bgCB=[];let bgLow=0,bgRot=0,bgHT=0;
 for(let i=0;i<26;i++)bgHist.push(new Float32Array(BNB));
 for(let i=0;i<500;i++)bgWS.push([Math.random()*2-1,Math.random()*2-1,Math.random()*.95+.05]);
@@ -2313,11 +2318,11 @@ function bgSun(cx,cy,R,t,D){
   for(let i=0;i<N;i++){const a=i/N*Math.PI*2+rt,m=Math.abs(i/N*2-1),amp=bgSp[Math.floor(m*(BNB-1))],l=R*(.08+amp*.62);bgx.lineWidth=(1.2+amp*2.5)*D;bgx.strokeStyle='rgba('+(amp>.55?TH.mr:TH.cr)+','+(.35+amp*.65)+')';bgx.beginPath();bgx.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);bgx.lineTo(cx+Math.cos(a)*(r0+l),cy+Math.sin(a)*(r0+l));bgx.stroke()}
   bgx.lineWidth=D;bgx.strokeStyle='rgba('+TH.cr+',.4)';bgx.beginPath();bgx.arc(cx,cy,r0*.92,0,Math.PI*2);bgx.stroke();
   const g=bgx.createRadialGradient(cx,cy,0,cx,cy,r0*.7);g.addColorStop(0,'rgba('+TH.mr+','+(.3+bgLow*.5)+')');g.addColorStop(1,'rgba('+TH.cr+',0)');bgx.fillStyle=g;bgx.beginPath();bgx.arc(cx,cy,r0*.7,0,Math.PI*2);bgx.fill()}
-function bgWarp(cx,cy,R,t,D,dt,w,h){
+function bgWarp(cx,cy,R,t,D,dt,w,h,mini){
   const spd=.25+bgLow*2.2;bgx.lineCap='round';
-  for(const st of bgWS){const zp=st[2],zn=zp-spd*dt;if(zn<.03){st[0]=Math.random()*2-1;st[1]=Math.random()*2-1;st[2]=1;continue}
-    const x0=cx+st[0]/zp*R*.3,y0=cy+st[1]/zp*R*.3,x1=cx+st[0]/zn*R*.3,y1=cy+st[1]/zn*R*.3;st[2]=zn;
-    if(x1<-20||x1>w+20||y1<-20||y1>h+20){st[0]=Math.random()*2-1;st[1]=Math.random()*2-1;st[2]=1;continue}
+  for(const st of bgWS){const zp=st[2],zn=mini?zp:zp-spd*dt;if(mini&&zn<.03)continue;if(zn<.03){st[0]=Math.random()*2-1;st[1]=Math.random()*2-1;st[2]=1;continue}
+    const x0=cx+st[0]/zp*R*.3,y0=cy+st[1]/zp*R*.3,x1=cx+st[0]/zn*R*.3,y1=cy+st[1]/zn*R*.3;if(!mini)st[2]=zn;
+    if(x1<-20||x1>w+20||y1<-20||y1>h+20){if(!mini){st[0]=Math.random()*2-1;st[1]=Math.random()*2-1;st[2]=1}continue}
     const a=1-zn;bgx.strokeStyle='rgba('+(zn<.3?TH.mr:TH.cr)+','+(.15+a*.85)+')';bgx.lineWidth=(.6+a*1.8)*D;bgx.beginPath();bgx.moveTo(x0,y0);bgx.lineTo(x1,y1);bgx.stroke()}}
 function bgKnot(cx,cy,R,t,D){
   const N=420,yaw=t*.4+bgRot,pit=.65+Math.sin(t*.3)*.3,F=R*3.2;bgx.lineWidth=D*1.3;
@@ -2333,6 +2338,26 @@ function bgCity(cx,cy,R,t,D){
   for(let j=NZ-1;j>=0;j--){const row=bgHist[j];for(let i=0;i<NX;i++){const h=row[Math.min(BNB-1,Math.floor(i/NX*BNB*.85))],top=(h*.62+bgCB[j*NX+i]*.6)*R,x=(i-NX/2)*cell,z=(j-NZ/2)*cell,a=bgPj(x,0,z,yaw,pit,cx,oy,F),b=bgPj(x,top,z,yaw,pit,cx,oy,F);B[j<9?0:j<18?1:2].push(a[0],a[1],b[0],b[1]);if(h>.45)caps.push(b[0],b[1])}}
   const al=[.8,.5,.28];for(let k=2;k>=0;k--){bgx.strokeStyle='rgba('+TH.cr+','+al[k]+')';bgx.beginPath();for(let i=0;i<B[k].length;i+=4){bgx.moveTo(B[k][i],B[k][i+1]);bgx.lineTo(B[k][i+2],B[k][i+3])}bgx.stroke()}
   bgx.fillStyle='rgb('+TH.mr+')';for(let i=0;i<caps.length;i+=2)bgx.fillRect(caps[i]-D,caps[i+1]-D,2*D,2*D)}
+function bgSat(cx,cy,R,t,D){
+  const k=R*.22,tilt=-.5+Math.sin(t*.25)*.15,bob=Math.sin(t*.8)*R*.03,pul=bgLow;
+  bgx.save();bgx.translate(cx,cy+bob);bgx.rotate(tilt);bgx.lineJoin='round';bgx.lineCap='round';
+  bgx.strokeStyle='rgba('+TH.cr+',.35)';bgx.lineWidth=D;bgx.beginPath();bgx.ellipse(0,0,R*.95,R*.3,0,0,Math.PI*2);bgx.stroke();
+  for(let i=0;i<3;i++){const ph=((t*.5+i/3)%1),r=k*(1.3+ph*3.2);bgx.strokeStyle='rgba('+TH.mr+','+((1-ph)*(.25+pul*.6))+')';bgx.lineWidth=(1+pul*2)*D;bgx.beginPath();bgx.arc(0,k*1.1,r,-Math.PI*.15-Math.PI*.35,-Math.PI*.15+Math.PI*.35+Math.PI*.3);bgx.stroke()}
+  bgx.fillStyle='rgba(0,0,0,.8)';bgx.strokeStyle='rgb('+TH.mr+')';bgx.lineWidth=1.8*D;
+  bgx.beginPath();bgx.rect(-k*.5,-k*.5,k,k);bgx.fill();bgx.stroke();
+  for(const sd of[-1,1]){const x0=sd*k*.5,x1=sd*k*2.4,xa=Math.min(x0,x1),xw=Math.abs(x1-x0);bgx.fillStyle='rgba('+TH.cr+',.18)';bgx.beginPath();bgx.rect(xa,-k*.42,xw,k*.84);bgx.fill();bgx.stroke();
+    bgx.lineWidth=D;bgx.beginPath();for(let i=1;i<4;i++){const x=xa+xw*i/4;bgx.moveTo(x,-k*.42);bgx.lineTo(x,k*.42)}bgx.moveTo(xa,0);bgx.lineTo(xa+xw,0);bgx.stroke();bgx.lineWidth=1.8*D}
+  bgx.beginPath();bgx.moveTo(0,k*.5);bgx.lineTo(0,k*.95);bgx.stroke();bgx.beginPath();bgx.arc(0,k*1.1,k*.28,Math.PI,0,true);bgx.stroke();
+  bgx.beginPath();bgx.moveTo(0,-k*.5);bgx.lineTo(0,-k*1.2);bgx.stroke();bgx.fillStyle='rgb('+TH.mr+')';bgx.beginPath();bgx.arc(0,-k*1.25,k*.07*(1+pul*2),0,Math.PI*2);bgx.fill();
+  bgx.restore()}
+function bgPaint(w,h,D,ts,dt,K){
+  const cx=w/2,cy=h/2-(K>1?0:10*D),R=Math.min(w,h)*(K>1?.46:.42),mx=bgmode==='mix',al=a=>Math.min(1,a*K);bgx.save();
+  if(mx||bgmode==='warp'){bgx.globalAlpha=al(mx?.5:.65);bgWarp(cx,cy,R*1.3,ts,D,dt,w,h,K>1)}
+  if(mx||bgmode==='city'){bgx.globalAlpha=al(mx?.3:.45);bgCity(cx,cy,R*1.15,ts,D)}
+  if(mx||bgmode==='sunburst'){bgx.globalAlpha=al(mx?.3:.45);bgSun(cx,cy,R*1.45,ts,D)}
+  if(mx||bgmode==='knot'){bgx.globalAlpha=al(mx?.4:.5);bgKnot(cx,cy,R*1.1,ts,D)}
+  if(mx||bgmode==='satellite'){bgx.globalAlpha=al(mx?.45:.6);bgSat(cx,cy,R*(K>1?.9:1),ts,D)}
+  bgx.restore()}
 function bgFrame(t,dt,lv,real){
   const D=Math.min(devicePixelRatio||1,QL>=2?1:2),w=Math.round(innerWidth*D),h=Math.round(innerHeight*D),ts=t/1000;
   if(bgC.width!==w||bgC.height!==h){bgC.width=w;bgC.height=h}
@@ -2342,16 +2367,14 @@ function bgFrame(t,dt,lv,real){
   let lo=0;for(let i=0;i<8;i++)lo+=bgSp[i];bgLow=lo/8;bgRot+=dt*(.1+bgLow*.5);
   if(ts-bgHT>.07){bgHT=ts;const r=bgHist.pop();r.set(bgSp);bgHist.unshift(r)}
   bgx.setTransform(1,0,0,1,0,0);bgx.clearRect(0,0,w,h);
-  const cx=w/2,cy=h/2-10*D,R=Math.min(w,h)*.42,mx=bgmode==='mix';bgx.save();
-  if(mx||bgmode==='warp'){bgx.globalAlpha=mx?.5:.65;bgWarp(cx,cy,R*1.3,ts,D,dt,w,h)}
-  if(mx||bgmode==='city'){bgx.globalAlpha=mx?.3:.45;bgCity(cx,cy,R*1.15,ts,D)}
-  if(mx||bgmode==='sunburst'){bgx.globalAlpha=mx?.3:.45;bgSun(cx,cy,R*1.45,ts,D)}
-  if(mx||bgmode==='knot'){bgx.globalAlpha=mx?.4:.5;bgKnot(cx,cy,R*1.1,ts,D)}
-  bgx.restore()}
+  bgx=bgBig;bgPaint(w,h,D,ts,dt,1);
+  /* small, brighter copy in the satellite's corner so the layer is easy to see */
+  const mw=Math.round(150*D),mh=Math.round(100*D);if(bgM.width!==mw||bgM.height!==mh){bgM.width=mw;bgM.height=mh}
+  bgx=bgMx;bgx.setTransform(1,0,0,1,0,0);bgx.clearRect(0,0,mw,mh);bgPaint(mw,mh,D*.6,ts,dt,1.9);bgx=bgBig}
 const bgbtn=document.createElement('button');bgbtn.id='bgb';
 scbtn.nextSibling?menu.insertBefore(bgbtn,scbtn.nextSibling):menu.appendChild(bgbtn);
 const bglabel=()=>bgbtn.textContent='BG: '+bgmode.toUpperCase();
-function setBg(m){const was=need();bgmode=BGM.includes(m)?m:'off';sync();bglabel();bgx.setTransform(1,0,0,1,0,0);bgx.clearRect(0,0,bgC.width,bgC.height);bgC.style.display=bgmode==='off'?'none':'block';ensure();return was!==need()}
+function setBg(m){const was=need();bgmode=BGM.includes(m)?m:'off';sync();bglabel();bgx.setTransform(1,0,0,1,0,0);bgx.clearRect(0,0,bgC.width,bgC.height);bgC.style.display=bgM.style.display=bgmode==='off'?'none':'block';bgMx.setTransform(1,0,0,1,0,0);bgMx.clearRect(0,0,bgM.width,bgM.height);ensure();return was!==need()}
 bgbtn.onclick=()=>{
   const changed=setBg(BGM[(BGM.indexOf(bgmode)+1)%BGM.length]);
   try{localStorage.setItem('ng_bg',bgmode)}catch(e){}
