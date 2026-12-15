@@ -2176,7 +2176,7 @@ function drawDenied(o,t,lv,real,hit){
 }
 function rk(){const r=Math.random();return mode==='virus'?(r<.2?'denied':r<.36?'skull':r<.5?'eye':r<.62?'art':'err'):(r<.08?'denied':r<.18?'skull':r<.26?'eye':r<.4?'art':'win')}
 /* standalone visualizer toggle: popup windows, or one docked strip that stays on */
-const VMODES=['off','popup','on','scope','sun','knot','warp','waterfall'],CVM=['scope','sun','knot','warp','waterfall'];let vmode='off',vwins=[],dock=null,dockB=0;
+const VMODES=['off','popup','on','scope','sun','knot','warp'],CVM=['scope','sun','knot','warp'];let vmode='off',vwins=[],dock=null,dockB=0;
 function mkDock(){
   const vw=innerWidth,w=Math.min(360,vw-24),h=100;
   const el=document.createElement('div');el.className='csw tap';
@@ -2223,10 +2223,6 @@ function fxFrame(t,dt,lv,real){
   else{for(let i=0;i<FNB;i++){const v=lv*(.35+.5*Math.pow(Math.sin(t/260+i*.45),2))*(1-i/90);fSp[i]+=(v-fSp[i])*.3}}
   let lo=0;for(let i=0;i<8;i++)lo+=fSp[i];fLow=lo/8;fRot+=dt*(.1+fLow*.5);
   scx.setTransform(1,0,0,1,0,0);
-  if(vmode==='waterfall'){   /* the lab's waterfall: each frame scrolls the picture down and adds the newest spectrum row on top */
-    const st=Math.max(2,Math.round(3*D)),bw=w/FNB;scx.globalCompositeOperation='copy';scx.drawImage(scpC,0,0,w,h,0,st,w,h);scx.globalCompositeOperation='source-over';
-    for(let i=0;i<FNB;i++){const v=fSp[i];if(v<.02)continue;scx.fillStyle='rgba('+(v>.6?TH.mr:TH.cr)+','+Math.min(1,v*1.15)+')';scx.fillRect(i*bw,0,bw+1,st)}
-    return}
   scx.clearRect(0,0,w,h);
   const cx=w/2,cy=h/2-20*D,R=Math.min(w,h)*.42,TAU2=Math.PI*2;scx.save();
   if(vmode==='sun'){
@@ -2251,7 +2247,7 @@ function fxFrame(t,dt,lv,real){
   scx.restore()}
 function vizFrame(t,dt,lv,real,hit){
   if(vmode==='scope'){lineScope(t,lv,real);return}
-  if(vmode==='sun'||vmode==='knot'||vmode==='warp'||vmode==='waterfall'){fxFrame(t,dt,lv,real);return}
+  if(vmode==='sun'||vmode==='knot'||vmode==='warp'){fxFrame(t,dt,lv,real);return}
   if(vmode==='popup'){
     if(hit&&vwins.length<Math.max(1,Math.round((innerWidth<560?2:3)*F()))&&(vwins.length<1||Math.random()<.5*F()))vwins.push(mk('viz'));
     for(const o of vwins)o.draw(o,t,lv,real,hit);
