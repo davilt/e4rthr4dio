@@ -2217,11 +2217,12 @@ function fxFrame(t,dt,lv,real){
   scx.setTransform(1,0,0,1,0,0);scx.clearRect(0,0,w,h);
   const cx=w/2,cy=h/2-20*D,R=Math.min(w,h)*.42,TAU2=Math.PI*2;scx.save();
   if(vmode==='sun'){
-    const N=120,r0=R*1.06,rt=ts*.12;scx.lineCap='round';
-    for(let i=0;i<N;i++){const a=i/N*TAU2+rt,m=Math.abs(i/N*2-1),amp=fSp[Math.floor(m*(FNB-1))],l=R*(.12+amp*.7);scx.lineWidth=(1.4+amp*3)*D;scx.strokeStyle='rgba('+(amp>.5?TH.mr:TH.cr)+','+(.4+amp*.6)+')';scx.beginPath();scx.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);scx.lineTo(cx+Math.cos(a)*(r0+l),cy+Math.sin(a)*(r0+l));scx.stroke()}
-    scx.lineWidth=D;scx.strokeStyle='rgba('+TH.cr+',.45)';scx.beginPath();scx.arc(cx,cy,r0*.93,0,TAU2);scx.stroke();
-    const g=scx.createRadialGradient(cx,cy,0,cx,cy,r0*.8);g.addColorStop(0,'rgba('+TH.mr+','+(.25+fLow*.5)+')');g.addColorStop(1,'rgba('+TH.cr+',0)');scx.fillStyle=g;scx.beginPath();scx.arc(cx,cy,r0*.8,0,TAU2);scx.fill();
-    scx.fillStyle='rgba('+TH.mr+',.8)';for(let i=0;i<48;i++){const b=-i/48*TAU2-rt*1.7;scx.fillRect(cx+Math.cos(b)*R*1.75-D,cy+Math.sin(b)*R*1.75-D,2*D,2*D)}
+    /* identical to the lab's sunburst, sized to the globe */
+    const Rs=Math.min(w,h)*.4,N=120,r0=Rs*.46,rt=ts*.12;scx.lineCap='round';
+    for(let i=0;i<N;i++){const a=i/N*TAU2+rt,m=Math.abs(i/N*2-1),amp=fSp[Math.floor(m*(FNB-1))],l=Rs*(.08+amp*.62);scx.lineWidth=(1.2+amp*2.5)*D;scx.strokeStyle='rgba('+(amp>.55?TH.mr:TH.cr)+','+(.35+amp*.65)+')';scx.beginPath();scx.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);scx.lineTo(cx+Math.cos(a)*(r0+l),cy+Math.sin(a)*(r0+l));scx.stroke()}
+    scx.lineWidth=D;scx.strokeStyle='rgba('+TH.cr+',.4)';scx.beginPath();scx.arc(cx,cy,r0*.92,0,TAU2);scx.stroke();scx.strokeStyle='rgba('+TH.cr+',.2)';scx.beginPath();scx.arc(cx,cy,r0*.7,0,TAU2);scx.stroke();
+    const g=scx.createRadialGradient(cx,cy,0,cx,cy,r0*.7);g.addColorStop(0,'rgba('+TH.mr+','+(.35+fLow*.6)+')');g.addColorStop(1,'rgba('+TH.cr+',0)');scx.fillStyle=g;scx.beginPath();scx.arc(cx,cy,r0*.7,0,TAU2);scx.fill();
+    scx.fillStyle='rgba('+TH.mr+',.8)';for(let i=0;i<48;i++){const b=-i/48*TAU2-rt*1.7;scx.fillRect(cx+Math.cos(b)*Rs*1.28-D,cy+Math.sin(b)*Rs*1.28-D,2*D,2*D)}
   }else if(vmode==='warp'){
     const spd=.25+fLow*2.2;scx.lineCap='round';
     for(const st of fWS){const zp=st[2],zn=zp-spd*dt;if(zn<.03){st[0]=Math.random()*2-1;st[1]=Math.random()*2-1;st[2]=1;continue}
