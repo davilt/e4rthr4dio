@@ -1075,11 +1075,19 @@ function step(d){const i=list.findIndex(s=>cur&&s.id===cur.id),n=list[i+d];if(n)
 if('mediaSession' in navigator){const ms=navigator.mediaSession;
   [['play',()=>{if(cur&&au.paused)play(cur,list)}],['pause',()=>{if(!au.paused)$('play').click()}],['stop',()=>{if(!au.paused)$('play').click()}],['nexttrack',()=>step(1)],['previoustrack',()=>step(-1)]].forEach(([a,f])=>{try{ms.setActionHandler(a,f)}catch(e){}})}
 let playTok=0,wd=0;
+let resumeId=null;
+function armResume(s){
+  if(resumeId===s.id)return;resumeId=s.id;
+  const go=()=>{document.removeEventListener('pointerdown',go,true);document.removeEventListener('keydown',go,true);
+    const id=resumeId;resumeId=null;if(cur&&cur.id===id&&au.paused)setTimeout(()=>{if(cur&&cur.id===id&&au.paused)play(cur,list)},0)};
+  document.addEventListener('pointerdown',go,true);document.addEventListener('keydown',go,true);
+}
 function play(s,arr,auto){
   if(!s)return;if(!auto)tries=0;cur=s;try{history.replaceState(null,'',location.pathname+location.search+'#s='+encodeURIComponent(s.id))}catch(e){}list=arr||list;tuneNoise(.3);vizFake=false;vzNz=performance.now();const pt=++playTok;clearTimeout(wd);
   $('np').innerHTML='<div class="n">'+esc(s.n)+'</div><div class="s">'+esc([s.st,s.c].filter(Boolean).join(', '))+'</div>';
   track='';metaStop();renderTrack();mediaMeta(s);syncBf();histDone=false;tuneStart(s);setStatus('TUNING',false);$('play').innerHTML='&#9632;';
-  pickEl(s);setSrc(au,s);au.play().catch(e=>{if(pt===playTok&&e&&e.name==='NotAllowedError')setStatus('TAP PLAY',false)});
+  pickEl(s);setSrc(au,s);au.play().catch(e=>{if(pt===playTok&&e&&e.name==='NotAllowedError'){   // browser blocked autoplay (page refresh): stop the tuning animation and the timeout, and resume on the first tap
+    clearTimeout(wd);tuneEnd(null);setStatus('TAP PLAY',false);$('play').innerHTML='&#9654;';armResume(s)}});
   wd=setTimeout(()=>{if(pt===playTok&&!live)skip('TIMEOUT')},12000);
   document.querySelectorAll('.st').forEach((el,i)=>el.classList.toggle('on',list[i]&&list[i].id===s.id));
 }
