@@ -2305,7 +2305,7 @@ btn.onclick=()=>{
 };
 const vbtn=document.createElement('button');vbtn.id='vz';
 btn.nextSibling?menu.insertBefore(vbtn,btn.nextSibling):menu.appendChild(vbtn);
-const vlabel=()=>vbtn.textContent='Visualizer: '+vmode.toUpperCase();
+const vlabel=()=>vbtn.textContent='Visualizer: '+({on:'uv meter'}[vmode]||vmode).toUpperCase();
 function setV(m){
   const was=need();vmode=VMODES.includes(m)?m:'off';scOn=CVM.includes(vmode);sync();vlabel();
   scopeClear();scpC.style.display=scOn?'block':'none';rainOff=scOn;document.getElementById('rain').style.display=scOn?'none':'';
