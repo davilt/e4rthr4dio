@@ -126,6 +126,15 @@ button svg{display:block;margin:auto}#rnd,#fav,#hb,#gb,#pt,#mn{padding:7px 10px}
 #tn .tt{background:var(--c);color:#000;padding:2px 8px;font-size:11px;letter-spacing:.12em}
 #tn pre{margin:0;padding:10px 10px 12px;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;color:var(--tx);white-space:pre-wrap;overflow:hidden}
 #tn pre::after{content:"_";animation:blink 1s steps(1) infinite}
+#vl{display:none;align-items:center;gap:6px;flex:none;font-size:10px;letter-spacing:.12em;color:var(--dim);user-select:none}
+html.vol #vl{display:flex}
+#vli{cursor:pointer}#vli.m{text-decoration:line-through}
+#vol{-webkit-appearance:none;appearance:none;outline:0;border:0;padding:0;width:84px;height:14px;background:transparent;margin:0;cursor:pointer;accent-color:var(--c)}
+#vol::-webkit-slider-runnable-track{height:3px;background:var(--dim);border:0}
+#vol::-moz-range-track{height:3px;background:var(--dim);border:0}
+#vol::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:14px;background:var(--c);border:0;border-radius:0;margin-top:-5.5px}
+#vol::-moz-range-thumb{width:9px;height:14px;background:var(--c);border:0;border-radius:0}
+@media(max-width:559px){#vol{width:64px}}
 @keyframes blink{50%{opacity:0}}
 #lg{flex:1;min-width:0;background:rgba(0,0,0,.8);border:1px solid var(--dim);color:var(--tx);font:inherit;padding:6px 8px;outline:none}
 #lg:focus{border-color:var(--c)}#lg option{background:#000;color:var(--tx)}
@@ -244,7 +253,7 @@ html,body{width:100%}
 <div id="panel"><h2>&gt; SYSTEM ONLINE</h2><div class="empty">&gt; DRAG TO ROTATE THE GRID<br>&gt; SELECT A SIGNAL TO JACK IN<br>&gt; SHUFFLE FOR A RANDOM FREQUENCY<span class="cur">_</span></div></div>
 <div id="tx" role="alertdialog" aria-live="assertive" aria-label="Incoming transmission" data-i18n-attr="aria-label:txTitle"><div class="box"><h3>&#9650; <span data-i18n="txTitle">INCOMING TRANSMISSION</span></h3><div class="row"><span data-i18n="txOrigin">ORIGIN</span> <b id="txo">-</b></div><div class="row"><span data-i18n="txFreq">FREQ</span> <b id="txf">-</b></div><div class="row"><span data-i18n="txSignal">SIGNAL</span> <b id="txs">-</b></div><div class="row"><span data-i18n="txEnc">ENCRYPTION</span> <b data-i18n="txNone">NONE</b></div><div class="bt"><button id="acc" data-i18n="accept">Accept</button><button id="rej" data-i18n="reject">Reject</button></div><div class="tm"><i></i></div></div></div>
 <div id="mus"><div id="mq"></div><button data-s="spotify">Spotify</button><button data-s="yt">YouTube</button><button data-s="apple">Apple Music</button></div>
-<div id="bar"><canvas id="bgv" aria-hidden="true"></canvas><button id="play" aria-label="Play or stop" data-i18n-attr="aria-label:playStop">&#9654;</button><div id="np"><div class="n" data-i18n="noSignal">No signal</div><div class="s" data-i18n="pickStation">Pick a station</div></div><button id="bf" title="Add this station to favorites" aria-label="Favorite this station" data-i18n-attr="title:favThis,aria-label:favThis"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button><button id="sh" title="Share" aria-label="Share" data-i18n-attr="title:share,aria-label:share"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14"/></svg></button><button id="mn" title="Settings" aria-label="Settings" aria-haspopup="true" data-i18n-attr="title:settings,aria-label:settings">&#9881;</button><span id="st">IDLE</span><canvas id="vis" width="220" height="64"></canvas></div>
+<div id="bar"><canvas id="bgv" aria-hidden="true"></canvas><button id="play" aria-label="Play or stop" data-i18n-attr="aria-label:playStop">&#9654;</button><div id="np"><div class="n" data-i18n="noSignal">No signal</div><div class="s" data-i18n="pickStation">Pick a station</div></div><button id="bf" title="Add this station to favorites" aria-label="Favorite this station" data-i18n-attr="title:favThis,aria-label:favThis"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button><button id="sh" title="Share" aria-label="Share" data-i18n-attr="title:share,aria-label:share"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14"/></svg></button><button id="mn" title="Settings" aria-label="Settings" aria-haspopup="true" data-i18n-attr="title:settings,aria-label:settings">&#9881;</button><label id="vl" title="Volume" aria-label="Volume"><span id="vli">VOL</span><input id="vol" type="range" min="0" max="100" step="1" value="100" aria-label="Volume"></label><span id="st">IDLE</span><canvas id="vis" width="220" height="64"></canvas></div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.0/dist/d3-geo.min.js"></script>
@@ -1045,6 +1054,17 @@ const mkAudio=c=>{const e=new Audio();e.setAttribute('playsinline','');e.preload
 const A=mkAudio(false),B=mkAudio(true);let au=A;   // A: plain playback. B: CORS-enabled, feeds the analyser
 let satOn=false,csOn=false,anS=null,reactOn=false,glowK=.35,an=null,fft=new Uint8Array(128),realOn=false,lvlS=0,lvPk=.2,lvMn=0,bsAvg=0,beat=0,lastBt=0,simBt=0,rips=[],bGraph=false,vizFake=false,vzNz=0,sndOn=false,auCT=-1,auMv=0;
 /* stations whose servers block audio analysis, remembered so they start straight on the plain path next time */
+/* volume slider: web only (the apps use the device volume; phone browsers ignore element volume) */
+(()=>{
+const v=document.getElementById('vol'),ic=document.getElementById('vli');
+if(!v||window.R4DIO_APP||(window.matchMedia&&matchMedia('(pointer:coarse)').matches))return;
+document.documentElement.classList.add('vol');
+let vol=1,last=1;try{const x=localStorage.getItem('ng_vol');if(x!==null)vol=Math.min(1,Math.max(0,+x));if(isNaN(vol))vol=1}catch(e){}
+function apply(){try{A.volume=vol;B.volume=vol}catch(e){}v.value=Math.round(vol*100);ic.classList.toggle('m',vol===0);try{localStorage.setItem('ng_vol',String(vol))}catch(e){}}
+v.addEventListener('input',()=>{vol=v.value/100;if(vol>0)last=vol;apply()});
+ic.addEventListener('click',()=>{if(vol>0){last=vol;vol=0}else vol=last||1;apply()});
+apply();
+})();
 const corsBad=new Set((()=>{try{return JSON.parse(localStorage.getItem('ng_cors')||'[]')}catch(e){return[]}})());
 /* analyse every station on computers; on phones only when an effect needs it, since browsers there silence analysed audio once the screen locks */
 const ANA_ALL=!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
