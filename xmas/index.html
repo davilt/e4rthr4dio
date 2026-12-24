@@ -20,6 +20,12 @@ button,a.go{font:inherit;font-size:16px;color:#00ff66;background:none;border:0;p
 button:hover,a.go:hover{color:#fff}
 button:focus-visible,a:focus-visible{outline:1px solid #00ff66;outline-offset:2px}
 button:disabled{color:#17a34a;cursor:default}
+#get{font-size:22px;color:#fff;padding:16px 30px;border:1px solid #00ff66;background:rgba(0,255,102,.12)}
+#get:not(:disabled){animation:pulse 2s ease-in-out infinite}
+#get:hover:not(:disabled){background:#00ff66;color:#000}
+#get:disabled{font-size:16px;color:#17a34a;border-color:#17a34a;background:none}
+@keyframes pulse{50%{box-shadow:0 0 22px rgba(0,255,102,.55)}}
+@media(prefers-reduced-motion:reduce){#get{animation:none!important}}
 #mc{font-size:20px;color:#ff3b4e;margin-bottom:-14px}
 .rv{margin-top:-16px}
 #code{font-size:clamp(18px,5.6vw,26px);letter-spacing:.06em;color:#fff;user-select:all;-webkit-user-select:all}
@@ -39,7 +45,7 @@ nav a{color:#17a34a}
 <h1>free M4X codes</h1>
 <p>M4X unlocks the extra features in the app. One code per person, for iPhone and iPad, while they last.</p>
 <p id="end">Ends December 30, 11:59 PM Eastern.</p>
-<div id="act"><button id="get" type="button" disabled>[ connecting ]</button></div>
+<div id="act"><button id="get" type="button" disabled>connecting</button></div>
 <div id="out" hidden>
 <div id="code"></div>
 <a class="go" id="redeem" rel="noopener">[ redeem in the App Store ]</a>
@@ -99,7 +105,7 @@ const MSG={
  net:'No answer from the server. Check your connection and try again.'
 };
 const say=t=>{$('msg').textContent=t||''};
-const btn=(t,on)=>{$('get').textContent='[ '+t+' ]';$('get').disabled=!on};
+const btn=(t,on)=>{$('get').textContent=t;$('get').disabled=!on};
 const count=r=>{if(typeof r.redeemed==='number')$('count').textContent=r.redeemed+' redeemed, '+r.left+' left'};
 function show(code,link){
   $('act').hidden=true;$('out').hidden=false;$('code').textContent=code;$('redeem').href=link;
