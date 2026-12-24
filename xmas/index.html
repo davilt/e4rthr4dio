@@ -52,7 +52,6 @@ nav a{color:#17a34a}
 <button id="copy" type="button">[ copy code ]</button>
 </div>
 <p id="msg" role="status" aria-live="polite"></p>
-<p id="count"></p>
 <p>If you get a chance, please leave a review, whether you loved it or not. I’ll continue to update and add more features to the app ❤️</p>
 <a class="go rv" href="https://apps.apple.com/app/id6831391291?action=write-review" rel="noopener">[ leave a review ]</a>
 <p class="d">To keep it to one each, we store a scrambled version of your IP address and a random ID for this browser.</p>
@@ -106,7 +105,6 @@ const MSG={
 };
 const say=t=>{$('msg').textContent=t||''};
 const btn=(t,on)=>{$('get').textContent=t;$('get').disabled=!on};
-const count=r=>{if(typeof r.redeemed==='number')$('count').textContent=r.redeemed+' redeemed, '+r.left+' left'};
 function show(code,link){
   $('act').hidden=true;$('out').hidden=false;$('code').textContent=code;$('redeem').href=link;
 }
@@ -130,7 +128,6 @@ async function claim(){
   /* plain-text body keeps this a simple request, which Apps Script needs */
   try{r=await(await ask(API,{method:'POST',body:JSON.stringify({device:dev,ip})})).json()}
   catch(e){say(MSG.net);return btn('try again',true)}
-  count(r);
   if(r.ok){store.set('x_code',JSON.stringify([r.code,r.link]));show(r.code,r.link);say('This one is yours. It works once.');return}
   say(MSG[r.error]||MSG.net);
   if(r.error==='used'||r.error==='empty'||r.error==='closed')$('act').hidden=true;else btn('try again',true);
@@ -146,10 +143,9 @@ $('copy').onclick=async()=>{
   if(had&&had[0]){show(had[0],had[1]);say('You already have your code.')}
   if(!API){if(!had){btn('opening soon',false)}return}
   let s=null;try{s=await(await ask(API)).json()}catch(e){}
-  if(s)count(s);
   if(had)return;
   if(Date.now()>=END)return over();
-  if(s&&s.ok&&!s.left){$('act').hidden=true;return say(MSG.empty)}
+  if(s&&s.ok&&(s.empty||s.left===0)){$('act').hidden=true;return say(MSG.empty)}
   if(s&&s.ok&&!s.open){$('act').hidden=true;return say(MSG.closed)}
   btn('get a code',true);
 })();
