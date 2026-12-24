@@ -20,6 +20,7 @@ button,a.go{font:inherit;font-size:16px;color:#00ff66;background:none;border:0;p
 button:hover,a.go:hover{color:#fff}
 button:focus-visible,a:focus-visible{outline:1px solid #00ff66;outline-offset:2px}
 button:disabled{color:#17a34a;cursor:default}
+#mc{font-size:20px;color:#ff3b4e;margin-bottom:-14px}
 #code{font-size:clamp(18px,5.6vw,26px);letter-spacing:.06em;color:#fff;user-select:all;-webkit-user-select:all}
 #out,#act{display:flex;flex-direction:column;align-items:center;gap:8px}
 [hidden]{display:none!important}
@@ -33,8 +34,10 @@ nav a{color:#17a34a}
 <span style="color:#FFFFFF"> </span><span style="color:#555555">8</span><span style="color:#5555FF">8</span><span style="color:#0000AA">8</span><span style="color:#FFFFFF">       </span><span style="color:#0000AA">o</span><span style="color:#AAAAAA"> </span><span style="color:#FFFFFF">     </span><span style="color:#5555FF">88</span><span style="color:#0000AA">8</span><span style="color:#AAAAAA">   </span><span style="color:#FFFFFF"> </span><span style="color:#5555FF">88</span><span style="color:#0000AA">8</span><span style="color:#FFFFFF">  </span><span style="color:#555555">`</span><span style="color:#5555FF">88</span><span style="color:#0000AA">b</span><span style="color:#AAAAAA">   </span><span style="color:#FFFFFF">     </span><span style="color:#AAAAAA">8</span><span style="color:#5555FF">8</span><span style="color:#0000AA">8</span><span style="color:#AAAAAA">      </span><span style="color:#FFFFFF"> </span><span style="color:#5555FF">88</span><span style="color:#0000AA">8</span><span style="color:#FFFFFF">     </span><span style="color:#5555FF">888</span><span style="color:#AAAAAA">       </span><span style="color:#FFFFFF"> </span><span style="color:#5555FF">88</span><span style="color:#0000AA">8</span><span style="color:#FFFFFF">  </span><span style="color:#555555">`</span><span style="color:#5555FF">88</span><span style="color:#0000AA">b</span><span style="color:#AAAAAA">   </span><span style="color:#FFFFFF">     </span><span style="color:#5555FF">88</span><span style="color:#0000AA">8</span><span style="color:#AAAAAA">   </span><span style="color:#FFFFFF"> </span><span style="color:#AAAAAA">8</span><span style="color:#5555FF">8</span><span style="color:#0000AA">8</span><span style="color:#FFFFFF">     </span><span style="color:#5555FF">d8</span><span style="color:#0000AA">8'</span><span style="color:#AAAAAA"> </span><span style="color:#FFFFFF"> </span><span style="color:#5555FF">88</span><span style="color:#0000AA">8</span><span style="color:#AAAAAA">  </span><span style="color:#555555">`</span><span style="color:#5555FF">88</span><span style="color:#0000AA">b</span><span style="color:#FFFFFF">    d</span><span style="color:#5555FF">8</span><span style="color:#0000AA">8'</span>
 <span style="color:#AAAAAA">o</span><span style="color:#5555FF">888oo</span><span style="color:#555555">o</span><span style="color:#5555FF">o</span><span style="color:#555555">o</span><span style="color:#0000AA">oo8</span><span style="color:#AAAAAA"> </span><span style="color:#FFFFFF">    </span><span style="color:#5555FF">o8</span><span style="color:#0000AA">88o</span><span style="color:#AAAAAA">  </span><span style="color:#FFFFFF">o</span><span style="color:#5555FF">88</span><span style="color:#0000AA">8o</span><span style="color:#FFFFFF">  o</span><span style="color:#5555FF">88</span><span style="color:#0000AA">8o</span><span style="color:#AAAAAA"> </span><span style="color:#FFFFFF">    o</span><span style="color:#5555FF">88</span><span style="color:#0000AA">8o</span><span style="color:#AAAAAA">     </span><span style="color:#5555FF">o8</span><span style="color:#0000AA">88o</span><span style="color:#FFFFFF">   </span><span style="color:#5555FF">o88</span><span style="color:#0000AA">8o</span><span style="color:#AAAAAA">      </span><span style="color:#FFFFFF">o</span><span style="color:#5555FF">88</span><span style="color:#0000AA">8o</span><span style="color:#FFFFFF">  o</span><span style="color:#5555FF">88</span><span style="color:#0000AA">8o</span><span style="color:#AAAAAA"> </span><span style="color:#FFFFFF">    </span><span style="color:#5555FF">o8</span><span style="color:#0000AA">88o</span><span style="color:#AAAAAA">  </span><span style="color:#555555">o</span><span style="color:#5555FF">888bood8</span><span style="color:#0000AA">P'</span><span style="color:#AAAAAA">   </span><span style="color:#5555FF">o88</span><span style="color:#0000AA">8o</span><span style="color:#AAAAAA"> </span><span style="color:#FFFFFF"> </span><span style="color:#555555">`</span><span style="color:#FFFFFF">Y</span><span style="color:#5555FF">8bood8</span><span style="color:#0000AA">P'</span><span style="color:#AAAAAA"> </span></pre></div>
 <pre id="tree" aria-hidden="true"></pre>
+<p id="mc">Merry Christmas!</p>
 <h1>free M4X codes</h1>
 <p>M4X unlocks the extra features in the app. One code per person, for iPhone and iPad, while they last.</p>
+<p id="end">Ends December 30, 11:59 PM Eastern.</p>
 <div id="act"><button id="get" type="button" disabled>[ connecting ]</button></div>
 <div id="out" hidden>
 <div id="code"></div>
@@ -48,6 +51,8 @@ nav a{color:#17a34a}
 <script>
 /* web app URL of the script attached to the codes sheet */
 const API='https://script.google.com/macros/s/AKfycbxfjSSDqZUFQqpnV-B2VGkx0KD9U_edByKkmBiorhi0ypquzaVtmg9exTtNafU9sLbGbQ/exec';
+/* end of December 30, 2026, Eastern; the sheet's I2 switch closes at the same moment */
+const END=Date.parse('2026-12-31T00:00:00-05:00');
 const $=id=>document.getElementById(id);
 
 (()=>{const w=$('logo'),l=w.firstElementChild;
@@ -85,6 +90,7 @@ const MSG={
  used:'A code has already been claimed on this network. Try another connection if that was someone else.',
  empty:'All the codes are gone. Thanks for listening.',
  closed:'The giveaway is closed right now.',
+ over:'The giveaway has ended. Merry Christmas and thanks for listening.',
  busy:'Too many people at once. Try again in a little while.',
  ip:'Your connection could not be checked. Turn off any ad blocker for this page and try again.',
  net:'No answer from the server. Check your connection and try again.'
@@ -105,7 +111,9 @@ async function myIP(){
   }
   return null;
 }
+function over(){$('act').hidden=true;$('end').hidden=true;say(MSG.over)}
 async function claim(){
+  if(Date.now()>=END)return over();
   say('');btn('getting your code',false);
   const ip=await myIP();
   if(!ip){say(MSG.ip);return btn('try again',true)}
@@ -131,6 +139,7 @@ $('copy').onclick=async()=>{
   let s=null;try{s=await(await ask(API)).json()}catch(e){}
   if(s)count(s);
   if(had)return;
+  if(Date.now()>=END)return over();
   if(s&&s.ok&&!s.left){$('act').hidden=true;return say(MSG.empty)}
   if(s&&s.ok&&!s.open){$('act').hidden=true;return say(MSG.closed)}
   btn('get a code',true);
