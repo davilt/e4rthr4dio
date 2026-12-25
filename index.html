@@ -12,6 +12,7 @@
 :root{--c:#00ff41;--m:#b6ffc8;--bg:#000000;--dim:#0b7a2a;--cr:0,255,65;--mr:182,255,200;--dk:0,12,3;--bk:#020a03;--bk2:#031a08;--hd:#0a3a14;--tn:0,70,22;--tx:var(--c)}
 html.miku{--c:#86cecb;--m:#bec8d1;--dim:#137a7f;--cr:134,206,203;--mr:190,200,209;--dk:8,16,17;--bk:#0b0e0f;--bk2:#14191a;--hd:#373b3e;--tn:19,122,127;--tx:#e12885}
 html.oled{--c:#ffffff;--m:#c4c4c4;--bg:#000000;--dim:#707070;--cr:255,255,255;--mr:196,196,196;--dk:0,0,0;--bk:#000000;--bk2:#000000;--hd:#2b2b2b;--tn:64,64,64;--tx:#ececec}   /* OLED mono: true black, greys only, no colour */
+html.xmas{--c:#2fd07a;--m:#ffd24a;--dim:#2c8a57;--cr:47,208,122;--mr:235,246,255;--dk:3,14,22;--bk:#04100c;--bk2:#0a1d2a;--hd:#123a28;--tn:120,20,34;--tx:#eef7f2}   /* Christmas: pine, gold stations, snow */
 html.red{--c:#ff0000;--m:#ff3b30;--dim:#8a0000;--cr:255,0,0;--mr:255,59,48;--dk:8,0,0;--bk:#050000;--bk2:#120000;--hd:#2e0000;--tn:70,0,0}   /* iOS StandBy night-mode red: pure red on black, no pink */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:#000;color-scheme:dark}
@@ -22,6 +23,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,var(
 #scp{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none}
 canvas#g{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
 canvas#g:active{cursor:grabbing}
+#xm{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none}html.xmas #xm{display:block}html.xmas #rain{display:none!important}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);z-index:50}
 #top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;display:flex;gap:10px;align-items:center;z-index:5;pointer-events:none}
 #top>*{pointer-events:auto}
@@ -71,6 +73,7 @@ button:hover,button:focus-visible{border-color:var(--m);color:#fff;box-shadow:0 
 h1{cursor:pointer}
 html.miku h1{color:#e12885;--gA:#ff6fb5;--gB:#8f1650;text-shadow:2px 0 var(--gA),-2px 0 var(--gB);animation-name:glm}
 @keyframes glm{0%,93%,100%{transform:none}94%{transform:translate(3px,0);text-shadow:-4px 0 var(--gA),4px 0 var(--gB)}96%{transform:translate(-2px,1px)}}
+html.xmas h1{color:#ff4d5e;--gA:#ff8a94;--gB:#7a1020;text-shadow:2px 0 var(--gA),-2px 0 var(--gB);animation-name:glm}
 html.miku h1.sw{animation:glsw .45s steps(1) 1}@keyframes glsw{0%{transform:translate(3px,0);text-shadow:-4px 0 var(--gA),4px 0 var(--gB)}35%{transform:translate(-3px,1px);text-shadow:4px 0 var(--gA),-4px 0 var(--gB)}70%{transform:translate(2px,-1px)}100%{transform:none}}
 h1{white-space:nowrap;min-width:0;overflow:hidden}
 h1 .gt{margin-left:.55em;color:var(--tx);text-shadow:none}
@@ -225,6 +228,7 @@ html,body{width:100%}
 <canvas id="rain"></canvas>
 <canvas id="scp"></canvas>
 <canvas id="g"></canvas>
+<canvas id="xm" aria-hidden="true"></canvas>
 <a id="ioslink" href="/app" hidden aria-label="Get the iOS app"><pre>  █                                             
         ▓██▓   ▓███▒          ██   █████░ █████░
        ▒█  █▒ █▓  ░█          ██   █   ▓█ █   ▓█
@@ -442,7 +446,47 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rc=$('rain'),rx=rc.getContext('2d'),CH='アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789';let drops=[],rl=0;
 function rainSize(){rc.width=W;rc.height=H;drops=Array.from({length:Math.ceil(W/16)},()=>Math.random()*H/16)}
 let rainOff=false;
-function rain(t){if(rainOff||RM||QL>=3||t-rl<(QL>=2?120:QL>=1?80:55))return;rl=t;rx.fillStyle='rgba(0,0,0,.09)';rx.fillRect(0,0,W,H);rx.font='14px monospace';for(let i=0;i<drops.length;i++){rx.fillStyle=Math.random()<.04?TH.m:TH.c;rx.fillText(CH[Math.floor(Math.random()*CH.length)],i*16,drops[i]*16);if(drops[i]*16>H&&Math.random()>.975)drops[i]=0;drops[i]++}}
+/* ---------- Christmas colorway: ASCII snow, bar lights, and Santa, an elf and eight reindeer orbiting the globe ---------- */
+var XM=false;
+const xc=$('xm'),xx=xc.getContext('2d');let xD=1,flk=[],spr=null,xl=0,barY=0,barYT=-1e9;
+const XPAL={A:'#d9b27a',B:'#b57a45',D:'#80502a',H:'#e0293d',N:'#24150c',E:'#160d08',W:'#f4f8fb',R:'#e0293d',G:'#ffd24a',S:'#f3c29c',K:'#1a1416',T:'#8f6236',L:'#2fd07a'};
+const DEER=['.............A..A.A.','............A.A.AA..','.............AAAA...','..............AB....','.............BBBB...','W............BEBBB..','BB..........BBBBBN..','.BBBBBBBBBHBBBB.....','.BBBBBBBBBHBBB......','.BBBBBBBBBHBB.......','.DBBWWWBBBHBD.......'];
+const LEGS=[['.DD.......DDD.......','.D.D......D.D.......','D...D....D...D......'],['.DD.......DDD.......','..DD......DD........','...DD....DD.........']];
+const SLEIGH=['..............WW..............','..............WRRR............','................RRRR..........','...............WWWWWW.........','....TT..........SSKSS.........','...TTTT..LL.....WSSSWW........','..TTTTTT.LLL....WWWWWW........','..TTTTTTLLLLL..RRWWWWR........','..TTTTTTSSKS...RRRWWRRRRKK....','..TTTTTTSSSS..RRRRRRRRRRKK....','G.TTTTTTLLLL..RRRRRRRR......GG','GRRRRRRRRRRRRRKKKGGKKRR....G.G','GRRRRRRRRRRRRRRRRRRRRRRR..RG..','.RRRRRRRRRRRRRRRRRRRRRRRRRRR..','.RGGRRGGRRGGRRGGRRGGRRRRRR....','..RRRRRRRRRRRRRRRRRRRRRRRR....','...RRRRRRRRRRRRRRRRRRRRR......','.....G.............G.......G..','...GGGGGGGGGGGGGGGGGGGGGGGGG..'];
+function px(rows,shade){const c=document.createElement('canvas'),q=4;c.width=rows[0].length*q;c.height=rows.length*q;const g=c.getContext('2d');rows.forEach((s,y)=>{for(let x=0;x<s.length;x++)if(XPAL[s[x]]){g.fillStyle=XPAL[s[x]];g.fillRect(x*q,y*q,q,q)}});if(shade){g.globalCompositeOperation='source-atop';g.fillStyle='rgba(3,14,22,.42)';g.fillRect(0,0,c.width,c.height)}return c}
+function mkSpr(){spr={near:LEGS.map(l=>px([...DEER,...l])),far:LEGS.map(l=>px([...DEER,...l],1)),sl:px(SLEIGH),fl:['.','+','*','*'].map((ch,i)=>{const c=document.createElement('canvas'),s=[10,13,18,26][i]*2;c.width=c.height=s;const g=c.getContext('2d');g.font=s+'px monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#eaf6ff';g.fillText(ch,s/2,s/2+(ch==='*'?s*.14:0));return c})}}
+function xmSize(){if(!XM)return;xD=Math.min(DPR,2);xc.width=W*xD;xc.height=H*xD;barYT=-1e9;const n=Math.round(Math.min(210,W*H/5200));flk=Array.from({length:n},()=>{const d=Math.random();return{x:Math.random()*W,y:Math.random()*H,d,p:Math.random()*6.28,s:d<.4?0:d<.7?1:d<.93?2:3}})}
+function xmas(t){
+  const dt=Math.min(.1,(t-xl)/1000||0);if(RM&&xl&&t-barYT<1000)return;xl=t;
+  if(!spr)mkSpr();
+  if(t-barYT>1000){barYT=t;barY=$('bar').getBoundingClientRect().top}
+  const g=xx,q=live?lvlS:0,mv=RM?0:1;g.setTransform(xD,0,0,xD,0,0);g.clearRect(0,0,W,H);
+  // snow
+  const nf=QL>=3?flk.length>>1:flk.length;
+  for(let i=0;i<nf;i++){const f=flk[i];f.y+=mv*dt*(16+f.d*46)*(1+q*.8);f.x+=mv*dt*(Math.sin(t/1700+f.p)*14+6);if(f.y>H+14){f.y=-14;f.x=Math.random()*W}if(f.x>W+14)f.x=-14;const im=spr.fl[f.s],z=im.width/2;g.globalAlpha=.3+f.d*.55;g.drawImage(im,f.x-z/2,f.y-z/2,z,z)}
+  g.globalAlpha=1;
+  // lights along the player bar
+  if(barY>0){const cols=['#ff4d5e','#ffd24a','#2fd07a','#7cc4ff'],st=W<560?22:30;g.strokeStyle='rgba(47,208,122,.45)';g.lineWidth=1;g.beginPath();for(let x=0;x<W+st;x+=st){g.moveTo(x-st,barY-8);g.quadraticCurveTo(x-st/2,barY-2,x,barY-8)}g.stroke();
+    for(let i=0,x=0;x<W+st;x+=st,i++){g.globalAlpha=mv&&(Math.floor(t/600)+i)%3===0?.35:.95;g.fillStyle=cols[i%4];g.fillRect(x-2,barY-8,4,5)}g.globalAlpha=1}
+  // the sleigh team: one ellipse around the globe, hidden by the globe on the far side
+  const gR=proj.scale(),o=proj.translate(),ph=W<560,R=Math.min(gR,Math.min(W,H)*.47),rx0=Math.min(R*1.24,W*.5-(ph?14:40)),ry0=R*.42,tilt=-.2,ct=Math.cos(tilt),sn=Math.sin(tilt),u=Math.max(1.05,Math.min(2.5,R/125)),ph0=t/1000*.21,th0=mv?ph0+.5*Math.cos(ph0):.7;   // unhurried in front, quick behind the globe
+  const at=a=>{const x=-Math.cos(a)*rx0,y=Math.sin(a)*ry0;return{x:o[0]+x*ct-y*sn,y:o[1]+x*sn+y*ct,z:Math.sin(a),h:Math.sin(a),k:1+.2*Math.sin(a)}};
+  const gap=24*u/rx0,team=[];for(let i=0;i<4;i++)team.push({a:th0-i*gap,d:1,i});team.push({a:th0-3*gap-31*u/rx0,d:0,i:4});
+  const pts=team.map(m=>Object.assign(at(m.a),m,{b:mv*Math.sin(t/260-m.i*.9)*1.3*u}));
+  const draw=back=>{
+    // the ellipse runs right to left on the far side, so each sprite narrows and flips as it rounds the edge
+    g.lineWidth=1;g.strokeStyle='rgba(255,210,74,.7)';g.beginPath();for(let i=0;i<4;i++){const a=pts[i],b=pts[i+1];if((a.z<0)!==back||(b.z<0)!==back)continue;g.moveTo(a.x,a.y+a.b);g.lineTo(b.x,b.y+b.b)}g.stroke();
+    const tail=pts[4];for(let i=1;i<=16;i++){const e=at(tail.a-(14*u/rx0)-i*.035);if((e.z<0)!==back)continue;const w=Math.sin(t/140+i*2.4);g.globalAlpha=Math.max(0,(1-i/17)*(.55+.45*w));g.fillStyle=i%3?'#ffd24a':'#fff';const s=i%4?2:3;g.fillRect(e.x+Math.sin(i*7.3)*5*u,e.y+Math.cos(i*5.1)*4*u+3*u,s,s)}g.globalAlpha=1;
+    for(let j=4;j>=0;j--){const m=pts[j];if((m.z<0)!==back)continue;const fx=Math.sign(m.h||1)*Math.max(.22,Math.min(1,Math.abs(m.h)*1.9)),s=u*m.k/4;
+      g.save();g.translate(m.x,m.y+m.b);g.rotate(tilt*Math.min(1,Math.abs(m.h)*1.9));g.scale(fx*s,s);g.imageSmoothingEnabled=false;
+      if(m.d){const f=mv?Math.floor(t/150+m.i)%2:0,A=spr.far[1-f],N=spr.near[f];g.drawImage(A,-A.width/2+14,-A.height*.66-16);g.drawImage(N,-N.width/2,-N.height*.66)}
+      else g.drawImage(spr.sl,-spr.sl.width/2,-spr.sl.height*.72);
+      g.restore()}
+  };
+  if(pts.some(m=>m.z<0)||Math.sin(pts[4].a-.7)<0){g.save();g.beginPath();g.rect(0,0,W,H);g.arc(o[0],o[1],gR,0,6.2832);g.clip('evenodd');g.globalAlpha=1;draw(true);g.restore()}
+  draw(false);
+}
+function rain(t){if(XM){xmas(t);return}if(rainOff||RM||QL>=3||t-rl<(QL>=2?120:QL>=1?80:55))return;rl=t;rx.fillStyle='rgba(0,0,0,.09)';rx.fillRect(0,0,W,H);rx.font='14px monospace';for(let i=0;i<drops.length;i++){rx.fillStyle=Math.random()<.04?TH.m:TH.c;rx.fillText(CH[Math.floor(Math.random()*CH.length)],i*16,drops[i]*16);if(drops[i]*16>H&&Math.random()>.975)drops[i]=0;drops[i]++}}
 const glow=document.createElement('canvas');glow.width=glow.height=64;
 function mkGlow(){const g2=glow.getContext('2d');g2.clearRect(0,0,64,64);const gr=g2.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba('+TH.cr+',1)');gr.addColorStop(.4,'rgba('+TH.cr+',.25)');gr.addColorStop(1,'rgba('+TH.cr+',0)');g2.fillStyle=gr;g2.fillRect(0,0,64,64)}mkGlow()
 let clus=[];
@@ -453,7 +497,7 @@ function resize(){DPR=Math.min(devicePixelRatio||1,QL>=3?1:GFX==='perf'?1.25:2);
   if(m){   // phones: fit the globe between the top bar and the station sheet (or the player bar when the sheet is hidden)
     const tb=$('top').getBoundingClientRect().bottom+4,bh=$('bar').offsetHeight||80,bb=panelHidden?H-bh-6:H-bh-16-H*.34;
     base=Math.max(90,Math.min(W*.47,(bb-tb)/2*.97));cy=(tb+bb)/2}
-  proj.translate([cw/2,cy]);rainSize()}
+  proj.translate([cw/2,cy]);rainSize();xmSize()}
 let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(resize,90)});addEventListener('orientationchange',()=>setTimeout(resize,250));resize();
 
 /* ---------- data ---------- */
@@ -747,7 +791,7 @@ function frame(t){
   ctx.lineWidth=1.2+bt*2.6+dl*.8;ctx.strokeStyle=bt>.5?TH.m:TH.c;ctx.stroke();
   if(QL<2||GFX!=='perf'){ctx.beginPath();path(grat);ctx.lineWidth=.5;ctx.strokeStyle='rgba('+TH.cr+',.14)';ctx.stroke()}
   if(land){
-    ctx.beginPath();path(land);ctx.fillStyle=MONO?'#000':'rgba('+TH.mr+','+'.06'+')';ctx.fill();ctx.lineWidth=.8;ctx.strokeStyle='rgba('+TH.cr+',.8)';ctx.stroke();
+    ctx.beginPath();path(land);ctx.fillStyle=MONO?'#000':'rgba('+TH.mr+','+(XM?'.2':'.06')+')';ctx.fill();ctx.lineWidth=.8;ctx.strokeStyle='rgba('+TH.cr+',.8)';ctx.stroke();
     if(stateLines&&QL<2){ctx.beginPath();path(stateLines);ctx.lineWidth=.6;ctx.strokeStyle='rgba('+TH.cr+','+Math.min(.5,.12+.16*(k-.7))+')';ctx.stroke()}
     if(hoverF){ctx.beginPath();path(hoverF);ctx.fillStyle='rgba('+TH.cr+',.16)';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke()}
   }
@@ -1543,17 +1587,18 @@ $('pwx').onclick=()=>$('pw').classList.remove('on');$('ipx').onclick=()=>$('ip')
 [$('pw'),$('ip')].forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('on')}));
 /* colorway: green (default), miku, Mono or red; red and Mono are part of M4X in the apps, free on the website */
 var MONO=false;   // Mono colorway: pitch-black globe
-let theme='green';try{const v=localStorage.getItem('ng_theme');theme=v==='red'?'red':v==='oled'?'oled':v==='miku'||v==='teal'?'miku':'green'}catch(e){}
-const thName=()=>theme==='red'&&isPro()?T('themeRed'):theme==='miku'?'Miku':theme==='oled'&&isPro()?'Mono':T('themeGreen');
+let theme='green';try{const v=localStorage.getItem('ng_theme');theme=v==='red'?'red':v==='oled'?'oled':v==='miku'||v==='teal'?'miku':v==='xmas'?'xmas':'green'}catch(e){}
+const thName=()=>theme==='red'&&isPro()?T('themeRed'):theme==='miku'?'Miku':theme==='xmas'?'Xmas':theme==='oled'&&isPro()?'Mono':T('themeGreen');
 const thLabel=()=>$('th').textContent=T('colorway')+': '+thName()+lk();
 function applyTheme(){
   const red=theme==='red'&&isPro();MONO=theme==='oled'&&isPro();
   document.documentElement.classList.toggle('red',red);document.documentElement.classList.toggle('miku',theme==='miku');document.documentElement.classList.toggle('oled',theme==='oled'&&isPro());
+  XM=theme==='xmas';document.documentElement.classList.toggle('xmas',XM);xmSize();
   const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();
   TH.c=g('--c');TH.m=g('--m');TH.dim=g('--dim');TH.cr=g('--cr');TH.mr=g('--mr');TH.dk=g('--dk');
   mkGlow();thLabel();
 }
-$('th').onclick=()=>{const nx={green:'miku',miku:'oled',oled:'red',red:'green'}[theme];if((nx==='red'||nx==='oled')&&!isPro())return openPaywall();theme=nx;try{localStorage.setItem('ng_theme',theme)}catch(e){}applyTheme()};
+$('th').onclick=()=>{const nx={green:'xmas',xmas:'miku',miku:'oled',oled:'red',red:'green'}[theme];if((nx==='red'||nx==='oled')&&!isPro())return openPaywall();theme=nx;try{localStorage.setItem('ng_theme',theme)}catch(e){}applyTheme()};
 podEl.addEventListener('click',e=>{if(!NATIVE||isPro()||!e.target.closest('button'))return;e.stopImmediatePropagation();e.preventDefault();openPaywall()},true);   // the mini player shows for everyone; its buttons need M4X
 enforcePro();applyTheme();
 /* ---------- language switcher ---------- */
