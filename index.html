@@ -656,14 +656,15 @@ function conv(s){
   return{a:pl[2],h0:pl[2]===4?1:0,cc:pl[2]?s.countrycode:'',co:s.countrycode||'',h:s.hls?1:0,id:s.stationuuid,n,u:s.url_resolved,lat:s.geo_lat,lon:s.geo_long,c:s.country,st:s.state,b:s.bitrate,k:s.codec,v:s.votes,tg,g:genresOf(s.tags),
     q:(n+' '+s.country+' '+(s.state||'')+' '+tg).toLowerCase(),x:Math.cos(la)*Math.cos(lo),y:Math.cos(la)*Math.sin(lo),z:Math.sin(la)};
 }
-// hand-picked stations, added on top of the directory (skipped when the directory already lists the same stream)
+// hand-picked stations, added on top of the directory (they replace the directory's entry for the same stream, so the pin stays put)
 const EXTRA=[
-  {stationuuid:'e4000000-0000-4000-8000-000000000001',name:'The Kyoto Connection',url_resolved:'https://server.laradio.online:59009/live',country:'Argentina',countrycode:'AR',state:'Buenos Aires',geo_lat:-34.6037,geo_long:-58.3816,tags:'ambient,japanese ambient,environmental,new age,instrumental',codec:'',bitrate:0,votes:0,hls:0}
+  {stationuuid:'e4000000-0000-4000-8000-000000000001',name:'The Kyoto Connection',url_resolved:'https://server.laradio.online:59009/live',country:'Japan',countrycode:'JP',state:'Kyoto',geo_lat:35.0116,geo_long:135.7681,tags:'ambient,japanese ambient,environmental,new age,instrumental',codec:'',bitrate:0,votes:0,hls:0}
 ];
 const skey=u=>String(u||'').toLowerCase().replace(/^https?:\/\//,'').replace(/[?#;].*$/,'').replace(/\/+$/,'');
 function withExtra(l){
-  const ids=new Set(EXTRA.map(s=>s.stationuuid)),out=l.filter(s=>!ids.has(s.id)),have=new Set(out.map(s=>skey(s.u)));
-  for(const s of EXTRA)if(okSt(s)&&!have.has(skey(s.url_resolved)))out.push(conv({...s}));
+  const ex=EXTRA.filter(okSt),ids=new Set(EXTRA.map(s=>s.stationuuid)),mine=new Set(ex.map(s=>skey(s.url_resolved)));
+  const out=l.filter(s=>!ids.has(s.id)&&!mine.has(skey(s.u)));
+  for(const s of ex)out.push(conv({...s}));
   return out;
 }
 async function loadStations(){
