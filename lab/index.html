@@ -167,8 +167,8 @@ var TAU=Math.PI*2, NB=64;
 var THEMES=[["GREEN","0,255,65","182,255,200","#000"],["MIKU","134,206,203","190,200,209","#000"],["MONO","255,255,255","196,196,196","#000"],["RED","255,0,0","255,59,48","#000"],["TAU CETI","200,255,0","255,70,40","#050505"]],THKEY=["green","miku","oled","red"];
 var FNT="ui-monospace,Menlo,monospace";
 var ti=0, CR="51,255,102", AR="190,255,200";
-function setTheme(i){var prev=ti;ti=((i%THEMES.length)+THEMES.length)%THEMES.length;var t=THEMES[ti];var want=ti===4?1:0;if(typeof planetKind!=="undefined"&&want!==planetKind){buildPlanet(want);rebuildRP();setSites(want);trails.length=0}CR=t[1];AR=t[2];document.documentElement.style.setProperty("--cr",CR);document.documentElement.style.setProperty("--ar",AR);document.body.style.background=t[3];$("#bTheme").textContent="Colorway: "+t[0].charAt(0)+t[0].slice(1).toLowerCase();try{localStorage.setItem("r4v_t",ti);if(ti<4)localStorage.setItem("ng_theme",THKEY[ti])}catch(e){}}
-try{var s=parseInt(localStorage.getItem("r4v_t")),k=THKEY.indexOf(localStorage.getItem("ng_theme")==="teal"?"miku":localStorage.getItem("ng_theme"));if(s===4)ti=4;else if(k>=0)ti=k;else if(s>=0)ti=s}catch(e){}   /* same colorway key as the app and the site, so the lab opens in whichever one is chosen there */
+function setTheme(i){var prev=ti;ti=((i%THEMES.length)+THEMES.length)%THEMES.length;var t=THEMES[ti];var want=ti===4?1:0;if(typeof planetKind!=="undefined"&&want!==planetKind){buildPlanet(want);rebuildRP();setSites(want);trails.length=0}CR=t[1];AR=t[2];document.documentElement.style.setProperty("--cr",CR);document.documentElement.style.setProperty("--ar",AR);document.body.style.background=t[3];$("#bTheme").textContent="Colorway: "+t[0].charAt(0)+t[0].slice(1).toLowerCase();}
+try{var s=parseInt(localStorage.getItem("r4v_pick"));ti=s>=0&&s<THEMES.length?s:4}catch(e){ti=4}   /* the lab opens in Tau Ceti unless a colorway was picked here */
 
 /* ---------- stylized land (coarse polygons, lon/lat) ---------- */
 var POLYS=[
@@ -563,7 +563,7 @@ G.addEventListener("pointermove",function(e){if(!drag)return;var dx=e.clientX-dr
 G.addEventListener("pointerup",function(e){G.style.cursor="grab";if(drag&&!drag.m&&(mode===0||mode===5||mode===8)){var r=G.getBoundingClientRect(),mx=(e.clientX-r.left)*DPR,my=(e.clientY-r.top)*DPR,best=-1,bd=28*DPR;CU.forEach(function(c,i){if(c.sz<0)return;var d=Math.hypot(c.sx-mx,c.sy-my);if(d<bd){bd=d;best=i}});if(best>=0){tune(best);playStation(best)}}drag=null});
 var bgm=0;$("#bBg").onchange=function(){bgm=+this.value;this.classList.toggle("on",bgm>0)};
 $("#bMode").onchange=function(){mode=+this.value;trails.length=0;shock=-1};
-$("#bTheme").onclick=function(){setTheme(ti+1)};
+$("#bTheme").onclick=function(){setTheme(ti+1);try{localStorage.setItem("r4v_pick",ti);if(ti<4)localStorage.setItem("ng_theme",THKEY[ti])}catch(e){}};
 var P={};
 function db(v){return (v>0?"+":"")+v.toFixed(1)+"dB"}
 function hz(f){return f>=1000?(f/1000).toFixed(1)+"k":Math.round(f)+"Hz"}
