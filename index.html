@@ -656,11 +656,21 @@ function conv(s){
   return{a:pl[2],h0:pl[2]===4?1:0,cc:pl[2]?s.countrycode:'',co:s.countrycode||'',h:s.hls?1:0,id:s.stationuuid,n,u:s.url_resolved,lat:s.geo_lat,lon:s.geo_long,c:s.country,st:s.state,b:s.bitrate,k:s.codec,v:s.votes,tg,g:genresOf(s.tags),
     q:(n+' '+s.country+' '+(s.state||'')+' '+tg).toLowerCase(),x:Math.cos(la)*Math.cos(lo),y:Math.cos(la)*Math.sin(lo),z:Math.sin(la)};
 }
+// hand-picked stations, added on top of the directory (skipped when the directory already lists the same stream)
+const EXTRA=[
+  {stationuuid:'e4000000-0000-4000-8000-000000000001',name:'The Kyoto Connection',url_resolved:'https://server.laradio.online:59009/live',country:'Argentina',countrycode:'AR',state:'Buenos Aires',geo_lat:-34.6037,geo_long:-58.3816,tags:'ambient,japanese ambient,environmental,new age,instrumental',codec:'',bitrate:0,votes:0,hls:0}
+];
+const skey=u=>String(u||'').toLowerCase().replace(/^https?:\/\//,'').replace(/[?#;].*$/,'').replace(/\/+$/,'');
+function withExtra(l){
+  const ids=new Set(EXTRA.map(s=>s.stationuuid)),out=l.filter(s=>!ids.has(s.id)),have=new Set(out.map(s=>skey(s.u)));
+  for(const s of EXTRA)if(okSt(s)&&!have.has(skey(s.url_resolved)))out.push(conv({...s}));
+  return out;
+}
 async function loadStations(){
   if(loading)return;loading=true;loadErr='';
   const key=IN_APP?'app6':'web6',cached=await idb.get('stations');
   if(cached&&cached.key===key&&cached.list&&cached.list.length){
-    stations=cached.list.filter(s=>!BAD.has(s.id)&&!LOGIN.test(s.u));const regen=cached.gv!==GV;stations.forEach(s=>{if(regen||!s.g)s.g=genresOf(s.tg)});buildClusters();trySpread();setCnt('cCached',{n:stations.length});
+    stations=withExtra(cached.list.filter(s=>!BAD.has(s.id)&&!LOGIN.test(s.u)));const regen=cached.gv!==GV;stations.forEach(s=>{if(regen||!s.g)s.g=genresOf(s.tg)});buildClusters();trySpread();setCnt('cCached',{n:stations.length});
     if(Date.now()-cached.t<TTL&&!regen){loading=false;return}
   }
   if(stations.length)setCnt('cCachedUpd',{n:stations.length});else setCnt('cScan');
@@ -683,7 +693,7 @@ async function loadStations(){
     }catch(e){loadErr=String(e&&e.message||e)}
   }
   loading=false;
-  if(ok){bootLine(T('bIndex'));stations=fresh;trySpread();buildClusters();bootEnd(true);setCnt('cLive',{n:stations.length});idb.set('stations',{key,t:Date.now(),gv:GV,list:fresh})}
+  if(ok){bootLine(T('bIndex'));stations=withExtra(fresh);trySpread();buildClusters();bootEnd(true);setCnt('cLive',{n:stations.length});idb.set('stations',{key,t:Date.now(),gv:GV,list:fresh})}
   else if(!stations.length){setCnt('cOffline',{m:loadErr});bootEnd(false,loadErr)}
 }
 loadStations();
@@ -1477,8 +1487,8 @@ async function shareStation(){
 $('sh').onclick=shareStation;
 // opening a shared link (page.html#s=<station id>): look the station up directly, fly to it and tune in
 async function openShared(id){
-  let s=null;
-  try{for(const h of (await mirrors()).slice(0,3)){try{const a=await (await fetch(h+'/json/stations/byuuid/'+encodeURIComponent(id),{signal:tmo(6000)})).json();if(a&&a[0]){s=conv(a[0]);break}}catch(e){}}}catch(e){}
+  const ex=EXTRA.find(x=>x.stationuuid===id);let s=ex?conv({...ex}):null;
+  if(!s)try{for(const h of (await mirrors()).slice(0,3)){try{const a=await (await fetch(h+'/json/stations/byuuid/'+encodeURIComponent(id),{signal:tmo(6000)})).json();if(a&&a[0]){s=conv(a[0]);break}}catch(e){}}}catch(e){}
   if(!s)return;
   sel=[s.lon,s.lat];flyTo(s.lon,s.lat,2.2);
   const near=stations.filter(x=>d3.geoDistance([s.lon,s.lat],[x.lon,x.lat])<.02).sort((a,b)=>b.v-a.v),arr=near.some(x=>x.id===s.id)?near:[s,...near];
