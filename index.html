@@ -1588,7 +1588,7 @@ $('pwx').onclick=()=>$('pw').classList.remove('on');$('ipx').onclick=()=>$('ip')
 [$('pw'),$('ip')].forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('on')}));
 /* colorway: green (default), miku, Mono or red; red and Mono are part of M4X in the apps, free on the website */
 var MONO=false;   // Mono colorway: pitch-black globe
-const XMAS_ON=Date.now()<Date.parse('2026-12-31T00:00:00-05:00');   // through December 30 (Eastern) new visitors start on Xmas; a colorway someone picked always wins
+const XMAS_ON=Date.now()<Date.parse('2027-01-04T00:00:00-05:00');   // through January 3 (Eastern) new visitors start on Xmas; a colorway someone picked always wins
 let theme=XMAS_ON?'xmas':'green';try{const v=localStorage.getItem('ng_theme');if(v)theme=v==='red'?'red':v==='oled'?'oled':v==='miku'||v==='teal'?'miku':v==='xmas'?'xmas':'green'}catch(e){}
 const thName=()=>theme==='red'&&isPro()?T('themeRed'):theme==='miku'?'Miku':theme==='xmas'?'Xmas':theme==='oled'&&isPro()?'Mono':T('themeGreen');
 const thLabel=()=>$('th').textContent=T('colorway')+': '+thName()+lk();
