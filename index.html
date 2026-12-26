@@ -787,8 +787,10 @@ function conv(s){
 }
 // hand-picked stations, added on top of the directory (they replace the directory's entry for the same stream, so the pin stays put)
 const EXTRA=[
-  {stationuuid:'e4000000-0000-4000-8000-000000000001',name:'The Kyoto Connection',url_resolved:'https://server.laradio.online:59009/live',country:'Japan',countrycode:'JP',state:'Kyoto',geo_lat:35.0116,geo_long:135.7681,tags:'ambient,japanese ambient,environmental,new age,instrumental',codec:'',bitrate:0,votes:0,hls:0}
+  {stationuuid:'e4000000-0000-4000-8000-000000000001',name:'The Kyoto Connection',url_resolved:'https://server.laradio.online:59009/live',country:'Japan',countrycode:'JP',state:'Kyoto',geo_lat:35.0116,geo_long:135.7681,tags:'ambient,japanese ambient,environmental,new age,instrumental',codec:'',bitrate:0,votes:0,hls:0},
+  {stationuuid:'e4000000-0000-4000-8000-000000000000',name:'0.0',url_resolved:'https://e4rth.net/formal/0.0.mp3',country:'nowhere',countrycode:'',state:'',geo_lat:.0001,geo_long:.0001,tags:'',codec:'',bitrate:0,votes:0,hls:0}
 ];
+const ZERO='e4000000-0000-4000-8000-000000000000';   // the one in the ocean. it has a web page
 const skey=u=>String(u||'').toLowerCase().replace(/^https?:\/\//,'').replace(/[?#;].*$/,'').replace(/\/+$/,'');
 function withExtra(l){
   const ex=EXTRA.filter(okSt),ids=new Set(EXTRA.map(s=>s.stationuuid)),mine=new Set(ex.map(s=>skey(s.url_resolved)));
@@ -984,6 +986,7 @@ function showList(title,sub,arr){
     d.onclick=()=>{play(s,arr);if(s.lat||s.lon){sel=[s.lon,s.lat]}};
     d.querySelector('.f').onclick=ev=>{ev.stopPropagation();toggleFav(s,ev.currentTarget)};
     p.appendChild(d);
+    if(s.id===ZERO){const w=document.createElement('a');w.className='st';w.href='/formal/';w.target='_blank';w.style.cssText='text-decoration:none;color:inherit';w.innerHTML='<div class="t"><div class="n">&#8599; e4rth.net/formal</div></div>';p.appendChild(w)}
   });
 }
 function toggleFav(s,btn){const i=favs.indexOf(s.id);if(i<0&&favFull())return openPaywall(T('favLimit',{n:FREE_FAVS}));if(i<0)favs.push(s.id);else favs.splice(i,1);saveFavs();btn.classList.toggle('y',i<0);syncBf()}
@@ -1246,7 +1249,7 @@ function armResume(s){
 function play(s,arr,auto){
   if(!s)return;if(!auto)tries=0;cur=s;try{history.replaceState(null,'',location.pathname+location.search+'#s='+encodeURIComponent(s.id))}catch(e){}list=arr||list;tuneNoise(.3);vizFake=false;vzNz=performance.now();const pt=++playTok;clearTimeout(wd);
   $('np').innerHTML='<div class="n">'+esc(s.n)+'</div><div class="s">'+esc([s.st,s.c].filter(Boolean).join(', '))+'</div>';
-  track='';metaStop();renderTrack();mediaMeta(s);syncBf();histDone=false;tuneStart(s);setStatus('TUNING',false);$('play').innerHTML='&#9632;';
+  track='';metaStop();renderTrack();mediaMeta(s);syncBf();histDone=false;A.loop=B.loop=s.id===ZERO;tuneStart(s);setStatus('TUNING',false);$('play').innerHTML='&#9632;';
   pickEl(s);setSrc(au,s);au.play().catch(e=>{if(pt===playTok&&e&&e.name==='NotAllowedError'){   // browser blocked autoplay (page refresh): stop the tuning animation and the timeout, and resume on the first tap
     clearTimeout(wd);tuneEnd(null);setStatus('TAP PLAY',false);$('play').innerHTML='&#9654;';armResume(s)}});
   wd=setTimeout(()=>{if(pt===playTok&&!live)skip('TIMEOUT')},12000);
@@ -1359,9 +1362,9 @@ function renderTrack(){
   const np=$('np'),old=np.querySelector('.k');if(old)old.remove();
   if(!track){$('mus').classList.remove('on');return}
   const b=document.createElement('button');b.className='k';b.textContent='\u266A '+track;b.title=T('findSong');
-  b.onclick=e=>{e.stopPropagation();$('mq').textContent='\u266A '+track;$('mus').classList.toggle('on')};np.appendChild(b);
+  b.onclick=e=>{e.stopPropagation();if(cur&&cur.id===ZERO)return window.open('/formal/','_blank');$('mq').textContent='\u266A '+track;$('mus').classList.toggle('on')};np.appendChild(b);
 }
-function requestMeta(){if(!cur||!live)return;if(NATIVE)post({type:'meta',id:cur.id,url:cur.u});else webMeta(cur)}
+function requestMeta(){if(!cur||!live)return;if(cur.id===ZERO)return setTrack(ZERO,'e4rth.net/formal');if(NATIVE)post({type:'meta',id:cur.id,url:cur.u});else webMeta(cur)}
 function metaStart(){clearInterval(metaT);setTimeout(requestMeta,1500);metaT=setInterval(requestMeta,25000)}
 function metaStop(){clearInterval(metaT)}
 async function webMeta(s){   // works only on streams whose servers allow it; the iOS app reads it natively instead
