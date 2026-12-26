@@ -4,13 +4,8 @@
 <style>
 html,body{margin:0;height:100%;background:#030404;color:#c4bd98;font:400 15px/1.5 "Courier New",Courier,monospace;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
 #c{position:fixed;image-rendering:pixelated;display:block;touch-action:none}
-.t{position:fixed;left:0;right:0;text-align:center;padding:0 14px;z-index:2;pointer-events:none}.t p{margin:0 0 .55em}.t span{background:#030404;padding:3px 7px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-#a{top:max(18px,env(safe-area-inset-top))}#z{bottom:max(14px,env(safe-area-inset-bottom))}a{color:#8fcf6a;pointer-events:auto}
 </style></head><body>
 <canvas id="c" role="img" aria-label="The fifth one, very close. A head like a tin can, black eyes, headphones."></canvas>
-<div class="t" id="a"><p><span id="w1">there you are.</span></p><p><span id="w2">put your thumb on it. keep it there.</span></p></div>
-<div class="t" id="z"><p><span><a href="/normal/">go back</a></span> </p></div>
-<noscript><p style="text-align:center">it cannot open its eyes without javascript.</p></noscript>
 <script src="/normal/e.js"></script>
 <script>
 const M={"W":360,"H":800,"CH":800,"n":1,"var":{"c1":[0,800],"c2":[0,800]},"eyes":[]};
@@ -18,18 +13,17 @@ const R=RELIEF(M,'i/'),A=VOICES(),W=M.W,H=M.H,cv=document.getElementById('c'),cx
 let S=1,VW=W,VH=H,c0=0,r0=0,im,buf,vw,vh;
 function fit(){vw=innerWidth;vh=innerHeight;S=Math.max(vh/H,Math.min(vw/300,vh/560));if(vw>700)S=Math.max(1,Math.round(vh/620));VW=Math.min(W,Math.ceil(vw/S));VH=Math.min(H,Math.ceil(vh/S));c0=(W-VW)>>1;r0=Math.max(0,Math.min(H-VH,Math.round(392-VH/2)));cv.width=VW;cv.height=VH;cv.style.width=VW*S+'px';cv.style.height=VH*S+'px';cv.style.left=(vw-VW*S)/2+'px';cv.style.top=(vh-VH*S)/2+'px';im=cx.createImageData(VW,VH);buf=new Uint32Array(im.data.buffer)}
 fit();addEventListener('resize',fit);R.variant('c1','c');R.variant('c2','c');R.chunk(0);
-const L={x:W/2,y:120,z:195,p:2.5},P={x:W/2,y:300,on:false,t:-1e9};let hold=null,held=0,mouth=0,out=0,glow=0,n=0;
-const say=(a,b)=>{$('w1').textContent=a;$('w2').textContent=b;$('w2').parentNode.style.visibility=b?'':'hidden'};
+const L={x:W/2,y:120,z:195,p:2.5},P={x:W/2,y:300,on:false,t:-1e9};let leave=false,hold=null,held=0,mouth=0,out=0,glow=0,n=0;
 function pos(e){const r=cv.getBoundingClientRect();P.x=c0+(e.clientX-r.left)/S;P.y=r0+(e.clientY-r.top)/S;P.t=performance.now()}
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);pos(e);P.on=true;A.start();A.under();held=0});
-addEventListener('pointermove',pos);const up=()=>{if(!P.on)return;P.on=false;if(held>1){n++;say(['it had not sung since it left the choir.','it is not lost. it is on duty.','it can hear the others from here.'][(n-1)%3],['put your thumb back.','they kept its seat warm.','it would rather not say what it is holding shut.'][(n-1)%3])}else say('there you are.','longer than that.')};addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('pointermove',pos);const up=()=>{if(!P.on)return;P.on=false;if(held>4){leave=true;setTimeout(()=>location.href='/normal/',900)}};addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('keydown',e=>{if(e.key==='Escape')location.href='/normal/'});addEventListener('contextmenu',e=>e.preventDefault());
 const V=4;let next=0;
 function sing(){let l=0;
- if(P.on){const t=performance.now()/1000;if(t>next){A.sing(SONG.f[V]*[1,.75,1.125,.891][(held/2.6|0)%4],0,3.3,.42,0,0);A.sing(SONG.f[V]/2,0,3.3,.24,1,0);next=t+2.6}l=held<.3?1:2;if(held>.8&&held<1.1)say('yes.','')}else next=0;
+ if(P.on){const t=performance.now()/1000;if(t>next){A.sing(SONG.f[V]*[1,.75,1.125,.891][(held/2.6|0)%4],0,3.3,.42,0,0);A.sing(SONG.f[V]/2,0,3.3,.24,1,0);next=t+2.6}l=held<.3?1:2;}else next=0;
  if(l!==mouth&&R.blit(l?'c'+l:null,'c',0,0,W,H))mouth=l}
 let last=0,beat=0;const s={};
 function frame(ms){requestAnimationFrame(frame);if(ms-last<46)return;const dt=Math.min(.12,(ms-last)/1000);last=ms;const t=ms/1000;if(P.on)held+=dt;sing();
- const idle=!P.on&&ms-P.t>2200,tx=idle?W/2+Math.sin(t*.5)*95:P.x,ty=idle?330+Math.sin(t*.37)*170:P.y-(P.on?26:0),f=1-Math.exp(-dt*(idle?3:12));L.x+=(tx-L.x)*f;L.y+=(ty-L.y)*f;out+=((R.have[0]?1:0)-out)*Math.min(1,dt*1.4);
+ const idle=!P.on&&ms-P.t>2200,tx=idle?W/2+Math.sin(t*.5)*95:P.x,ty=idle?330+Math.sin(t*.37)*170:P.y-(P.on?26:0),f=1-Math.exp(-dt*(idle?3:12));L.x+=(tx-L.x)*f;L.y+=(ty-L.y)*f;out+=((R.have[0]&&!leave?1:0)-out)*Math.min(1,dt*1.4);
  if(A.on&&t-beat>(P.on?1.1:2.6)){beat=t;A.thump(.55)}
  const b=t-beat,pulse=A.on&&b<.7?Math.exp(-b*7)+.6*Math.exp(-Math.max(0,b-.27)*8)*(b>.27?1:0):0;
  Object.assign(s,{out:buf,w:VW,h:VH,x0:c0,y0:r0,t,L:{x:L.x,y:L.y,z:L.z,p:L.p*(1+.05*Math.sin(t*13)*Math.sin(t*7.7))},amb:.26+.14*pulse,lit:0,warp:calm?null:(y,t)=>1+.008*Math.sin(t*.9-y*.008)-.007*pulse,glow:0,dim:out,tx:L.x,ty:L.y});

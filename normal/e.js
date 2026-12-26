@@ -8,16 +8,16 @@ const st=[[0,3,4,4],[.14,14,19,18],[.32,37,45,40],[.52,80,86,70],[.72,139,138,10
 for(let i=0;i<14;i++){const v=i/13;let a=0;while(a<5&&v>st[a+1][0])a++;const f=(v-st[a][0])/(st[a+1][0]-st[a][0]),c=[1,2,3].map(q=>Math.round(st[a][q]+(st[a+1][q]-st[a][q])*f));RGB.push(c)}
 RGB.push([4,14,5],[10,40,14],[22,78,26],[42,124,40],[84,186,62],[150,240,104]);RGB.forEach((c,i)=>PAL[i]=(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0);
 const BAY=new Uint8Array([0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5]),POW=new Uint8Array(1025);for(let i=0;i<1025;i++)POW[i]=Math.min(208,Math.round(Math.pow(i/1024,.8)*208));
-const G=[.08,.95,0,.35,.6,.3,.12,.05,0,.04],EX=[14,60,70,30,40,18,14,14,10,10],SP=EX.map(e=>{const a=new Float32Array(257);for(let i=0;i<257;i++)a[i]=Math.pow(i/256,e);return a});
+const G=[.08,.95,0,.35,.6,.3,.12,.05,0,.04,1.25],EX=[14,60,70,30,40,18,14,14,10,10,34],SP=EX.map(e=>{const a=new Float32Array(257);for(let i=0;i<257;i++)a[i]=Math.pow(i/256,e);return a});
 const ZP=new Float32Array(256);for(let i=0;i<256;i++)ZP[i]=((i-1)/254*2.3-1)*200;
 const ATT=new Float32Array(4096);for(let i=0;i<4096;i++){const r=Math.sqrt(i*64)/200;ATT[i]=1/(1+Math.pow(r*1.5,2.6))}
-const base={},V={},have=[];
+const base={},V={},have=[],inn=[];
 function unpack(im,y0,h,into){const c=document.createElement('canvas');c.width=W;c.height=h*2;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,W,h*2).data,o=W*h*4,n=W*h,off=into?0:y0*W,A=into||{nn,kk,zz,mm};
  for(let i=0,p=0;i<n;i++,p+=4){const m=(d[o+p+1]+8)>>4,q=off+i;A.nn[q]=(Math.min(31,(d[p]+4)>>3)<<5)|Math.min(31,(d[p+1]+4)>>3);A.zz[q]=d[o+p];A.mm[q]=m;A.kk[q]=m===2?d[o+p+2]:Math.round(Math.min(1,d[p+2]/240)*Math.min(255,d[o+p+2]*1.1))}}
 const pic=(n,k=0)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>k<2?setTimeout(()=>pic(n,k+1).then(ok,no),600):no(n);i.src=dir+n+'.webp'});
-async function chunk(c){if(c<0||c>=M.n||have[c])return have[c];return have[c]=pic('b'+c).then(im=>{unpack(im,c*M.CH,Math.min(M.CH,H-c*M.CH));for(const b in base)if(!base[b].ok)grab(b)})}
-function grab(k){const b=base[k];for(let c=Math.floor(b.y/M.CH);c<=Math.floor((b.y+b.h-1)/M.CH);c++)if(!have[c])return;Promise.all(have.filter(Boolean)).then(()=>{if(b.ok)return;for(let c=Math.floor(b.y/M.CH);c<=Math.floor((b.y+b.h-1)/M.CH);c++)if(!have[c])return;const s=b.y*W,e=s+b.h*W;Object.assign(b,{nn:nn.slice(s,e),kk:kk.slice(s,e),zz:zz.slice(s,e),mm:mm.slice(s,e),ok:true})})}
-async function variant(n,group){if(V[n])return V[n].p;const[y,h]=M.var[n];V[n]={y,h,group};if(!base[group])base[group]={y,h};const cs=[];for(let c=Math.floor(y/M.CH);c<=Math.floor((y+h-1)/M.CH);c++)cs.push(chunk(c));
+async function chunk(c){if(c<0||c>=M.n||have[c])return have[c];return have[c]=pic('b'+c).then(im=>{unpack(im,c*M.CH,Math.min(M.CH,H-c*M.CH));inn[c]=1;for(const b in base)if(!base[b].ok)grab(b)})}
+function grab(k){const b=base[k];for(let c=Math.floor(b.y/M.CH);c<=Math.floor((b.y+b.h-1)/M.CH);c++)if(!inn[c])return;(()=>{if(b.ok)return;for(let c=Math.floor(b.y/M.CH);c<=Math.floor((b.y+b.h-1)/M.CH);c++)if(!inn[c])return;const s=b.y*W,e=s+b.h*W;Object.assign(b,{nn:nn.slice(s,e),kk:kk.slice(s,e),zz:zz.slice(s,e),mm:mm.slice(s,e),ok:true})})()}
+async function variant(n,group){if(V[n])return V[n].p;const[y,h]=M.var[n];V[n]={y,h,group};if(!base[group])base[group]={y,h};const cs=[];grab(group);for(let c=Math.floor(y/M.CH);c<=Math.floor((y+h-1)/M.CH);c++)cs.push(chunk(c));
  return V[n].p=Promise.all([pic(n),...cs]).then(([im])=>{const A={nn:new Uint16Array(W*h),kk:new Uint8Array(W*h),zz:new Uint8Array(W*h),mm:new Uint8Array(W*h)};unpack(im,0,h,A);grab(group);Object.assign(V[n],A,{ok:true})})}
 /* swap part of the body for another part of the body */
 function blit(n,group,x0,y0,w,h){const b=base[group],v=n&&V[n];if(!b||!b.ok||n&&!(v&&v.ok))return false;x0=Math.max(0,x0);w=Math.min(W-x0,w);
@@ -28,7 +28,7 @@ eyes(M.eyes||[]);
 /* s = {out,w,h,x0,y0,t,L:{x,y,z,p},amb,wake,warp(y,t),glow,dim,tx,ty,awake} */
 function draw(s){const{out,w,h,x0,y0,t,L,dim}=s,lx=L.x,ly=L.y,lz=L.z,p=L.p*dim,R2=360*360;
  for(const e of E){if(!e.r||e.y+e.r<y0||e.y-e.r>y0+h)continue;const sac=Math.sin(t*.7+e.ph*40)>.93?1:0;let dx=s.tx-e.x+sac*90,dy=s.ty-e.y-sac*50,l=Math.hypot(dx,dy),z=Math.max(70,e.r*1.7);const q=1/Math.hypot(dx,dy,z),f=.22+.2*e.ph;e.gx+=(dx*q-e.gx)*f;e.gy+=(dy*q-e.gy)*f;e.gz+=(z*q-e.gz)*f;const n=1/Math.hypot(e.gx,e.gy,e.gz);e.gx*=n;e.gy*=n;e.gz*=n;
-  const b=((t+e.ph*17)%e.n)/.26;e.c=s.awake?.04:Math.max(e.lid*(l<e.r*2?1.5:1),b<1?1-Math.abs(b*2-1)*.7:0)}
+  const b=((t+e.ph*17)%e.n)/.26;e.c=s.awake?.04:Math.max(e.lid*(l<e.r*2?1.5:1),b<1?1-Math.abs(b*2-1)*.7:0);if(e.lid>=.9&&!s.awake)e.c=Math.max(b<1?.9:0,Math.min(1,Math.max(.08,(l-60)/70)))}
  let o=0;
  for(let y=0;y<h;y++){const wy=y0+y;if(wy<0||wy>=H){for(let x=0;x<w;x++)out[o++]=PAL[0];continue}
   const sc=s.warp?s.warp(wy,t):1,amb=(s.lit||s.amb*(.75+.75*Math.pow(.5+.5*Math.sin(wy*.0085-t*.9),4)))*dim,dy=ly-wy,row=wy*W,by=(wy&3)<<2,dy2=dy*dy,near=dy2<R2;
@@ -38,18 +38,19 @@ function draw(s){const{out,w,h,x0,y0,t,L,dim}=s,lx=L.x,ly=L.y,lz=L.z,p=L.p*dim,R
    if(m===2){e=E[kk[i]];if(e&&e.r){X=(sx-e.x)/e.r;Y=(wy-e.y)/e.r;const q=X*X+Y*Y;if(q>1){const l=1/Math.sqrt(q);X*=l;Y*=l;Z=0}else Z=Math.sqrt(1-q);
      k=.35+.65*Math.min(1,Z*1.6);
      if(Y<-1+2*e.c){const g=(-1+2*e.c)-Y;k*=g<.09?.12:.52*(1-.25*(((Y*14)|0)&1))}
-     else if(Y>1-.5*e.lid)k*=.4;
+     else if(Y>1-.5*Math.min(.4,e.lid))k*=.4;
      else{const d=X*e.gx+Y*e.gy+Z*e.gz;if(d>e.ci){pal=14;if(d<e.cl)mul=.12;else{const rx=e.gz,rz=-e.gx,u=(X*rx+Z*rz)/Math.sqrt(rx*rx+rz*rz),vv=Y-e.gy*d;if(e.sl?Math.abs(u)<e.ir*.2*(1-Math.abs(vv)/Math.sin(e.ir)*.9):d>e.cp){mul=0}else if(e.r>20){const th=Math.atan2(vv,u);mul=.75+.45*Math.sin(th*19)*Math.sin(th*7+1)-.25*(((d*60)|0)&1)}else mul=.95}}
       else if(e.r>20){const u=X-e.gx*d,v2=Y-e.gy*d,th=Math.atan2(v2,u),f=Math.sin(th*11+Math.sin(d*14+th*2)*.9);if(f>.975-.1*(1-d)*.4)mul=.5}}}}
+   if(m===10)pal=14;
    let v=k*amb*(.55+.45*Math.min(1,Math.max(0,-.6*Y+.5*Z+.2)));
    if(near){const dx=lx-sx,zp=ZP[zi],dz=lz-zp,r2=dx*dx+dy2+dz*dz;if(r2<R2){const inv=1/Math.sqrt(r2),at=ATT[r2>>6]*p,nd=(X*dx+Y*dy+Z*dz)*inv;let sh=1;
      if(nd>0&&m!==7){for(let q=1;q<6;q++){const f=q*q*2.2*inv,px=(sx+dx*f)|0,py=(wy+dy*f)|0;if(px<0||px>=W||py<0||py>=H)break;const zq=zz[py*W+px];if(zq&&ZP[zq]>zp+dz*f+7+q){sh=.22;break}}}
      if(nd>0)v+=k*nd*at*sh;
-     const lzz=dz*inv,nh=(X*dx*inv+Y*dy*inv+Z*(lzz+1))/Math.sqrt(2+2*lzz);if(nh>.7){const g=m===2?.6:G[m]*Math.min(1,.35+a);v=v*mul+g*SP[m][(Math.min(1,nh)*256)|0]*at*(sh<1?.3:1);if(m===2&&nh>.985)pal=0;mul=1}}}
+     const lzz=dz*inv,nh=(X*dx*inv+Y*dy*inv+Z*(lzz+1))/Math.sqrt(2+2*lzz);if(nh>.7){const g=m===2?.6:G[m]*Math.min(1,.35+a);v=v*mul+g*SP[m][(Math.min(1,nh)*256)|0]*at*(sh<1?.3:1);if(m===2&&nh>.985||m===10&&nh>.955)pal=0;mul=1}}}
    v*=mul;if(m===7)v+=s.glow*a*.95*dim;
    const lv=POW[v>=1?1024:(v*1024)|0];
    out[o]=pal?PAL[14+Math.min(5,((lv*.5+BAY[by|(sx&3)]*2)/21)|0)]:PAL[(lv+BAY[by|(sx&3)])>>4]}}}
-return{W,H,nn,draw,chunk,variant,blit,eyes,PAL,RGB,mm,kk,zz,have,get E(){return E}}}
+return{W,H,nn,in:inn,ok:n=>!!(V[n]&&V[n].ok&&base[V[n].group]&&base[V[n].group].ok),draw,chunk,variant,blit,eyes,PAL,RGB,mm,kk,zz,have,get E(){return E}}}
 /* voices. every one of them is standing in the same pipe */
 function VOICES(){let c=null,out,wet,dry;const o={on:false};
 o.start=()=>{if(!c){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;c=new A();out=c.createGain();out.gain.value=.75;const cp=c.createDynamicsCompressor();out.connect(cp);cp.connect(c.destination);
