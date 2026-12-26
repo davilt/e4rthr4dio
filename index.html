@@ -13,6 +13,7 @@
 html.miku{--c:#86cecb;--m:#bec8d1;--dim:#137a7f;--cr:134,206,203;--mr:190,200,209;--dk:8,16,17;--bk:#0b0e0f;--bk2:#14191a;--hd:#373b3e;--tn:19,122,127;--tx:#e12885}
 html.oled{--c:#ffffff;--m:#c4c4c4;--bg:#000000;--dim:#707070;--cr:255,255,255;--mr:196,196,196;--dk:0,0,0;--bk:#000000;--bk2:#000000;--hd:#2b2b2b;--tn:64,64,64;--tx:#ececec}   /* OLED mono: true black, greys only, no colour */
 html.xmas{--c:#2fd07a;--m:#ffd24a;--dim:#2c8a57;--cr:47,208,122;--mr:235,246,255;--dk:3,14,22;--bk:#04100c;--bk2:#0a1d2a;--hd:#123a28;--tn:120,20,34;--tx:#eef7f2}   /* Christmas: pine, gold stations, snow */
+html.sys1{--c:#000;--m:#000;--bg:#fff;--dim:#000;--cr:0,0,0;--mr:0,0,0;--dk:255,255,255;--bk:#fff;--bk2:#fff;--hd:#fff;--tn:255,255,255;--tx:#000}   /* System 1: a 1984 desktop, black and white pixels only */
 html.red{--c:#ff0000;--m:#ff3b30;--dim:#8a0000;--cr:255,0,0;--mr:255,59,48;--dk:8,0,0;--bk:#050000;--bk2:#120000;--hd:#2e0000;--tn:70,0,0}   /* iOS StandBy night-mode red: pure red on black, no pink */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:#000;color-scheme:dark}
@@ -222,6 +223,52 @@ html,body{width:100%}
 @keyframes ilc2{0%,100%{clip-path:inset(0 0 100% 0)}24%{clip-path:inset(55% 0 10% 0)}27%{clip-path:inset(0 0 100% 0)}61%{clip-path:inset(5% 0 70% 0)}63%{clip-path:inset(0 0 100% 0)}91%{clip-path:inset(40% 0 25% 0)}94%{clip-path:inset(0 0 100% 0)}}
 @media(min-width:560px){#ioslink{width:116px;height:42px}#ioslink pre{transform:scale(.4)}}
 @media(prefers-reduced-motion:reduce){#ioslink,#ioslink pre::before,#ioslink pre::after{animation:none}}
+/* ---------- System 1 colorway: one-bit desktop, menu bar, striped title bars, pixel type (Jersey 10, SIL OFL) ---------- */
+@font-face{font-family:R4Sys;src:url(/fonts/jersey10-latin-ext.woff2) format("woff2");unicode-range:U+100-107,U+10A-113,U+116-11B,U+11E-123,U+126-127,U+12A-12B,U+12E-130,U+132-133,U+136-137,U+139-13E,U+141-148,U+14A-14D,U+150-151,U+154-15B,U+15E-161,U+164-165,U+16A-17E,U+218-21B,U+237,U+2C7,U+2DD,U+300-301,U+303-304,U+308,U+1E80-1E85,U+1E9E,U+1EF2-1EF3}
+@font-face{font-family:R4Sys;src:url(/fonts/jersey10-latin.woff2) format("woff2");unicode-range:U+20-7E,U+A0-A3,U+A5,U+A7-AB,U+AE-B0,U+B4,U+B6-B8,U+BA-BB,U+BF-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+20AC,U+2122,U+2212}
+html.sys1{background:#fff;color-scheme:light;--px:2px}
+html.sys1 body{background:#fff url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACAQAAAABazTCJAAAADElEQVR4XmNwYHIAAAEIAIPhQx5/AAAAAElFTkSuQmCC) 0 0/calc(2*var(--px)) calc(2*var(--px));image-rendering:pixelated;font:18.667px/1.1 R4Sys,"Share Tech Mono",ui-monospace,Menlo,monospace;-webkit-font-smoothing:none}
+html.sys1 body::after,html.sys1 #rain,html.sys1 #scp,html.sys1 #bgv,html.sys1 .csw.asc{display:none!important}
+html.sys1 :is(button,input,select,.st .s,.empty,#gc button i,#gpop .gh,.gl,#rm,#menu #am,#lk,#menu button,#menu .gl,#menu select,#st,#vl,#tip,#toast,#np .n,#np .s,#np .k,.pwc h3,.pwc p,.ico){font-family:inherit;font-size:18.667px;line-height:1.1;letter-spacing:0;font-weight:400}
+html.sys1 :is(button,#q,#lg,#menu,#gpop,#panel,#bar,#mus,#toast,#tip,#tn,#st,.pwc,#tx .box,#boot .bx,.csw){background:#fff;color:#000;border-color:#000;box-shadow:none;text-shadow:none;clip-path:none;animation:none}
+html.sys1 button{border-radius:6px}
+html.sys1 :is(button:hover,button:focus-visible){color:#000;border-color:#000;box-shadow:inset 0 0 0 1px #000}
+html.sys1 :is(button:active,#gb.on,#pt.on,#gc button.on){background:#000;color:#fff;box-shadow:none}
+html.sys1 #gc button.on i{color:#fff}
+html.sys1 :is(#menu,#gpop,#mus,#panel,#tip,#tn,.pwc,#tx .box,#boot .bx,.csw,#toast){box-shadow:var(--px) var(--px) 0 #000}
+/* menu bar */
+html.sys1 #top{background:#fff;border-bottom:1px solid #000;padding-top:calc(5px + env(safe-area-inset-top,0px));padding-bottom:5px}
+html.sys1 h1,html.sys1 h1.px{font:28px/1 R4Sys,monospace;letter-spacing:.02em;color:#000;text-shadow:none;animation:none}
+html.sys1 h1::after{content:""}html.sys1 h1 :is(.gt,.mx){color:#000}html.sys1 #lgo.hk{color:#000;text-shadow:none}
+html.sys1 #top button{border-color:transparent}html.sys1 #top button:not(.on):not(:active):hover{border-color:#000;box-shadow:none}
+html.sys1 #q{border:1px solid #000;padding:4px 8px;outline:none}html.sys1 #q::placeholder{color:#000;opacity:1}html.sys1 #q:focus{box-shadow:inset 0 0 0 1px #000}
+/* windows */
+html.sys1 #panel h2{display:flex;align-items:center;gap:8px;padding:4px 3px;height:27px;font:18.667px/1 R4Sys,monospace;color:#000;background:#fff;border-bottom:1px solid #000;white-space:nowrap;overflow:hidden}
+html.sys1 #panel h2::before,html.sys1 #panel h2::after{content:"";display:block;float:none;flex:1 1 14px;min-width:14px;width:auto;height:11px;margin:0;background:repeating-linear-gradient(#000 0 1px,#fff 1px 2px)}
+html.sys1 .st{border-bottom:0;padding-top:5px;padding-bottom:5px}
+html.sys1 .st:hover{background:#fff;box-shadow:inset 0 0 0 1px #000}
+html.sys1 .st.on,html.sys1 .st:active{background:#000;color:#fff;box-shadow:none}html.sys1 .st:is(.on,:active) :is(.s,.f){color:#fff;background:#000}
+html.sys1 .st .f,html.sys1 .st .f:hover{border:0;box-shadow:none;background:none}html.sys1 .st .f:not(.y){color:#fff!important;-webkit-text-stroke:1px #000}html.sys1 .st:is(.on,:active) .f{background:none!important}html.sys1 .st:is(.on,:active) .f:not(.y){color:#000!important;-webkit-text-stroke:1px #fff}html.sys1 .st:is(.on,:active) .f.y{color:#fff!important}
+html.sys1 #hud{background:#fff;border:1px solid #000;padding:3px 9px 4px;bottom:104px}
+html.sys1 #bar{border-top:1px solid #000}html.sys1 #np :is(.n,.s),html.sys1 #mq,html.sys1 .pwc li:before,html.sys1 #tip b,html.sys1 #tx h3{color:#000;text-shadow:none;animation:none}
+html.sys1 #play#play#play{border-radius:8px;width:52px;height:40px;font:16px/1 ui-monospace,Menlo,monospace}html.sys1 #mn#mn#mn{font:26px/1 ui-monospace,Menlo,monospace}
+html.sys1 :is(#bf,#sh,#mn),html.sys1 :is(#bf,#sh,#mn):hover{border:0;box-shadow:none;color:#000;background:none}
+html.sys1 #vol{height:18px}html.sys1 #glw{-webkit-appearance:none;appearance:none;height:18px;background:transparent;margin:0}html.sys1 :is(#vol,#glw)::-webkit-slider-runnable-track{height:3px;background:#fff;box-shadow:inset 0 0 0 1px #000}html.sys1 :is(#vol,#glw)::-moz-range-track{height:3px;background:#fff;box-shadow:inset 0 0 0 1px #000}
+html.sys1 :is(#vol,#glw)::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:17px;background:#fff;border:1px solid #000;border-radius:3px;margin-top:-7px}html.sys1 :is(#vol,#glw)::-moz-range-thumb{width:8px;height:15px;background:#fff;border:1px solid #000;border-radius:3px}
+html.sys1 #menu{width:min(330px,calc(100vw - 24px));gap:5px}html.sys1 #menu button{padding:4px 5px}html.sys1 #menu .gl button{flex:0 0 44px}
+html.sys1 #menu :is(#dl,#pro){font-weight:400;letter-spacing:0}
+html.sys1 :is(#acc,.ico.on){box-shadow:inset 0 0 0 2px #000;color:#000}
+html.sys1 :is(#boot .bt,#tn .tt,.csw .tb){background:#fff;color:#000;border-bottom:1px solid #000;font:18.667px/1 R4Sys,monospace;letter-spacing:0;text-align:center;padding:3px 10px 4px}
+html.sys1 .csw .tb{height:22px}html.sys1 .csw .tb i{border-radius:0;border-color:#000;width:9px;height:9px}html.sys1 .csw .bd{color:#000;text-shadow:none}
+html.sys1 :is(#boot #bp,#boot pre){color:#000}
+html.sys1 #cs-layer.flash,html.sys1 :is(#tx,#pw,#ip){background:none}html.sys1 #tx h3{font:18.667px/1.1 R4Sys,monospace;letter-spacing:0}
+html.sys1 #ioslink{height:28px;background:#fff;border:1px solid #000;border-radius:6px;box-shadow:var(--px) var(--px) 0 #000;animation:none;text-align:center}html.sys1 #ioslink pre{display:none}html.sys1 #ioslink::after{content:"iOS App";font:18.667px/25px R4Sys,monospace;color:#000}
+/* the alien and the satellite, in ink */
+html.sys1 :is(#pod,#sat){filter:none}html.sys1 #pod svg path[style*="--tn"]{fill:#fff!important}html.sys1 .satsvg{fill:#fff}
+html.sys1 #pod .beam{display:none}html.sys1 #pod .sc{text-shadow:none}html.sys1 #pod :is(.l1,.l2){color:#000;background:#fff;border:1px solid #000;padding:0 5px;font:16px/1.05 R4Sys,monospace}html.sys1 #pod .l2{display:none}
+html.sys1 #pod#pod#pod button{border-radius:50%;font:7px/1 ui-monospace,Menlo,monospace}html.sys1 #pod#pod#pod .c{font-size:11px}html.sys1 #pod .lt{opacity:1}html.sys1 #pod .eq{background:#fff}html.sys1 #pod .eq i{opacity:1}html.sys1 #pod .d.y{color:#fff;background:#000;border-color:#000;text-shadow:none}
+@media(pointer:coarse){html.sys1 .st{padding-top:11px;padding-bottom:11px}}
+@media(max-width:559px){html.sys1{--px:1px}html.sys1 h1,html.sys1 h1.px{font-size:24px}html.sys1 #q{font-size:18.667px}html.sys1 #panel{border-width:1px 0 0;box-shadow:none}html.sys1 #st{top:-24px;font-size:16px;padding:3px 7px;border-color:#000}html.sys1 #play#play#play{width:46px}}
 /* iPhone Duo (and any iPhone held sideways): the Dynamic Island and status bar run down a side edge.
    Keep the search and top buttons clear of it; the insets are 0 wherever the island is at the top. */
 #top{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
@@ -487,7 +534,44 @@ function xmas(t){
   if(pts.some(m=>m.z<0)||Math.sin(pts[4].a-.7)<0){g.save();g.beginPath();g.rect(0,0,W,H);g.arc(o[0],o[1],gR,0,6.2832);g.clip('evenodd');g.globalAlpha=1;draw(true);g.restore()}
   draw(false);
 }
-function rain(t){if(XM){xmas(t);return}if(rainOff||RM||QL>=3||t-rl<(QL>=2?120:QL>=1?80:55))return;rl=t;rx.fillStyle='rgba(0,0,0,.09)';rx.fillRect(0,0,W,H);rx.font='14px monospace';for(let i=0;i<drops.length;i++){rx.fillStyle=Math.random()<.04?TH.m:TH.c;rx.fillText(CH[Math.floor(Math.random()*CH.length)],i*16,drops[i]*16);if(drops[i]*16>H&&Math.random()>.975)drops[i]=0;drops[i]++}}
+/* ---------- System 1 colorway: the globe drawn small, in tones, then dithered to pure black and white ---------- */
+var SY=false;let syC=null,syX=null,syL=0,syD=new Uint8Array(0),syO=new Uint8Array(0);const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v*16+8);
+function sysGlobe(t,dl,bt){
+  if(t-syL<45)return;syL=t;   // about twenty pictures a second
+  const q=W<560?1:2,w=Math.ceil(W/q),h=Math.ceil(H/q);
+  if(!syC){syC=document.createElement('canvas');syX=syC.getContext('2d',{willReadFrequently:true})}
+  if(syC.width!==w||syC.height!==h){syC.width=w;syC.height=h}
+  const g=syX,gR=proj.scale()/q,gT=proj.translate(),ox=gT[0]/q,oy=gT[1]/q;
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);
+  // white sea shaded to the lower right, solid black land, borders thin enough to break into dots
+  const disc=(c,r)=>{g.fillStyle=c;g.beginPath();g.arc(ox,oy,r,0,6.2832);g.fill()};
+  disc('#fff',gR+4);disc('#000',gR+1.5+(bt>.5?1:0));disc('#fff',gR);
+  const sh=g.createRadialGradient(ox-gR*.4,oy-gR*.4,gR*.8,ox-gR*.3,oy-gR*.3,gR*1.45);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.72)');disc(sh,gR);
+  const P=o=>{path.context(g);g.beginPath();path(o);path.context(ctx)};
+  g.setTransform(1/q,0,0,1/q,0,0);g.lineJoin='round';
+  if(land){P(land);g.fillStyle='#000';g.fill();g.strokeStyle='#fff';g.lineWidth=q*(k>2?.8:.55);g.stroke();
+    if(hoverF){P(hoverF);g.fillStyle='#707070';g.fill()}
+    if(stateLines&&k>1.6){P(stateLines);g.lineWidth=q*.4;g.stroke()}}
+  g.setTransform(1,0,0,1,0,0);
+  const x0=Math.max(0,Math.floor(ox-gR-4)),y0=Math.max(0,Math.floor(oy-gR-4)),x1=Math.min(w,Math.ceil(ox+gR+4)),y1=Math.min(h,Math.ceil(oy+gR+4)),bw=x1-x0,bh=y1-y0;
+  if(bw>0&&bh>0){
+    const im=g.getImageData(x0,y0,bw,bh),d=im.data,px=new Uint32Array(d.buffer),K=0xff000000,Q=0xffffffff,m=bw*bh;if(syD.length<m)syD=new Uint8Array(m);const d0=syD;
+    for(let y=0,i=0;y<bh;y++){const by=((y+y0)&3)*4;for(let x=0;x<bw;x++,i++){const o=i*4;d0[i]=d[o];px[i]=d[o+3]<128?0:d[o]>BAY[by+((x+x0)&3)]?Q:K}}
+    // stations: white lights on land, black dots at sea; one per small cell, so crowded places glow instead of filling in
+    const sL=Math.sin(rot[0]*RAD),cL=Math.cos(rot[0]*RAD),cP=Math.cos(rot[1]*RAD),sP=Math.sin(rot[1]*RAD),n=k<2.2?1:k<7?2:3,cw=n+1,gw=Math.ceil(bw/cw)+1,a=S();
+    const need=gw*(Math.ceil(bh/cw)+1);if(syO.length<need)syO=new Uint8Array(need);else syO.fill(0);
+    for(let i=0;i<a.length;i++){const s=a[i],u=s.x*cL-s.y*sL;if(u*cP-s.z*sP<.04||(activeGenre!==null&&!(s.g&&s.g.includes(activeGenre))))continue;
+      const x=Math.round(ox+gR*(s.x*sL+s.y*cL))-x0,y=Math.round(oy-gR*(s.z*cP+u*sP))-y0;if(x<1||y<1||x>=bw-n||y>=bh-n)continue;
+      const c=(y/cw|0)*gw+(x/cw|0);if(syO[c])continue;syO[c]=1;const at=y*bw+x,v=d0[at]<128?Q:K;for(let b=0;b<n;b++)for(let e=0;e<n;e++)px[at+b*bw+e]=v}
+    g.putImageData(im,x0,y0)}
+  const mark=(ll,r,arms)=>{const c=[-rot[0],-rot[1]];if(d3.geoDistance(ll,c)>1.5)return;const p=proj(ll),x=Math.round(p[0]/q),y=Math.round(p[1]/q),R=(a,b,c,d,f)=>{g.fillStyle=f;g.fillRect(x+a,y+b,c,d)};
+    R(-r-1,-r-1,2*r+3,2*r+3,'#fff');R(-r,-r,2*r+1,2*r+1,'#000');R(1-r,1-r,2*r-1,2*r-1,'#fff');R(-1,-1,3,3,'#000');
+    if(arms)for(const[a,b,c,d]of[[-r-7,0,6,1],[r+2,0,6,1],[0,-r-7,1,6],[0,r+2,1,6]]){R(a-1,b-1,c+2,d+2,'#fff');R(a,b,c,d,'#000')}};
+  if(hovCl)mark([hovCl.lon,hovCl.lat],4);
+  if(sel)mark(sel,4,(t/500|0)%2||RM);
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=false;ctx.drawImage(syC,0,0,w*q,h*q);ctx.imageSmoothingEnabled=true;
+}
+function rain(t){if(SY)return;if(XM){xmas(t);return}if(rainOff||RM||QL>=3||t-rl<(QL>=2?120:QL>=1?80:55))return;rl=t;rx.fillStyle='rgba(0,0,0,.09)';rx.fillRect(0,0,W,H);rx.font='14px monospace';for(let i=0;i<drops.length;i++){rx.fillStyle=Math.random()<.04?TH.m:TH.c;rx.fillText(CH[Math.floor(Math.random()*CH.length)],i*16,drops[i]*16);if(drops[i]*16>H&&Math.random()>.975)drops[i]=0;drops[i]++}}
 const glow=document.createElement('canvas');glow.width=glow.height=64;
 function mkGlow(){const g2=glow.getContext('2d');g2.clearRect(0,0,64,64);const gr=g2.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba('+TH.cr+',1)');gr.addColorStop(.4,'rgba('+TH.cr+',.25)');gr.addColorStop(1,'rgba('+TH.cr+',0)');g2.fillStyle=gr;g2.fillRect(0,0,64,64)}mkGlow()
 let clus=[];
@@ -786,6 +870,7 @@ function frame(t){
   beat=Math.max(0,beat-dt*3.4);
   const dl=reactOn?lvlS:0,bt=reactOn?beat:0,ds=(1.3+dl*1.1+bt*.5)*(1+Math.log2(Math.max(1,k))*.28),dh=ds/2,gb=glowK*glowK*1.6,zf=Math.min(1,.3+k*.14);   // smaller dots and a softer glow when zoomed out; slider is quadratic so low settings are really dim
   satTick(dt);
+  if(SY){sysGlobe(t,dl,bt);viz(t);podEq();governor(performance.now()-w0);requestAnimationFrame(frame);return}
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
   const gR=proj.scale(),gT=proj.translate(),gx=gT[0],gy=gT[1],ea=0;   // the earth itself breathes with the music
   ctx.beginPath();path(sphere);ctx.fillStyle=MONO?'#000':'rgba('+TH.dk+',.92)';ctx.shadowColor=TH.c;ctx.shadowBlur=QL>=3?8:QL>=1?14+dl*20+bt*16:28+dl*40+bt*34;ctx.fill();ctx.shadowBlur=0;
@@ -894,7 +979,7 @@ function showList(title,sub,arr){
   list=arr;const p=$('panel');p.classList.remove('min');introOn=false;if(panelHidden)setPanel(true);
   p.innerHTML='<h2>'+esc(title)+(sub?' // '+sub:'')+'</h2>'+(arr.length?'':'<div class="empty">'+esc(T('noSigFound'))+'</div>');
   arr.forEach((s,i)=>{
-    const d=document.createElement('div');d.className='st'+(cur&&cur.id===s.id?' on':'');
+    const d=document.createElement('div');d.className='st'+(cur&&cur.id===s.id?' on':'');d.dataset.id=s.id;
     d.innerHTML='<div class="t"><div class="n">'+esc(s.n)+'</div><div class="s">'+esc([s.c,s.k,s.b?s.b+'k':'',s.a?T('approx'):''].filter(Boolean).join(' / '))+'</div></div><button class="f'+(favs.includes(s.id)?' y':'')+'" aria-label="Favorite">&#9829;</button>';
     d.onclick=()=>{play(s,arr);if(s.lat||s.lon){sel=[s.lon,s.lat]}};
     d.querySelector('.f').onclick=ev=>{ev.stopPropagation();toggleFav(s,ev.currentTarget)};
@@ -1260,7 +1345,7 @@ $('glw').oninput=e=>{glowK=e.target.value/100;try{localStorage.setItem('ng_glow'
 /* ---------- favorite button, now playing, music links ---------- */
 function syncBf(){
   const y=!!cur&&favs.includes(cur.id);$('bf').classList.toggle('y',y);
-  document.querySelectorAll('.st').forEach((el,i)=>{const f=el.querySelector('.f');if(f&&list[i])f.classList.toggle('y',favs.includes(list[i].id))});
+  document.querySelectorAll('.st[data-id]').forEach(el=>{const f=el.querySelector('.f');if(f)f.classList.toggle('y',favs.includes(el.dataset.id))});
 }
 $('bf').onclick=()=>{if(!cur)return;const i=favs.indexOf(cur.id);if(i<0&&favFull())return openPaywall(T('favLimit',{n:FREE_FAVS}));if(i<0)favs.push(cur.id);else favs.splice(i,1);saveFavs();syncBf()};
 let track='',metaT=0;
@@ -1589,18 +1674,19 @@ $('pwx').onclick=()=>$('pw').classList.remove('on');$('ipx').onclick=()=>$('ip')
 /* colorway: green (default), miku, Mono or red; red and Mono are part of M4X in the apps, free on the website */
 var MONO=false;   // Mono colorway: pitch-black globe
 const XMAS_ON=Date.now()<Date.parse('2027-01-04T00:00:00-05:00');   // through January 3 (Eastern) new visitors start on Xmas; a colorway someone picked always wins
-let theme=XMAS_ON?'xmas':'green';try{const v=localStorage.getItem('ng_theme');if(v)theme=v==='red'?'red':v==='oled'?'oled':v==='miku'||v==='teal'?'miku':v==='xmas'?'xmas':'green'}catch(e){}
-const thName=()=>theme==='red'&&isPro()?T('themeRed'):theme==='miku'?'Miku':theme==='xmas'?'Xmas':theme==='oled'&&isPro()?'Mono':T('themeGreen');
+let theme=XMAS_ON?'xmas':'green';try{const v=localStorage.getItem('ng_theme');if(v)theme=v==='red'?'red':v==='oled'?'oled':v==='miku'||v==='teal'?'miku':v==='xmas'?'xmas':v==='sys1'?'sys1':'green'}catch(e){}
+const thName=()=>theme==='red'&&isPro()?T('themeRed'):theme==='miku'?'Miku':theme==='xmas'?'Xmas':theme==='sys1'?'System 1':theme==='oled'&&isPro()?'Mono':T('themeGreen');
 const thLabel=()=>$('th').textContent=T('colorway')+': '+thName()+lk();
 function applyTheme(){
   const red=theme==='red'&&isPro();MONO=theme==='oled'&&isPro();
   document.documentElement.classList.toggle('red',red);document.documentElement.classList.toggle('miku',theme==='miku');document.documentElement.classList.toggle('oled',theme==='oled'&&isPro());
+  SY=theme==='sys1';syL=0;document.documentElement.classList.toggle('sys1',SY);{const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=SY?'#ffffff':'#0b0e0f'}
   XM=theme==='xmas';document.documentElement.classList.toggle('xmas',XM);xmSize();
   const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();
   TH.c=g('--c');TH.m=g('--m');TH.dim=g('--dim');TH.cr=g('--cr');TH.mr=g('--mr');TH.dk=g('--dk');
   mkGlow();thLabel();
 }
-$('th').onclick=()=>{const nx={green:'xmas',xmas:'miku',miku:'oled',oled:'red',red:'green'}[theme];if((nx==='red'||nx==='oled')&&!isPro())return openPaywall();theme=nx;try{localStorage.setItem('ng_theme',theme)}catch(e){}applyTheme()};
+$('th').onclick=()=>{const nx={green:'xmas',xmas:'sys1',sys1:'miku',miku:'oled',oled:'red',red:'green'}[theme];if((nx==='red'||nx==='oled')&&!isPro())return openPaywall();theme=nx;try{localStorage.setItem('ng_theme',theme)}catch(e){}applyTheme()};
 podEl.addEventListener('click',e=>{if(!NATIVE||isPro()||!e.target.closest('button'))return;e.stopImmediatePropagation();e.preventDefault();openPaywall()},true);   // the mini player shows for everyone; its buttons need M4X
 enforcePro();applyTheme();
 /* ---------- language switcher ---------- */
