@@ -1250,7 +1250,7 @@ function play(s,arr,auto){
   pickEl(s);setSrc(au,s);au.play().catch(e=>{if(pt===playTok&&e&&e.name==='NotAllowedError'){   // browser blocked autoplay (page refresh): stop the tuning animation and the timeout, and resume on the first tap
     clearTimeout(wd);tuneEnd(null);setStatus('TAP PLAY',false);$('play').innerHTML='&#9654;';armResume(s)}});
   wd=setTimeout(()=>{if(pt===playTok&&!live)skip('TIMEOUT')},12000);
-  document.querySelectorAll('.st').forEach((el,i)=>el.classList.toggle('on',list[i]&&list[i].id===s.id));
+  document.querySelectorAll('.st[data-id]').forEach(el=>el.classList.toggle('on',el.dataset.id===s.id));   // by id: the alien's hair also uses .st, so positions don't line up
 }
 function skip(why){
   setStatus(why,false);tuneNote(T(SK[why]||'stDead'));
@@ -1301,7 +1301,7 @@ function ago(t){const m=Math.floor((Date.now()-t)/6e4);if(m<1)return T('agoNow')
 function showHist(){
   const p=$('panel');p.classList.remove('min');introOn=false;if(panelHidden)setPanel(true);list=hist;
   p.innerHTML='<h2>'+esc(T('history'))+' // '+hist.length+'</h2>'+(hist.length?'':'<div class="empty">'+esc(T('noLog'))+'</div>');
-  hist.forEach(h=>{const d=document.createElement('div');d.className='st'+(cur&&cur.id===h.id?' on':'');
+  hist.forEach(h=>{const d=document.createElement('div');d.className='st'+(cur&&cur.id===h.id?' on':'');d.dataset.id=h.id;
     d.innerHTML='<div class="t"><div class="n">'+esc(h.n)+'</div><div class="s">'+esc([h.st,h.c].filter(Boolean).join(', '))+' / '+ago(h.t)+'</div></div>';
     d.onclick=()=>{sel=[h.lon,h.lat];flyTo(h.lon,h.lat,1.8);play(h,hist)};p.appendChild(d)});
   if(hist.length){const b=document.createElement('div');b.className='st';b.innerHTML='<div class="t"><div class="n">'+esc(T('clearHist'))+'</div></div>';b.onclick=()=>{hist=[];saveAll();showHist()};p.appendChild(b)}
