@@ -26,7 +26,7 @@ function frame(ms){requestAnimationFrame(frame);if(ms-last<46)return;const dt=Ma
  const idle=!P.on&&ms-P.t>2200,tx=idle?W/2+Math.sin(t*.5)*95:P.x,ty=idle?330+Math.sin(t*.37)*170:P.y-(P.on?26:0),f=1-Math.exp(-dt*(idle?3:12));L.x+=(tx-L.x)*f;L.y+=(ty-L.y)*f;out+=((R.have[0]&&!leave?1:0)-out)*Math.min(1,dt*1.4);
  if(A.on&&t-beat>(P.on?1.1:2.6)){beat=t;A.thump(.55)}
  const b=t-beat,pulse=A.on&&b<.7?Math.exp(-b*7)+.6*Math.exp(-Math.max(0,b-.27)*8)*(b>.27?1:0):0;
- Object.assign(s,{out:buf,w:VW,h:VH,x0:c0,y0:r0,t,L:{x:L.x,y:L.y,z:L.z,p:L.p*(1+.05*Math.sin(t*13)*Math.sin(t*7.7))},amb:.26+.14*pulse,lit:0,warp:calm?null:(y,t)=>1+.008*Math.sin(t*.9-y*.008)-.007*pulse,glow:0,dim:out,tx:L.x,ty:L.y});
+ Object.assign(s,{out:buf,w:VW,h:VH,x0:c0,y0:r0,t,L:{x:L.x,y:L.y,z:L.z,p:L.p*(1+.05*Math.sin(t*13)*Math.sin(t*7.7))},amb:.26+.14*pulse,lit:0,glow:0,dim:out,tx:L.x,ty:L.y});
  R.draw(s);cx.putImageData(im,0,0)}
 requestAnimationFrame(frame);window.FIVE={R,A,P,L,get mouth(){return mouth}};
 </script></body></html>
