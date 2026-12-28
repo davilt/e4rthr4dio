@@ -115,11 +115,11 @@ function tryLevel(fi,seed){
  // ---- lights
  const light=(x,y,z,col,I,rad,mode,o={})=>{if(l.lights.length>=NL)return -1;l.lights.push({x,y,z,c:new THREE.Color(col),I,r:rad,mode,on:1,v:0,t:r()*9,mains:1,...o});return l.lights.length-1};
  const WARM=['#ffb45e','#ff9d42','#ffc77e'],COOL=['#cfe6c8','#b8dcd6','#d6e8e0'];
- const mode=()=>{const k=r();return k<.56?'steady':k<.84?'flicker':k<.94?'dying':'dead'};
+ const mode=()=>{const k=r();return k<.86?'steady':k<.93?'flicker':k<.97?'dying':'dead'};
  light(l.exit.x+l.exit.dx*1.2,CH-.5,l.exit.z+l.exit.dz*1.2,fi==7?'#8fb4ff':'#ff2a18',1.9,7.5,'steady',{mains:0,type:'exit'});
  const lamp=(x,z,v)=>{const warm=r()<F.warm;const m=F.dark&&r()<.4?'dead':mode();
-  if(warm){const y=CH-.55,i=light(x,y,z,pick(WARM),1.95,7.2,m,{type:'bulb'});if(i<0)return;B.box('plain',x,y+.1,z,.03,.45,.03,[.1,.1,.09]);B.cyl('plain',x,y+.05,z,.2,.13,[.13,.16,.13],{r2:.05,open:1});B.box('plain',x,y-.05,z,.09,.11,.09,[1,1,1],{em:3,ei:i})}
-  else{const y=CH-.16,i=light(x,y-.08,z,pick(COOL),1.8,7.4,m,{type:'tube'});if(i<0)return;const a=v?.12:1.2,b=v?1.2:.12;B.box('metal',x,y+.02,z,a+.04,.07,b+.04,[.7,.7,.66]);B.box('plain',x,y-.04,z,v?.05:1.15,.05,v?1.15:.05,[1,1,1],{em:3,ei:i})}};
+  if(warm){const y=CH-.55,i=light(x,y,z,pick(WARM),1.6,7,m,{type:'bulb'});if(i<0)return;B.box('plain',x,y+.1,z,.03,.45,.03,[.1,.1,.09]);B.cyl('plain',x,y+.05,z,.2,.13,[.13,.16,.13],{r2:.05,open:1});B.box('plain',x,y-.05,z,.09,.11,.09,[1,1,1],{em:3,ei:i})}
+  else{const y=CH-.16,i=light(x,y-.08,z,pick(COOL),1.5,7.2,m,{type:'tube'});if(i<0)return;const a=v?.12:1.2,b=v?1.2:.12;B.box('metal',x,y+.02,z,a+.04,.07,b+.04,[.7,.7,.66]);B.box('plain',x,y-.04,z,v?.05:1.15,.05,v?1.15:.05,[1,1,1],{em:3,ei:i})}};
  const halls=l.rooms.filter(q=>q.kind=='hall');
  for(const h of halls){const v=h.h>h.w,len=v?h.h:h.w;for(let i=4+ri(0,2);i<len-2;i+=ri(8,11)){const x=v?(h.x0+h.x1+1)/2*CS:(h.x0+i)*CS,z=v?(h.z0+i)*CS:(h.z0+h.z1+1)/2*CS;lamp(x,z,v)}}
  for(const q of flats)if(q!==ex&&r()<.96){const m=mid(q);lamp(m[0]*CS,m[1]*CS,q.h>q.w)}
@@ -171,7 +171,7 @@ function tryLevel(fi,seed){
   // risers, gutters
   for(let k=0;k<n*.8;k++){const p=wallSpot(h);if(!p)continue;const w=.05+r()*.07;B.tf(p.x,p.z,p.s);B.box('metal',r()*.3,0,w/2+.02,w,CH,w,pick([[.55,.5,.4],[.4,.5,.46],[.6,.38,.25]]));B.box('metal',r()*.3,.9+r(),w/2+.02,w*1.6,.07,w*1.6,[.4,.36,.3]);B.T=null}}
  // hanging shop signs in the halls
- for(const h of halls){const v=h.h>h.w,len=v?h.h:h.w,wd=(v?h.w:h.h)*CS;for(let i=ri(3,8);i<len-3;i+=ri(7,13)){const x=v?(h.x0+h.x1+1)/2*CS:(h.x0+i)*CS,z=v?(h.z0+i)*CS:(h.z0+h.z1+1)/2*CS;if(l.lights.some(q=>Math.hypot(q.x-x,q.z-z)<.7))continue;const id=pick([0,1,2,3,4,5,6,7,8,9,11]),lit=r()<(F.neon?.55:.2);let li=-1;if(lit)li=light(x,CH-.7,z,pick(['#ff4a2a','#ff6fa8','#ffc05a','#5ad0ff']),.95,4.4,r()<.5?'flicker':'steady',{type:'sign'});const w=Math.min(1.35,wd*.62),hh=w*.25;B.tf(x,z,v?0:1);const U=SU(id);B.box('sign',0,CH-.38-hh,0,w,hh,.09,[1,1,1],{uv:U,em:li>=0?.95:0,ei:li});for(const a of[-1,1])B.box('plain',a*w*.4,CH-.38,0,.02,.38,.02,dk);B.T=null}
+ for(const h of halls){const v=h.h>h.w,len=v?h.h:h.w,wd=(v?h.w:h.h)*CS;for(let i=ri(3,8);i<len-3;i+=ri(7,13)){const x=v?(h.x0+h.x1+1)/2*CS:(h.x0+i)*CS,z=v?(h.z0+i)*CS:(h.z0+h.z1+1)/2*CS;if(l.lights.some(q=>Math.hypot(q.x-x,q.z-z)<.7))continue;const id=pick([0,1,2,3,4,5,6,7,8,9,11]),lit=r()<(F.neon?.55:.2);let li=-1;if(lit)li=light(x,CH-.7,z,pick(['#ff4a2a','#ff6fa8','#ffc05a','#5ad0ff']),.95,4.4,r()<.08?'flicker':'steady',{type:'sign'});const w=Math.min(1.35,wd*.62),hh=w*.25;B.tf(x,z,v?0:1);const U=SU(id);B.box('sign',0,CH-.38-hh,0,w,hh,.09,[1,1,1],{uv:U,em:li>=0?.95:0,ei:li});for(const a of[-1,1])B.box('plain',a*w*.4,CH-.38,0,.02,.38,.02,dk);B.T=null}
   // cable bundles sagging along the ceiling
   for(let k=0;k<9+wd*3;k++){const off=(r()-.5)*(wd-.3),n=Math.ceil(len/5),pts=[];for(let i=0;i<=n*3;i++){const t=i/(n*3)*len*CS,y=CH-.06-Math.abs(Math.sin(i*Math.PI/3))*(.05+r()*.28),o=off+(r()-.5)*.06;pts.push(v?[x_(h.x0+h.x1+1)+o,y,h.z0*CS+t]:[h.x0*CS+t,y,x_(h.z0+h.z1+1)+o])}B.tube(pts,.013+r()*.016,pick([[.05,.05,.05],[.09,.08,.07],[.12,.05,.04],[.06,.09,.1]]))}
   for(const s of[-1,1])if(r()<.85){const o=s*(wd/2-.1),y=CH-.35-r()*.2;B.tf(v?x_(h.x0+h.x1+1)+o:(h.x0+h.x1+1)*CS/2,v?(h.z0+h.z1+1)*CS/2:x_(h.z0+h.z1+1)+o,v?1:0);B.box('metal',0,y,0,len*CS,.09,.09,[.7,.66,.55]);B.T=null}
