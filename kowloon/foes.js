@@ -26,7 +26,7 @@ class Foe{constructor(s,F){Object.assign(this,{x:s.x,z:s.z,yaw:Math.random()*6.2
  update(dt){
   if(this.prop){const R=this.rig.rag;R.pin=this.drag?this:null;if(this.drag){R.still=0;}this.rig.pose(dt,{dead:1});if(!this.drag){this.x=R.p[0].x;this.z=R.p[0].z}return}
   if(this.dead){this.dead+=dt;const R=this.rig.rag;R.pin=this.drag?this:null;if(this.drag)R.still=0;this.rig.pose(dt,{dead:1});if(!this.drag){this.x=R.p[0].x;this.z=R.p[0].z}return}
-  this.barkT-=dt;this.heard-=dt;this.cd-=dt;this.kick=damp(this.kick,0,16,dt);this.open-=dt;
+  this.barkT-=dt;this.heard-=dt;this.cd-=dt;this.kick=damp(this.kick,0,13,dt);if(this.pumpT>0){const a=this.pumpT;this.pumpT-=dt;if(a>.42&&this.pumpT<=.42){SND.pumpB(this.x,this.z);caseOut(this.rig,W.r870)}if(a>.24&&this.pumpT<=.24)SND.pumpF(this.x,this.z)}this.open-=dt;
   if(Math.abs(this.px)+Math.abs(this.pz)>.08){const ox=this.x,oz=this.z;collide(this,this.x+this.px*dt,this.z+this.pz*dt,.24);const v=Math.hypot(this.px,this.pz);if(v>3.4&&Math.hypot(this.x-ox,this.z-oz)<v*dt*.35){SND.thud(this.x,this.z);splat(this.x,1.4,this.z,this.px,0,this.pz,1,29,.3);G.shake=Math.max(G.shake,.25);const a=this.px/v,b=this.pz/v;this.px=this.pz=0;this.hurt(24,a,b,{how:'BEAT'});if(this.dead)return}else{this.px=damp(this.px,0,this.down>0?4:7,dt);this.pz=damp(this.pz,0,this.down>0?4:7,dt)}
    for(const o of G.foes)if(o!==this&&!o.dead&&!(o.down>0)&&v>3.6&&Math.hypot(o.x-this.x,o.z-this.z)<.7&&!o.boss){o.px=this.px*.7;o.pz=this.pz*.7;o.knock()}}
   const root=()=>{this.rig.root.position.set(this.x,0,this.z);this.rig.root.rotation.y=this.yaw};
@@ -62,7 +62,7 @@ class Foe{constructor(s,F){Object.assign(this,{x:s.x,z:s.z,yaw:Math.random()*6.2
      else if(this.sees&&d<2.9&&!can){// hold the edge of reach and circle
       face=Math.atan2(dx,dz);if(this.strT<=0){this.strT=.7+Math.random()*1.3;this.strafe=Math.random()<.5?1:-1}const s=this.strafe,a=dz/d*s,b=-dx/d*s,want=R_+.75,k=(d-want)*1.4;mvx=a+dx/d*k;mvz=b+dz/d*k;sp=1.7;if(!walkable(this.x,this.z,this.x+mvx*.3,this.z+mvz*.3))this.strafe=-s}
      else{this.rep-=dt;if(this.rep<=0||!this.path)this.go(this.tx,this.tz);follow(d<1.6?2.6:4.7)}}}
-   else{if(this.rl>0){this.rl-=dt;if(this.rl<=0)this.ammo=w.mag}
+   else{if(this.rl>0){const m=w.shell?RT.shell.T:this.rlm,q=()=>w.shell?(this.rlm-this.rl)%m:m-this.rl,a=q();this.rl-=dt;const b=q();if(b>a)rlEvents(w,!w.shell,a,b,{rig:this.rig,x:this.x,z:this.z},()=>{});if(this.rl<=0)this.ammo=w.mag}
     const good=this.sees&&d<(w.pel?7:15);if(this.sees)face=Math.atan2(dx,dz);
     if(this.sees&&d<1.25&&this.cd<=0&&ang<.8&&!this.boss){// gun butt
       this.cd=1.6;this.stag=.55;this.rig.play('hook',{rate:.9,up:1,out:.2});SND.swing(this.x,this.z,2);setTimeout(()=>{if(!this.dead&&this.down<=0&&Math.hypot(P.x-this.x,P.z-this.z)<1.5&&this.stag>0)P.struck(this,14,{})},240)}
@@ -71,7 +71,7 @@ class Foe{constructor(s,F){Object.assign(this,{x:s.x,z:s.z,yaw:Math.random()*6.2
     else{this.crouch=0;this.rep-=dt;if(this.rep<=0||!this.path)this.go(this.tx,this.tz);const f=face;follow(this.sees?2.6:3.5);if(f!==null)face=f}
     this.fire-=dt;if(this.sees&&this.sight>.22&&this.rl<=0&&ang<.35){
      if(this.boss&&this.fire<=0&&d>4&&Math.random()<.22){this.say('nade',1);const v=v3(dx/d,.16,dz/d).normalize().multiplyScalar(17);G.nades.push(mkNade(this.x+dx/d*.6,1.35,this.z+dz/d*.6,v,this));SND.o({f:170,f2:70,d:.18,v:.8,x:this.x,z:this.z});this.fire=2.4;this.burst=0}
-     else if(this.fire<=0){if(this.burst<=0)this.burst=w.auto?3+Math.random()*5|0:w.pel?1:2+Math.random()*3|0;this.shoot(w,d);this.burst--;this.ammo--;this.fire=this.burst>0?60/w.rpm*(w.auto?1.05:1.5):.5+Math.random()*1.0+G.foes.filter(f=>f.st=='fight'&&!f.dead&&!f.melee).length*.14;if(this.ammo<=0){this.rl=2.2;this.burst=0;if(Math.random()<.5)this.say('reload',1)}}}}}
+     else if(this.fire<=0){if(this.burst<=0)this.burst=w.auto?3+Math.random()*5|0:w.pel?1:2+Math.random()*3|0;this.shoot(w,d);this.burst--;this.ammo--;this.fire=this.burst>0?60/w.rpm*(w.auto?1.05:1.5):.5+Math.random()*1.0+G.foes.filter(f=>f.st=='fight'&&!f.dead&&!f.melee).length*.14;if(this.ammo<=0){this.rl=this.rlm=w.shell?RT.shell.T*3:rlTime(w,1);this.burst=0;if(Math.random()<.5)this.say('reload',1)}}}}}
   if(sp>0){if(this.rig.act&&this.rig.act.rec)this.rig.stop(.16);for(const o of L.doors)if(!o.want&&Math.abs(o.x-this.x)<.95&&Math.abs(o.z-this.z)<.95){o.want=1;o.side=o.v?Math.sign(o.z-this.z)||1:Math.sign(o.x-this.x)||1;SND.door(o.x,o.z)}
    for(const o of G.foes)if(o!==this&&!o.dead&&!(o.down>0)){const a=this.x-o.x,b=this.z-o.z,q=Math.hypot(a,b);if(q<.75&&q>.01){mvx+=a/q*.9;mvz+=b/q*.9}}}
   if(face!==null)this.yaw+=cl(wrap(face-this.yaw),-1,1)*Math.min(1,dt*(this.atk?(this.atk.pre>0?7:this.atk.t<this.atk.m.hit[0]?6:0):this.st=='fight'?11:5));
@@ -81,10 +81,10 @@ class Foe{constructor(s,F){Object.assign(this,{x:s.x,z:s.z,yaw:Math.random()*6.2
   const s=Math.sin(this.yaw),c=Math.cos(this.yaw);this.vf=mvx*s+mvz*c;this.vs=mvx*c-mvz*s;
   if(this.st=='fight'&&this.sees)this.dir.set(dx,(P.low?.4:P.crouch?.75:1.2)-1.35,dz).normalize();else this.dir.set(s,-.05,c);
   const fa=G.foes.length&&(this.x-CAM.position.x)**2+(this.z-CAM.position.z)**2>700;this.skip=!this.skip;if(fa&&this.skip){this.sk=dt;return}
-  root();this.rig.pose(dt+(this.sk||0),{vf:this.vf,vs:this.vs,crouch:this.crouch,aiming:aim>.3&&!this.melee,dir:this.dir,kick:this.kick,reload:this.rl>0?1-this.rl/2.2:0,stance:this.melee&&this.st=='fight'});this.sk=0}
+  root();this.rig.pose(dt+(this.sk||0),{vf:this.vf,vs:this.vs,crouch:this.crouch,aiming:aim>.3&&!this.melee,dir:this.dir,kick:this.kick,rl:this.rl>0?{d:rlOf(w),e:w.shell?(this.rlm-this.rl)%RT.shell.T:this.rlm-this.rl,T:w.shell?RT.shell.T:this.rlm,empty:!w.shell}:null,pump:this.pumpT>0?1-this.pumpT/.5:0,stance:this.melee&&this.st=='fight'});this.sk=0}
  swing(k,chain){const m=FM[k];this.atk={m,k,t:m.from,pre:m.pre||0,chain};this.grd=0;if(m.pre)this.rig.play('chop',{from:.5,to:.95,rate:.8,hold:1,fade:.12});else this.rig.play(m.c,{from:m.from,to:m.to,rate:m.r,hold:1,fade:.09})}
  shoot(w,d){this.kick=1;const m=muzzle(this.rig,w,this.att);const e=(P.air||P.slide?.09:.034)+(P.crouch?.012:0)+.05*Math.max(0,1-this.sight)+(this.boss?0:.012)+(P.spd>3?.024:0);const n=w.pel?5:1;for(let i=0;i<n;i++){const v=v3(P.x-this.x,(P.low?.35:P.slide?.5:P.crouch?.7:1.15)-1.3,P.z-this.z).normalize();const k=e+(w.pel?.05:0);v.x+=(Math.random()-.5)*k*2;v.y+=(Math.random()-.5)*k*2;v.z+=(Math.random()-.5)*k*2;v.normalize();mkBullet(this.x+v.x*.3,this.crouch?.95:1.33,this.z+v.z*.3,v,w.pel?9:Math.min(17,w.dmg*.36),this,m,52,w)}
-  muzzleFx(m,0,w.boom);SND.shot(w,0,this.x,this.z);noise(this.x,this.z,16,'gun',this);this.heard=2}
+  muzzleFx(m,0,w.boom,v3(P.x-this.x,0,P.z-this.z).normalize());SND.shot(w,0,this.x,this.z);if(w.pump)this.pumpT=.62;else if(w.key!='python')caseOut(this.rig,w);noise(this.x,this.z,16,'gun',this);this.heard=2}
  sus(x,z,run){if(this.dead||this.st=='fight'||this.st=='held'||this.down>0)return;if(this.st!='sus')this.say('sus');this.st='sus';this.tx=x;this.tz=z;this.wait=run?.15:.7;this.runs=run;this.look=0;this.path=null}
  alert(x,z,shout){if(this.dead)return;this.tx=x;this.tz=z;this.lost=0;if(this.st!='fight'){this.st='fight';this.path=null;this.fire=.4+Math.random()*.5;this.cd=.15+Math.random()*.4;this.det=1;if(shout){this.say('fight',1);G.foes.forEach(o=>{if(o!==this&&!o.dead&&o.st!='fight'&&o.st!='held'&&Math.hypot(o.x-this.x,o.z-this.z)<(los(this.x,1.6,this.z,o.x,1.6,o.z)?15:7))setTimeout(()=>o.alert(x,z,0),200+Math.random()*450)})}}}
  hurt(dmg,dx,dz,o={}){if(this.dead||this.prop)return;this.hp-=dmg;this.rig.flinch=1;if(this.hp<=0)this.die(dx,dz,o);else{if(!o.melee&&!this.boss){if(o.pow>2&&dmg>30){this.px=dx*2.4;this.pz=dz*2.4;this.knock()}else if(dmg>26&&this.down<=0&&this.stag<=0){this.px=dx*.8;this.pz=dz*.8;this.stagger(.24)}}if(this.st!='fight')this.alert(P.x,P.z,0);this.det=1}}

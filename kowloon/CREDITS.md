@@ -22,6 +22,14 @@ Swings, guards, rolls, slides, knockdowns and throws: [Universal Animation Libra
 ## Props, hand weapons and surfaces
 Scanned furniture, tools, blades and wall, floor and metal surfaces: [Poly Haven](https://polyhaven.com), CC0. Simplified, repacked and dirtied here.
 
+## Gun sounds
+Mixed here (layered, weighted, trimmed to the animation) from recordings gathered by [fc-weapons](https://github.com/zees-games/fc-weapons).
+- Reports: [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) by Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney, CC0; [M4 shot](https://freesound.org/s/854181/) and [M203](https://freesound.org/s/162402/) by qubodup, CC0
+- Suppressed: [92FS](https://freesound.org/s/714331/) and [P226](https://freesound.org/s/714332/) by Astronaut77890, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [1911](https://freesound.org/s/827945/) by areniporgen, CC0
+- Handling, CC BY: [AK](https://freesound.org/s/843990/) by MeeMd1c and [shotgun loading](https://freesound.org/s/790979/) by KVV_Audio, [4.0](https://creativecommons.org/licenses/by/4.0/); [AK manipulation](https://freesound.org/s/122690/) by Mittelmorder and [Mossberg 500](https://freesound.org/s/155019/) by CrenshawZ10, [3.0](https://creativecommons.org/licenses/by/3.0/)
+- Handling, CC0: wadaltmon, jackthemurray, nikkolaus, areniporgen, Benthran, NoonerBear, oneshotofficial, TotallyPhilip, Guy_Personface, tkane0512, Dredile, serøutōnin--deprivəd, huddwink, Rudmer_Rotteveel, Pjkasinski3, MootMcnoodles, ceremonialchapstick
+- Brass on concrete: [GrayJoy](https://freesound.org/s/210102/), CC0. Explosions: [EZduzziteh](https://opengameart.org/content/explosions-4), CC0
+
 ## Code
 [three.js](https://threejs.org), MIT License.
 
