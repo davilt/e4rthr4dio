@@ -8,7 +8,7 @@ init(){if(this.ctx){this.ctx.resume();return}const A=window.AudioContext||window
  // ambience: building hum + distant drone
  const am=c.createGain();am.gain.value=.05;am.connect(this.lp);for(const[f,g]of[[50,.5],[100.4,.25],[37,.8]]){const o=c.createOscillator(),q=c.createGain();o.type=f>99?'sawtooth':'sine';o.frequency.value=f;q.gain.value=g;o.connect(q);q.connect(am);o.start()}
  const w=c.createBufferSource();w.buffer=b;w.loop=true;const wf=c.createBiquadFilter();wf.type='lowpass';wf.frequency.value=240;const wg=c.createGain();wg.gain.value=.06;w.connect(wf);wf.connect(wg);wg.connect(this.lp);w.start();
- const sh=this.dist=c.createWaveShaper(),cu=new Float32Array(512);for(let i=0;i<512;i++){const x=i/256-1;cu[i]=Math.tanh(x*7)}sh.curve=cu;this.mg=c.createGain();this.mg.gain.value=.24;sh.connect(this.mg);this.mg.connect(this.lp);this.next=c.currentTime+.1;this.step=0;setInterval(()=>this.seq(),60)},
+ this.score()},
 place(x,z){if(x===undefined||!window.CAM)return[1,0,false];const dx=x-CAM.position.x,dz=z-CAM.position.z,d=Math.hypot(dx,dz),r=(dx*Math.cos(G.yaw)-dz*Math.sin(G.yaw))/(d+.5);return[1/(1+d*d*.035),Math.max(-.8,Math.min(.8,-r)),L&&P&&!los(P.x,1.4,P.z,x,1.4,z)]},
 n(o){const c=this.ctx;if(!c)return;const[g0,pan,occ]=this.place(o.x,o.z),t=c.currentTime,k=this.ts<.7?2.1:1,s=c.createBufferSource();s.buffer=this.nb;s.playbackRate.value=(o.r||1)/k;const f=c.createBiquadFilter();f.type=o.t||'lowpass';f.frequency.setValueAtTime(o.f*(occ?.4:1),t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+o.d*k);f.Q.value=o.q||.7;const g=c.createGain(),v=o.v*g0*(occ?.6:1);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+o.d*k);const p=c.createStereoPanner?c.createStereoPanner():c.createGain();if(p.pan)p.pan.value=pan;s.connect(f);f.connect(g);g.connect(p);p.connect(this.lp);if(o.w){const q=c.createGain();q.gain.value=o.w;p.connect(q);q.connect(this.rev)}s.start(t,Math.random());s.stop(t+o.d*k+.02)},
 o(o){const c=this.ctx;if(!c)return;const[g0,pan]=this.place(o.x,o.z),t=c.currentTime,k=this.ts<.7?2:1,s=c.createOscillator();s.type=o.t||'sine';s.frequency.setValueAtTime(o.f/k**.5,t);s.frequency.exponentialRampToValueAtTime((o.f2||o.f)/k**.5,t+o.d*k);const g=c.createGain();g.gain.setValueAtTime(o.v*g0,t);g.gain.exponentialRampToValueAtTime(.0005,t+o.d*k);const p=c.createStereoPanner?c.createStereoPanner():c.createGain();if(p.pan)p.pan.value=pan;s.connect(g);g.connect(p);p.connect(this.lp);if(o.w){const q=c.createGain();q.gain.value=o.w;p.connect(q);q.connect(this.rev)}s.start(t);s.stop(t+o.d*k+.02)},
@@ -22,16 +22,15 @@ glass(x,z){for(let i=0;i<5;i++)this.o({t:'triangle',f:2300+Math.random()*3600,d:
 door(x,z){this.o({t:'sawtooth',f:210,f2:320,d:.28,v:.05,x,z,w:.6});this.n({f:500,d:.12,v:.4,x,z,w:.5})},
 knock(x,z){for(let i=0;i<2;i++)setTimeout(()=>{this.n({f:900,f2:200,d:.07,v:.8,x,z,w:.7});this.o({f:190,f2:140,d:.07,v:.5,x,z})},i*170)},
 swing(x,z){this.n({t:'bandpass',f:900,f2:300,q:1,d:.16,v:.3,x,z})},
-slow(on){if(!this.ctx)return;this.lp.frequency.setTargetAtTime(on?1500:16000,this.ctx.currentTime,.06);this.o(on?{f:420,f2:45,d:.7,v:.3}:{f:60,f2:300,d:.3,v:.18})},
+slow(on){if(!this.ctx)return;this.lp.frequency.setTargetAtTime(on?1500:16000,this.ctx.currentTime,.06);if(on){this.n({f:500,f2:60,d:.9,v:.35,w:.8});this.o({f:62,f2:27,d:.9,v:.4})}},
 heart(){this.o({f:58,f2:36,d:.14,v:.7});setTimeout(()=>this.o({f:52,f2:34,d:.16,v:.5}),190)},
 pa(){for(const[i,f]of[[0,660],[1,520]])setTimeout(()=>this.o({t:'triangle',f,d:.7,v:.12,w:.9}),i*330)},
-// industrial score that climbs with danger: 0 calm, 1 suspicious, 2 fight
-seq(){const c=this.ctx;if(!c||c.state!='running')return;const slow=this.ts<.7,sp=60/(slow?74:148)/4;if(this.next<c.currentTime-.5)this.next=c.currentTime;
- while(this.next<c.currentTime+.14){const t=this.next,s=this.step++%64,h=this.heat,b=s%16;this.next+=sp;
-  const note=[36.7,36.7,43.65,34.65][s>>4];
-  const osc=(ty,f,f2,d,v,to)=>{const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d*.6);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(to);o.start(t);o.stop(t+d+.02)};
-  const ns=(f,d,v)=>{const o=c.createBufferSource(),g=c.createGain(),q=c.createBiquadFilter();o.buffer=this.nb;q.type='highpass';q.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(q);q.connect(g);g.connect(this.lp);o.start(t,Math.random());o.stop(t+d+.02)};
-  if(h>=2){if(b%4==0)osc('sine',230,note*1.3,.26,1.15,this.dist);else if(b%4==2)osc('sawtooth',note*2,0,.16,.35,this.dist);if(b%4==2)ns(7000,.05,.07);if(b%8==4)ns(1800,.14,.14);if(s>47&&b%2)osc('square',note*8*(b%3?1:1.19),0,.07,.05,this.dist)}
-  else if(h>=1){if(b%8==0)osc('sine',90,note,.4,.5,this.dist);if(b%4==2)ns(6000,.04,.035);if(b==10||b==13)osc('sawtooth',note*2,0,.2,.1,this.dist)}
-  else if(s==0)osc('sine',note*2,note*1.98,4,.1,this.mg);else if(s==40)osc('triangle',note*12,note*11.9,2,.02,this.rev)}}
+// The score is three recorded stems of the same 80 seconds, always running together: the building, the search, the fight.
+// Each mp3 holds half a second of its own other end on both sides, so looping the middle has no seam.
+stems:null,
+score(){const c=this.ctx,m=this.mus=c.createGain();m.gain.value=0;m.connect(this.lp);Promise.all(['calm','sus','fight'].map(k=>fetch(PICS+k+'.mp3').then(r=>{if(!r.ok)throw Error(k);return r.arrayBuffer()}).then(b=>c.decodeAudioData(b)))).then(B=>{const at=c.currentTime+.1;this.stems=B.map(b=>{const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.loop=true;s.loopStart=.25;s.loopEnd=80.25;g.gain.value=0;s.connect(g);g.connect(m);s.start(at,.25);return{s,g,v:0}});this.mood()}).catch(e=>console.warn('score',e));setInterval(()=>this.mood(),150);
+ document.addEventListener('visibilitychange',()=>document.hidden?c.suspend():c.resume())},
+mood(){const c=this.ctx,S=this.stems;if(!S)return;const t=c.currentTime,st=G.state,h=st=='play'?this.heat:0,dead=st=='dead'||P&&P.dead&&st=='play';this.mus.gain.setTargetAtTime((OPT.mus??.8)*(st=='pause'||st=='inv'?.45:1)*(this.ts<.7?.8:1)*1.5,t,.4);
+ // danger arrives quickly and leaves slowly
+ [h>=2?.55:dead?.7:1,h>=2?.5:h>=1?1:0,h>=2&&!dead?1:0].forEach((v,i)=>{const q=S[i];if(q.v!==v){q.g.gain.cancelScheduledValues(t);q.g.gain.setTargetAtTime(v,t,v>q.v?(i==2?.35:i?1.1:1.5):(i==2?3.2:2.6));q.v=v}});const r=this.ts<.7?.84:1;if(this.rt!==r){this.rt=r;for(const q of S)q.s.playbackRate.setTargetAtTime(r,t,.12)}}
 };
