@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Ground Floor</title>
+<meta name="description" content="Eight floors down. Rent is due."><meta property="og:title" content="GROUND FLOOR"><meta property="og:description" content="Eight floors down. Rent is due."><meta property="og:url" content="https://e4rth.net/kowloon/"><meta property="og:image" content="https://e4rth.net/kowloon/og.jpg?v=1"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://e4rth.net/kowloon/"><meta name="theme-color" content="#070706"><link rel="icon" href="/favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#070706;overflow:hidden;font:16px/1.4 sans-serif;color:#eee;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas{display:block}button{background:none;border:0;padding:5px 0;margin:0;cursor:pointer;display:block;min-height:44px;transition:transform .12s}button:hover:not(:disabled),button:focus-visible{transform:translateX(10px);outline:0;filter:brightness(1.35)}button:disabled{opacity:.32;cursor:default}
+.ui{position:fixed;inset:0;display:none;pointer-events:none;padding:max(22px,env(safe-area-inset-top)) max(26px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left))}
+body[data-s=play] #hud{display:block}
+#left,#right,#mid,#toast{position:absolute;bottom:max(24px,env(safe-area-inset-bottom))}
+#left{left:28px}#right{right:28px;display:flex;align-items:flex-end;gap:10px}#rad{width:138px;height:138px}
+.st{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.bar{width:9px;height:74px;background:#0009;border:1px solid #e8eae255;display:flex;align-items:flex-end}.bar i{display:block;width:100%}#hp{background:#a9b83c}#ad{background:#dcdcd2}
+#fig{width:30px;height:74px;--v:0}#fig path{fill:rgb(calc(18 + var(--v)*220),calc(20 + var(--v)*215),calc(26 + var(--v)*180));stroke:#e8eae266;stroke-width:1}#fig .cr,#fig .low{display:none}#fig[data-p=cr] .s,#fig[data-p=low] .s{display:none}#fig[data-p=cr] .cr,#fig[data-p=low] .low{display:block}
+#mid{left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;max-width:96vw}#sub{max-width:92vw}
+#toast{left:28px;bottom:182px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+#x{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#f2f2ea;box-shadow:0 0 0 1px #0008}#x.on{background:#d3261a}#x.h{outline:2px solid #f2f2ea;outline-offset:5px}#x.head{background:#d3261a;outline-color:#d3261a}
+#lock{position:absolute;width:74px;height:94px;display:none;--l:2px;background:linear-gradient(currentColor 0 0) 0 0/16px 2px,linear-gradient(currentColor 0 0) 0 0/2px 16px,linear-gradient(currentColor 0 0) 100% 0/16px 2px,linear-gradient(currentColor 0 0) 100% 0/2px 16px,linear-gradient(currentColor 0 0) 0 100%/16px 2px,linear-gradient(currentColor 0 0) 0 100%/2px 16px,linear-gradient(currentColor 0 0) 100% 100%/16px 2px,linear-gradient(currentColor 0 0) 100% 100%/2px 16px;background-repeat:no-repeat}
+#last{position:absolute;left:50%;top:22%;transform:translateX(-50%)}#rec{position:absolute;left:28px;top:26px;display:none}
+#front{overflow:auto;pointer-events:auto;background:linear-gradient(90deg,#000b,#0004 60%,#0008)}body[data-s=menu] #front,body[data-s=pause] #front,body[data-s=dead] #front{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px 40px}
+#menu{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.ttl{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin-bottom:26px}.ttl canvas:nth-child(2){margin-left:34px}.ttl canvas:nth-child(1){transform:rotate(-.8deg)}.ttl canvas:nth-child(2){transform:rotate(.5deg)}
+#keys{display:grid;gap:4px}#keys div{display:flex;gap:4px}body[data-s=dead] #keys,.touch #keys{display:none}
+#card{background:#050504;align-items:center;justify-content:center;flex-direction:column;gap:9px;pointer-events:auto}body[data-s=load] #card,body[data-s=win] #card{display:flex}
+#inv{overflow:auto;pointer-events:auto;background:#050504d9}body[data-s=inv] #inv{display:flex;flex-direction:column;align-items:flex-start;gap:12px;justify-content:safe center}#inv section div{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
+#tb{display:none}.touch[data-s=play] #tb{display:block}#tb button{position:fixed;padding:9px}#tb button:hover{transform:none}
+.t-fire{right:20px;bottom:150px}.t-aim{right:104px;bottom:176px}.t-dive{right:20px;bottom:206px}.t-slow{right:104px;bottom:230px}.t-crouch{right:20px;bottom:262px}.t-exec{right:192px;bottom:150px}.t-use{right:192px;bottom:204px}.t-reload{right:196px;top:14px}.t-gun{right:112px;top:14px}.t-pause{right:20px;top:14px}
+@media(max-width:760px){.ttl{zoom:.7}#keys{zoom:.8}#left,#toast{left:14px}#right{right:14px}#rad{width:104px;height:104px}#toast{bottom:150px;zoom:.8}#mid{bottom:138px;zoom:.72}#card{zoom:.8}#inv{zoom:.75}#bot,#pill{zoom:.85}}
+@media(max-height:560px){.ttl{zoom:.6;margin-bottom:8px}#keys{zoom:.62}#menu button{min-height:40px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style></head><body data-s="load">
+<canvas id="c" aria-label="Game view"></canvas>
+<div class="ui" id="hud"><div id="x"></div><div id="lock"></div><canvas id="last"></canvas><div id="rec"><canvas id="recT"></canvas></div><div id="toast"></div>
+<div id="left"><canvas id="rad" width="276" height="276"></canvas></div><div id="mid"><canvas id="prompt"></canvas><canvas id="sub"></canvas></div>
+<div id="right"><div class="st"><canvas id="gl"></canvas><canvas id="bot"></canvas><canvas id="pill"></canvas><canvas id="ammo"></canvas></div>
+<svg id="fig" viewBox="0 0 30 74" data-p="st" aria-label="Visibility"><path class="s" d="M15 2a5 5 0 0 1 3 9l5 3 2 20-3 1-2-13v14l1 35h-5l-1-30-1 30h-5l1-35V22L8 35l-3-1 2-20 5-3a5 5 0 0 1 3-9z"/><path class="cr" d="M17 28a5 5 0 0 1 3 9l3 4 1 12 3 6-1 12h-5l1-10-7-5-3 5 2 10H8l-3-14 5-10 1-8 4-3a5 5 0 0 1 2-8z"/><path class="low" d="M4 60a4 4 0 0 1 7-3l9 2 9 7v5l-10-3-13-1a4 4 0 0 1-2-7z"/></svg>
+<div class="bar"><i id="hp"></i></div><div class="bar"><i id="ad"></i></div></div></div>
+<div class="ui" id="front"><div id="menu"></div><div id="keys"></div></div><div class="ui" id="card"></div><div class="ui" id="inv"></div><div id="tb"></div>
+<script src="/kowloon/dymo.js?v=1"></script>
+<script src="/kowloon/three.min.js"></script>
+<script src="/kowloon/art.js?v=1"></script><script src="/kowloon/audio.js?v=1"></script><script src="/kowloon/level.js?v=1"></script><script src="/kowloon/actors.js?v=1"></script><script src="/kowloon/game.js?v=1"></script>
+</body></html>
