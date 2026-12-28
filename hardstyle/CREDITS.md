@@ -9,3 +9,14 @@ Packed into `t/sounds.bin`. Nothing in the game's sound effects is synthesized.
 - Pain, breath, heart, blasts, pickups, wind: freesound.org 547182 to 547209 (MrFossy), 22416 (Lunardrive), 388329 (morganpurkis), 220062 (klangfabrik), 523089 (magnuswaker), 475135 (bolkmar), 485279 (Joao_Janz), 315836 (gneube), 215347 (Reitanna), 536231 (Rudmer_Rotteveel), 267713 (WeeJee_vdH), 580872 (Physon712), 855601 (qubodup), 171211 (brianhanson2nd), 725402, 388819 and 415304 (nioczkus), 239959 (huddwink), 30444 (moxobna).
 - Chainsaw: ezwa, pdsounds.org, via Wikimedia Commons. Bat swing: artisticdude and Ogrebane, OpenGameArt.
 - Footsteps on tile and steel: public-domain takes, cut by the harbor-heat-86 project. Wet steps: Fantozzi, OpenGameArt.
+
+## People, dog and motion
+- Bodies, faces, clothes, the German shepherd and the motion-captured walks, runs, idles and dances: [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), Copyright (c) 2020 Microsoft, MIT License. Changed here: masks sculpted and painted, clothes regraded, dirt and blood added, hands posed, badges removed, bones reduced.
+
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## Weapons
+- Submachine gun: ["MP5 A2"](https://sketchfab.com/3d-models/mp5-a2-0f30e92c86144d06bc42e7433376ce00) by Gintoki1234, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Simplified, regraded, split into moving parts.
+- Shotgun: ["Remington 870"](https://sketchfab.com/3d-models/remington-870-police-magnum-12-gauge-shotgun-eea11de7e9d24b6683962b8388c319eb) by 8sianDude, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Simplified, regraded, split into moving parts.
+- Pistol and rifle: Service Pistol and Bolt Action Rifle by Mateusz Sadek, Poly Haven, CC0. Machete by Ulan Cabanilla, Poly Haven, CC0.
+- Grenade launcher: TMC, [fc-weapons](https://github.com/zees-games/fc-weapons), CC0. Part splitting of several guns also by fc-weapons.
