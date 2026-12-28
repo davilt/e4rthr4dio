@@ -11,9 +11,11 @@ const M={
  b1:{c:'swing1',from:.12,to:1.05,hit:[.34,.5],can:.7,d:.75,m:1,st:16,cue:.28},
  chg:{c:'chop',from:.5,to:.95,hit:[9,9],can:9,d:.1,m:0,st:0,cue:9},
  hvy:{c:'chop',from:0,to:.85,hit:[.05,.22],can:.5,d:1.2,m:2.1,st:24,kd:1,brk:1,cue:.01}};
+// an empty hand is still a hand: never let 'nothing held' mean 'no weapon data'
+const NOGUN={k:'fists',att:{}};
 const Player=()=>({x:0,z:0,y:0,yaw:0,hp:100,max:100,adr:.5,sta:100,staT:0,pills:1,bottles:1,slot:0,guns:[{k:'hammer',att:{}},null,null],am:{'9MM':0,'.45':0,'.357':0,'12GA':0,'7.62':0,'5.56':0,'40MM':0},stash:[],crouch:0,low:0,prone:0,air:0,airY:0,vis:0,spd:0,vx:0,vz:0,fireT:0,rl:0,kick:0,aimT:0,flashOn:1,shoulder:1,hold:0,last:0,lie:0,dead:0,stepT:0,expose:0,getup:0,throwT:0,dmgT:0,
  mv:null,combo:0,comT:0,buf:0,guard:0,gT:-9,roll:0,slide:0,stag:0,kk:0,thr:0,px:0,pz:0,near:0,pumpT:0,lagY:0,lagP:0,ly:0,lp:0,cH:0,
- get gun(){return this.guns[this.slot]},get w(){return W[this.gun.k]},cap(g){const w=W[g.k];return g.att.ext?w.ext:w.mag},
+ get gun(){return this.guns[this.slot]||NOGUN},get w(){return W[this.gun.k]},cap(g){const w=W[g.k];return g.att.ext?w.ext:w.mag},
  get busy(){return this.mv||this.roll||this.slide||this.stag>0||this.air||this.kk||this.exec},
  hurt(d,src){if(this.dead||this.exec||G.god||G.kc)return;if(this.last>0)return;this.hp-=d;this.dmgT=1;if(src&&src.x!==undefined&&src!==this){const q=Math.hypot(this.x-src.x,this.z-src.z)||1;this.hx=(this.x-src.x)/q*2.8;this.hz=(this.z-src.z)/q*2.8}G.shake=Math.max(G.shake,.4);SND.hit();this.rig.flinch=.8;this.hold=0;if(this.hp<=0){this.hp=0;const g=this.gun;if(this.pills>0&&src&&src!==this&&!src.dead&&src.rig&&g&&W[g.k].cal&&!this.roll&&!this.slide&&los(this.x,.6,this.z,src.x,1.3,src.z)){this.last=2.8;this.killer=src;g.ammo=Math.max(g.ammo,6);this.rl=0;this.drag=null;this.mv=null;this.stag=0;this.rig.act=null;this.lie=-1.35;toast('LAST STAND - KILL HIM','red');SND.slow(true)}else this.die()}},
  // a swing that reached him: rolled through, turned aside, held off, or taken

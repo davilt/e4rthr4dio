@@ -210,7 +210,8 @@ function tick(rdt){G.t+=rdt;const st=G.state,play=st=='play';if(st=='load')retur
  FXA.update(dt);FXN.update(dt)}
 function frame(t){requestAnimationFrame(frame);if(G.busy||!G.world)return;const d=Math.min(.05,(t-lt)/1000||.016);lt=t;if(G.test)return;{// slow machine: drop lines until it runs. it may climb back once; it never hunts up and down
   const q=G.pf=G.pf||{t:0,n:0,k:1,ups:0},e=t-(q.l||t);if(G.state=='play'&&e<400&&e>0){q.t+=e;q.n++;if(q.t>1600){const ms=q.t/q.n;if(ms>23&&q.k>.46){q.k=Math.max(.46,q.k*(ms>36?.72:.85));G.rk=q.k;resize()}else if(ms<9&&q.k<1&&!q.ups){q.ups=1;q.k=Math.min(1,q.k*1.15);G.rk=q.k;resize()}q.t=q.n=0}}q.l=t}
- tick(d);if(G.state!='load')draw()}
+ // one bad frame must never stop the game: note it, put the player back into a plain state, carry on
+ try{tick(d);if(G.state!='load')draw();G.errs=0}catch(e){console.error(e);G.errs=(G.errs||0)+1;if(P&&G.errs>1){P.mv=null;P.kk=0;P.roll=0;P.slide=0;P.thr=0;P.thrown=0;P.put=null;P.drawT=0;P.rl=0;P.hold=0;P.drag=null;if(P.exec){P.exec.f.stun=0;P.exec=null}G.kc=null;G.lk=null;if(!P.guns[P.slot])P.slot=0;if(!P.guns[0])P.guns[0]={k:'fists',att:{}}}if(G.errs==90)setState('pause')}}
 async function boot(){try{{const e=mkTape('LOADING',34),b=document.createElement('canvas');$('card').replaceChildren(e,b);await loadPics(p=>tape(b,Math.round(p*100)+'%',24,'red'))}makeTextures();
   G={state:'load',mats:{},in:{fire:0,aim:0,run:0},mv:[0,0],t:0,fr:0,fade:0,ts:1,sl:0,shake:0};SND.vol=OPT.vol;initRender();FXA=new Parts(700,true);FXN=new Parts(700,false);GLOW=new Parts(NL,true);DEC=new Decals();
   const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(600*3),3));TRC=new THREE.LineSegments(tg,new THREE.LineBasicMaterial({color:'#ffe2a0',transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}));TRC.layers.set(2);TRC.frustumCulled=false;scene.add(TRC);
