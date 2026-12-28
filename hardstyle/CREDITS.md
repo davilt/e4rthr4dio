@@ -1,4 +1,4 @@
-# HARDSTYLE credits
+# H4RDSTYLE credits
 
 ## Sound (all public domain / CC0)
 Packed into `t/sounds.bin`. Nothing in the game's sound effects is synthesized.
