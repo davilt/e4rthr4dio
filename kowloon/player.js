@@ -76,14 +76,14 @@ function fire(){const g=P.gun,w=P.w;if(P.drag){P.drag.drag=0;P.drag=null}if(!w.c
  for(const b of LO.list)if(!b.big&&Math.hypot(b.x-m.x,b.z-m.z)<.9&&w.boom>2)b.push(b.x,b.y,b.z,base.x*2,1,base.z*2)}
 function throwHeld(){const g=P.gun;if(P.busy||P.thr||P.last||P.low)return;if(g.k=='fists')return toast('NOTHING TO THROW');if(P.drag){P.drag.drag=0;P.drag=null}P.rl=0;P.thr=.0001;P.aimT=.6;P.rig.play('throw',{from:.17,to:.8,rate:1.7,up:1,fade:.05,out:.2});SND.cloth(P.x,P.z)}
 function stepThrow(dt){if(!P.thr)return;P.thr+=dt;if(P.thr>.16&&!P.thrown){P.thrown=1;const g=P.gun,w=W[g.k],o=v3(P.x,P.y+1.5,P.z),d=aimPoint().sub(o);const l=d.length();d.normalize();d.y+=.035+l*.006;addItem(g.k,o.x+d.x*.35,o.z+d.z*.35,{att:g.att,ammo:g.ammo,own:1,y:1.5,v:d.multiplyScalar(16.5-Math.min(5,w.kg)),spin:16,fly:1});P.guns[P.slot]=P.slot?null:{k:'fists',att:{}};SND.swing(P.x,P.z,w.kg)}
- if(P.thr>.34){P.thr=0;P.thrown=0;if(!P.guns[P.slot])P.slot=P.guns[2]?2:P.guns[1]?1:0}}
+ if(P.thr>.34){P.thr=0;P.thrown=0;P.put=null;if(!P.guns[P.slot])P.slot=P.guns[2]?2:P.guns[1]?1:0}}
 function release(a){if(a=='crouch'){if(P.cH>0&&P.cH<.3&&G.state=='play'&&!P.low&&!P.slide){P.crouch=P.crouch?0:1}P.cH=0}
  if(a=='exec'){if(P.hold>0&&G.prey&&G.state=='play'&&!(P.hold<.18&&G.prey.st=='held'))execute(G.prey,P.hold>1.5?3:P.hold>.7?2:1);else if(P.hold>0&&P.hold<.35&&!P.exec)kick();P.hold=0}}
 function press(a){if(G.state=='dead'&&(a=='reload'||a=='use'))return again();if(G.state!='play'){if(a=='pause'&&G.state=='pause')setState('play');if(a=='inv'&&G.state=='inv')setState('play');return}
  if(P.dead&&a=='reload')return again();
  if(a=='pause')return setState('pause');if(P.dead||P.exec||G.kc)return;if(a=='inv')return setState('inv');
  if(P.last>0&&!['s1','s2','fire'].includes(a))return;
- if(a[0]=='s'&&a.length==2){const s=+a[1];if(P.guns[s]&&P.slot!=s&&!P.mv&&!P.thr){P.slot=s;P.rl=0;P.guard=0;SND.draw(W[P.guns[s].k]);P.drawM=P.drawT=W[P.guns[s].k].cal?W[P.guns[s].k].long?.46:.34:.2;toast(W[P.guns[s].k].n)}}
+ if(a[0]=='s'&&a.length==2){const s=+a[1];if(P.guns[s]&&P.slot!=s&&!P.mv&&!P.thr){const a=P.guns[P.slot],t=k=>W[k].long||W[k].big?.27:k=='fists'?.02:.2;P.put=a&&a.k!='fists'?a:null;P.drawB=t(P.guns[s].k);P.drawM=P.drawT=P.drawB+(P.put?t(a.k)*.85:0);P.slot=s;P.rl=0;P.guard=0;P.drawn=0;if(P.put)SND.cloth(P.x,P.z);toast(W[P.guns[s].k].n)}}
  else if(a=='crouch'){if(P.prone){P.prone=0;P.low=1;P.getup=.001;P.crouch=1}else if(G.in.run&&P.spd>3.2)slide();else P.cH=.001}
  else if(a=='reload')reload();
  else if(a=='torch'){if(P.guns.some(g=>g&&g.att.light)){P.flashOn=!P.flashOn;SND.click()}else toast('NO FLASHLIGHT')}
@@ -147,9 +147,10 @@ function updPlayer(dt,rdt){
  const tl=g.att.light&&P.flashOn;P.visT=(P.visT||0)-rdt;if(P.visT<=0){P.visT=.08;let v=lum(P.x,P.y+(P.low?.3:P.crouch?.7:1.2),P.z);if(tl)v=Math.max(v,.8);v=v*(P.low?.5:P.crouch?.75:1)+Math.min(.22,P.spd*.035);if(P.expose>0)v=1;P.visG=cl(v)}P.vis=damp(P.vis,P.visG,7,rdt);
  // a long gun comes up when there is a wall in front of it
  {const ln=w.cal?(w.tip||w.mz||.2)+.38:0;let nr=0;if(ln&&!P.low&&!P.air){const s=Math.sin(P.yaw),c=Math.cos(P.yaw),t=ray(P.x,P.y+1.25,P.z,s,0,c,ln+.2);nr=cl((ln+.05-t)/.3)}P.near=damp(P.near,G.in.fire&&w.cal?Math.min(nr,.35):nr,12,dt)}
- r.setGun(g.k,g.att);r.gun.visible=true;const ap=aimPoint(),o=v3(P.x,P.y+P.eyeY,P.z);const s=Math.sin(P.yaw),c=Math.cos(P.yaw);const aiming=!!w.cal&&(G.aim||P.aimT>0||P.air>0)&&!P.thr&&!P.kk&&P.stag<=0;const dir=ap.sub(o).normalize();dir.applyAxisAngle(UP,P.lagY);dir.y+=P.lagP;dir.normalize();
+ const pf=P.drawT>P.drawB&&P.put,hg=pf?P.put:g,hw=W[hg.k];if(P.drawT>0&&!pf&&!P.drawn){P.drawn=1;if(g.k!='fists')SND.draw(w)}
+ r.setGun(hg.k,hg.att);r.gun.visible=true;r.carry(P.guns.filter(q=>q&&q!==hg&&q.k!='fists'),{sling:!!P.guns[2],belt:1,empty:P.guns[1]&&P.guns[1]===hg?hg.k:'',sheath:hg===P.guns[0]&&/machete|katana/.test(hg.k)&&!P.thrown?hg.k:'',pouch:!!(P.guns[1]||P.guns[2])});const ap=aimPoint(),o=v3(P.x,P.y+P.eyeY,P.z);const s=Math.sin(P.yaw),c=Math.cos(P.yaw);const aiming=!!w.cal&&!pf&&(G.aim||P.aimT>0||P.air>0)&&!P.thr&&!P.kk&&P.stag<=0;const dir=ap.sub(o).normalize();dir.applyAxisAngle(UP,P.lagY);dir.y+=P.lagP;dir.normalize();
  r.root.position.set(P.x,P.y+P.airY,P.z);r.root.rotation.y=P.yaw;P.lie0=P.air?P.lie:P.low||P.last>0?P.lie:0;
- r.pose(dt,{vf:P.mv||P.kk||P.roll||P.slide?0:P.vx*s+P.vz*c,vs:P.mv||P.kk||P.roll||P.slide?0:P.vx*c-P.vz*s,crouch:P.crouch||P.drag,aiming,dir,lie:P.lie0,fly:P.air>0,crawl:P.prone?P.crawl:0,kick:P.kick,near:P.rl>0?0:P.near,draw:P.drawT>0?P.drawT/P.drawM:0,pump:P.pumpT>0&&P.pumpT<.54?1-P.pumpT/.54:0,rl:P.rl>0?{d:rlOf(w),e:P.rlm-P.rl,T:P.rlm,empty:P.rlE}:null,empty:w.cal&&w.slot==1&&(g.ammo==0||P.rl>0&&P.rlE),throw_:P.throwT>0?P.throwT/.35:0,leg:legK(),legLow:P.kk&&P.kk.low,stance:!w.cal&&(SND.heat>0||G.lk||P.guard)});
+ r.pose(dt,{vf:P.mv||P.kk||P.roll||P.slide?0:P.vx*s+P.vz*c,vs:P.mv||P.kk||P.roll||P.slide?0:P.vx*c-P.vz*s,crouch:P.crouch||P.drag,aiming,dir,lie:P.lie0,fly:P.air>0,crawl:P.prone?P.crawl:0,kick:P.kick,near:P.rl>0?0:P.near,draw:P.drawT>0?pf?1-(P.drawT-P.drawB)/(P.drawM-P.drawB):P.drawT/P.drawB:0,pump:P.pumpT>0&&P.pumpT<.54?1-P.pumpT/.54:0,rl:P.rl>0?{d:rlOf(w),e:P.rlm-P.rl,T:P.rlm,empty:P.rlE}:null,empty:w.cal&&w.slot==1&&(g.ammo==0||P.rl>0&&P.rlE),throw_:P.throwT>0?P.throwT/.35:0,leg:legK(),legLow:P.kk&&P.kk.low,stance:!w.cal&&(SND.heat>0||G.lk||P.guard)});
  if(P.thrown)r.gun.visible=false;
  G.laser=g.att.dot&&aiming&&w.cal;
  // caught from behind with a gun on them, hands go up
@@ -166,7 +167,7 @@ function updPlayer(dt,rdt){
  G.use=u;if(stairs&&P.y<-1.45)descend()}
 // ================= takedown from behind: hands, then the tool, close and ugly
 function execute(f,tier){P.exec={f,tier,t:0,dur:[0,1.2,1.9,2.7][tier],n:0};P.hold=0;P.mv=null;G.execs++;P.crouch=0;if(P.drag){P.drag.drag=0;P.drag=null}f.stun=9;let b=null;for(let i=0;i<12;i++){const a=f.yaw+i*.52+.6,x=f.x+Math.sin(a)*2.4,z=f.z+Math.cos(a)*2.4;const t=ray(f.x,1.2,f.z,Math.sin(a)*.93,.3,Math.cos(a)*.93,2.7);if(!b||t>b.t)b={t,a}}P.exec.cam=v3(f.x+Math.sin(b.a)*(b.t-.25)*.93,1.2+b.t*.28,f.z+Math.cos(b.a)*(b.t-.25)*.93);noise(f.x,f.z,[0,8,3,1][tier],'noise',f)}
-function stepExec(rdt){const e=P.exec,f=e.f,r=P.rig;e.t+=rdt;const s=Math.sin(f.yaw),c=Math.cos(f.yaw),k=1-Math.exp(-12*rdt),m=P.guns[0],w=W[m.k];P.x+=(f.x-s*.62-P.x)*k;P.z+=(f.z-c*.62-P.z)*k;P.yaw=f.yaw;r.setGun(m.k,m.att);const seq=[[],['hvy'],['a1','hvy'],['a1','a2','hvy']][e.tier],T=e.dur/seq.length,i=Math.min(seq.length-1,Math.floor(e.t/T)),q=M[seq[i]];
+function stepExec(rdt){const e=P.exec,f=e.f,r=P.rig;e.t+=rdt;const s=Math.sin(f.yaw),c=Math.cos(f.yaw),k=1-Math.exp(-12*rdt),m=P.guns[0],w=W[m.k];P.x+=(f.x-s*.62-P.x)*k;P.z+=(f.z-c*.62-P.z)*k;P.yaw=f.yaw;r.setGun(m.k,m.att);r.carry(P.guns.filter(q=>q&&q!==m&&q.k!='fists'),{sheath:/machete|katana/.test(m.k)?m.k:'',sling:!!P.guns[2],belt:1,pouch:!!(P.guns[1]||P.guns[2])});const seq=[[],['hvy'],['a1','hvy'],['a1','a2','hvy']][e.tier],T=e.dur/seq.length,i=Math.min(seq.length-1,Math.floor(e.t/T)),q=M[seq[i]];
  if(e.i!==i){e.i=i;e.h=0;const pre=q.c=='chop';if(pre){r.play('chop',{from:.5,to:.96,rate:1.4,hold:1});e.pre=1}else{r.play(q.c,{from:q.from,to:q.to,rate:1,hold:1});e.pre=0}e.t0=e.t}
  const lt=e.t-e.t0;if(e.pre&&lt>.4){e.pre=0;e.t0=e.t;r.play('chop',{from:0,to:.8,rate:1.1,hold:1,fade:.03})}
  r.root.position.set(P.x,P.y,P.z);r.root.rotation.y=P.yaw;r.pose(rdt,{vf:0,vs:0,dir:v3(s,0,c),aiming:0});

@@ -75,6 +75,7 @@ class Rig{constructor(key,scale=1){this.key=key;const M=this.M=model(key),mt=thi
   if(s.choke){at(.06,.46,.2,lhT);at(-.07,.44,.21,rhT);this.solve(M.arm[0],lhT,pL);this.solve(M.arm[1],rhT,pR);return}
   if(w.slot===0||!this.k){// club, blade: the arm leads and the tool follows the fist
    if(s.exec!==undefined&&s.exec!==false){at(-.12,lerp(.78,.36,s.exec),lerp(.02,.52,s.exec),rhT);at(.05,.44,.44,lhT);this.solve(M.arm[0],lhT,pL);this.solve(M.arm[1],rhT,pR);gq[bRH].premultiply(qa.setFromAxisAngle(ta.set(1,0,0).applyQuaternion(Q2),lerp(-.5,.7,s.exec)));this.setG(bRH)}
+   if(s.draw>0){const k=s.draw*s.draw*(3-2*s.draw);rhT.copy(gp[bRH]);if(w.big)at(.02,.74,-.06,ta3);else at(.13,-.03,.17,ta3);rhT.lerp(ta3,k);qb.copy(gq[bRH]);this.solve(M.arm[1],rhT,pR);gq[bRH].copy(qb);this.setG(bRH)}
    ta.copy(hR.v).applyQuaternion(gq[bRH]);tc.copy(hR.u).applyQuaternion(gq[bRH]);ta.addScaledVector(tc,.22).normalize();frameQ(ta,tc,qa);G_.quaternion.copy(qa).multiply(ZX);G_.position.copy(hR.g).applyQuaternion(gq[bRH]).add(gp[bRH]);if(s.throw_>0)this.toss(s,at,pL);return}
   // ---- firearm
   let d=dirL;const long=w.long,kick=(s.kick||0)*(long?.035:.05);if(long){// stock in the shoulder
@@ -94,13 +95,13 @@ class Rig{constructor(key,scale=1){this.key=key;const M=this.M=model(key),mt=thi
   if(ru>.004){if(long)at(-.15,.37,.22,gP2);else at(-.185,.475,.36,gP2);ta.set(long?.5:.34,long?.3:.34,.86).normalize().applyQuaternion(Q2);tc.set(0,1,0).applyQuaternion(Q2);frameQ(ta,tc,gQ2).multiply(XZ).multiply(qa.setFromAxisAngle(ZA,(w.shell?-.75:.5)*(R_&&w.key=='python'?-1.1:1)));
    let jx=0,jp=0;if(R_)for(const[t,,a]of(R_.empty?[...D_.ev,...D_.ee]:D_.ev)){const q=e-t;if(q>0&&q<.5){const f=Math.exp(-q*15)*Math.sin(Math.min(1.57,q*60));if(a=='seat'){jx+=f*.022;jp-=f*.13}else if(a=='fwd'){jp+=f*.1}else if(a=='out'){jx-=f*.02;jp+=f*.1}else if(!a||a=='dump'){jp-=f*.06}}}
    gP2.y+=jx;gQ2.multiply(qb.setFromAxisAngle(XA,jp+Math.sin(this.t*2.1)*.012));gunP.lerp(gP2,ru);gunQ.slerp(gQ2,ru)}
-  if(s.draw>0){const q=s.draw*s.draw*(3-2*s.draw);if(long)at(-.24,.02,.12,ta);else at(-.27,-.1,.04,ta);gunP.lerp(ta,q);gunQ.multiply(qa.setFromAxisAngle(XA,q*.9))}
+  if(s.draw>0){const q=s.draw*s.draw*(3-2*s.draw);if(long){at(-.2,.72,-.1,ta);tc.set(.25,.75,-.6).applyQuaternion(Q2);td.set(.3,.5,.8).applyQuaternion(Q2)}else{at(-.24,-.02,.0,ta);tc.set(-.06,-1,.06).applyQuaternion(Q2);td.set(0,.06,1).applyQuaternion(Q2)}frameQ(tc,td,gQ2).multiply(XZ);gunP.lerp(ta,q);gunQ.slerp(gQ2,q)}
   G_.position.copy(gunP);G_.quaternion.copy(gunQ);if(aw>.5&&!long){}const L2=(x,y,z,o)=>o.set(x,y,z).applyQuaternion(gunQ);
   // right hand on the grip
-  L2(0,-.045,-.012,te2).add(gunP);const AR=Math.max(A,ru);if(long||AR>.02)this.grab(1,te2,L2(0,.95,.28,v1_),L2(.12,-.2,.97,v2_),pR,long?1:AR);
+  L2(0,-.045,-.012,te2).add(gunP);const AR=Math.max(A,ru,s.draw>0?1:0);if(long||AR>.02)this.grab(1,te2,L2(0,.95,.28,v1_),L2(.12,-.2,.97,v2_),pR,long?1:AR);
   // left hand on the fore-end, or cupping the pistol hand
   if(long){L2(0,(w.fy??-.03)+.012,w.fz,te2).add(gunP);L2(.5,.12,.85,v1_);L2(-.8,.35,.45,v2_)}else{L2(.022,-.062,.012,te2).add(gunP);L2(-.1,.93,.3,v1_);L2(-.35,-.1,.92,v2_)}
-  const lw=long?1:AR,mm=this.magM;if(mm)mm.visible=false;
+  const lw=(long?1:Math.max(A,ru))*(1-cl((s.draw||0)*3.5)),mm=this.magM;if(mm)mm.visible=false;
   if(ru>.004){const g=magGeo(w.key),mc=g.mc,lo=g.lo,m4=w.key=='m4',bz=w.key=='mp5'?.3:m4?.085:.13,by=w.key=='mp5'?w.my+.045:w.my+(m4?-.005:.012),bx=w.key=='mp5'?.03:m4?.05:-.028;
    const place=(k,o)=>{switch(k){case'grip':return o.copy(te2g);case'mag':return L2(0,lo+.018,mc.z,o).add(gunP);case'out':return L2(.03,lo-.12,mc.z+.015,o).add(gunP);case'away':return at(.3,.02,.24,o);case'belt':return at(.2,-.1,.1,o);case'top':return L2(.004,w.my+.018,-.012,o).add(gunP);case'topB':return L2(.004,w.my+.02,-.055,o).add(gunP);case'bolt':return L2(bx,by,bz,o).add(gunP);case'boltB':return L2(m4?.028:bx,by,m4?bz:bz-.085,o).add(gunP);case'port':return L2(0,-.025,.1,o).add(gunP);case'portO':return L2(.03,-.1,.06,o).add(gunP);case'cyl':return L2(.03,.02,.045,o).add(gunP);case'cylO':return L2(.075,-.03,.02,o).add(gunP)}};
    te2g.copy(te2);if(R_){const H=R_.empty&&D_.he?[...D_.hand.filter(h=>h[0]<D_.he[0][0]),...D_.he]:D_.hand;let a=H[0],b=H[H.length-1];for(let i=0;i<H.length-1;i++)if(e>=H[i][0]&&e<=H[i+1][0]){a=H[i];b=H[i+1];break}if(e>H[H.length-1][0])a=b;if(e<H[0][0])b=a;const q=a===b?1:cl((e-a[0])/(b[0]-a[0])),k=q*q*(3-2*q);place(a[1],ta3);place(b[1],te3);te2.copy(ta3).lerp(te3,k);if(a!==b){const ar=Math.sin(k*Math.PI)*Math.min(.05,ta3.distanceTo(te3)*.16);te2.addScaledVector(ta.set(.5,-.2,.8).applyQuaternion(Q2),ar)}}
@@ -136,7 +137,7 @@ if(lw>.02&&!(s.throw_>0))this.grab(0,te2,v1_,v2_,pL,lw);if(s.throw_>0)this.toss(
   const Qc=qb.clone(),Qp=qp.clone();gq[bS].copy(Qp).slerp(Qc,.33);this.setG(bS);gq[bS1].copy(Qp).slerp(Qc,.7);this.setG(bS1);gq[bS2].copy(Qc);this.setG(bS2);ta.copy(p[3]).sub(p[6]);tb.copy(p[2]).sub(p[1]);basis(ta,tb,gq[bH]);gq[bN].copy(Qc).slerp(gq[bH],.5);this.setG(bN);this.setG(bH);this.fk(1);
   const F=new V3(0,0,1).applyQuaternion(Qc),Fp=new V3(0,0,1).applyQuaternion(Qp);const limb=(L,a,k,e,pole)=>{tc.copy(p[k]).sub(p[a]);td.copy(p[e]).sub(p[k]);ta.copy(p[a]).add(p[e]).multiplyScalar(.5);tb.copy(p[k]).sub(ta);tb.multiplyScalar(8).add(pole);frameQ(tc,tb,gq[L.u]).multiply(L.fu);this.setG(L.u);frameQ(td,tb,gq[L.l]).multiply(L.fl);this.setG(L.l);gq[L.e].copy(gq[L.l]).multiply(lq[L.e])};
   limb(M.arm[0],3,4,5,F.clone().negate());limb(M.arm[1],6,7,8,F.clone().negate());limb(M.leg[0],9,10,11,Fp);limb(M.leg[1],12,13,14,Fp);this.write()}
- dispose(){scene.remove(this.root);this.mesh.skeleton.dispose();this.mat.dispose();this.gmat.dispose()}}
+ dispose(){scene.remove(this.root);this.mesh.skeleton.dispose();this.mat.dispose();this.gmat.dispose();this.lmat&&(this.lmat.dispose(),this.cmat.dispose())}}
 const te2g=new V3(),ta3=new V3(),te3=new V3(),tb0=new V3(),tb1=new V3(),te2=new V3(),ta2=new V3(),v1_=new V3(),v2_=new V3();
 // frameQ gives x=direction, y=up. guns point down +z, so rotate into place
 const XZ=new Q4().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new V3(0,0,-1),new V3(0,1,0),new V3(1,0,0))),ZX=XZ;

@@ -6,7 +6,7 @@ const barkOf=k=>BARK[k][Math.random()*BARK[k].length|0];
 const FM={swing:{c:'swing1',from:0,to:1.1,hit:[.35,.5],d:.95,r:.88},cut:{c:'swA',from:0,to:.43,hit:[.17,.31],d:.7,r:.52,rec:'swAr'},back:{c:'swB',from:0,to:.53,hit:[.17,.32],d:.6,r:.62,rec:'swBr'},rush:{c:'dash',from:0,to:1.2,hit:[.13,.42],d:2.5,r:.62,kd:1,k:1.3},over:{c:'chop',from:0,to:.8,hit:[.05,.22],d:1.1,r:1,kd:1,brk:1,k:1.5,pre:.62}};
 class Foe{constructor(s,F){Object.assign(this,{x:s.x,z:s.z,yaw:Math.random()*6.28,hp:s.boss?620:F.gang=='bala'?135:F.gang=='surg'?110:95,boss:s.boss,det:0,st:'idle',wait:Math.random()*5,path:null,pi:0,rep:0,vf:0,vs:0,see:0,seeT:0,lost:0,fire:1+Math.random(),burst:0,hx:s.x,hz:s.z,tx:s.x,tz:s.z,dead:0,heard:0,strafe:1,strT:0,crouch:0,kick:0,rl:0,room:s.room,barkT:0,y:0,sees:0,stun:0,runs:0,stag:0,down:0,atk:null,cd:Math.random(),grd:0,open:0,px:0,pz:0,armor:F.gang=='bala'||s.boss});
   this.rig=new Rig(s.boss?'boss':F.gang+s.v%2,s.boss?1.12:.98+Math.random()*.07);this.gun=s.armed?s.gun:s.boss?'m4':MELEE_[Math.random()*(G.fi>3?6:5)|0];const w=W[this.gun];this.melee=!w.cal;this.att={};if(!this.melee){this.ammo=w.mag;if(F.dark?Math.random()<.8&&w.at.includes('light'):Math.random()<.25&&w.at.includes('light'))this.att.light=1;if(s.boss){this.att={dot:1,gl:1,ext:1};this.ammo=60}}
-  this.rig.setGun(this.gun,this.att);this.dir=v3(Math.sin(this.yaw),0,Math.cos(this.yaw))}
+  if(w.long&&!s.boss&&Math.random()<.35)this.side=['glock','m9','m1911'][Math.random()*(G.fi>3?3:2)|0];if(s.boss)this.side='python';this.rig.setGun(this.gun,this.att);this.kit();this.dir=v3(Math.sin(this.yaw),0,Math.cos(this.yaw))}
  get eye(){return this.crouch?1:1.58}
  get h(){return this.down>0?.55:this.crouch?1.25:1.8*(this.boss?1.12:1)}
  say(k,f){if(!f&&(this.barkT>0||this.dead))return;this.barkT=4+Math.random()*4;say(barkOf(k),this)}
@@ -21,7 +21,9 @@ class Foe{constructor(s,F){Object.assign(this,{x:s.x,z:s.z,yaw:Math.random()*6.2
  stagger(t,big){if(this.down>0)return;this.stag=Math.max(this.stag,t);this.grd=0;this.atk=null;this.rig.play(big?'brk':Math.random()<.5?'hitC':'hitH',{rate:big?1.5:.95,fade:.04})}
  knock(){if(this.down>0||this.boss)return;this.stag=0;this.grd=0;this.atk=null;this.open=0;this.down=1.55+Math.random()*.7;this.yaw=Math.atan2(-this.px,-this.pz);this.rig.play('knock',{rate:1.35,hold:1,fade:.05});setTimeout(()=>{if(!this.dead){SND.step_(this.x,this.z,.9);dust(this.x,.1,this.z,5,.8)}},330);if(this.gun&&!this.boss&&Math.random()<.4)this.disarm()}
  open_(t=1.7){this.open=t;this.stag=t;this.grd=0;this.atk=null;this.rig.play('brk',{rate:t>1?.6:1.1,fade:.05})}
- disarm(){if(!this.gun)return;const s=Math.sin(this.yaw),c=Math.cos(this.yaw);addItem(this.gun,this.x+s*.3,this.z+c*.3,{att:this.att,ammo:this.ammo,y:1.1,v:v3(this.px*.6+rs(1.5),1.8,this.pz*.6+rs(1.5)),spin:9});this.gun='fists';this.melee=true;this.att={};this.rig.setGun('fists',{})}
+ // strap, belt, holster, pouches: whatever goes with what he carries
+ kit(){const w=W[this.gun]||W.fists;this.rig.carry(this.side?[{k:this.side}]:[],{sling:!!w.long,belt:!!w.cal||!!this.side,empty:w.slot==1?this.gun:'',pouch:!!w.cal})}
+ disarm(){if(!this.gun)return;const s=Math.sin(this.yaw),c=Math.cos(this.yaw);addItem(this.gun,this.x+s*.3,this.z+c*.3,{att:this.att,ammo:this.ammo,y:1.1,v:v3(this.px*.6+rs(1.5),1.8,this.pz*.6+rs(1.5)),spin:9});if(this.side&&this.st!='held'){this.gun=this.side;this.side=null;this.melee=false;this.att={};this.ammo=W[this.gun].mag;this.rl=0;this.fire=1.1;this.rig.setGun(this.gun,{});this.kit();return}this.gun='fists';this.melee=true;this.att={};this.rig.setGun('fists',{});this.rig.carry(this.side?[{k:this.side}]:[],{belt:1})}
  freeze(){if(this.st=='held')return;this.st='held';this.heldT=0;this.path=null;this.say('held',1);this.disarm();SND.click(.3)}
  update(dt){
   if(this.prop){const R=this.rig.rag;R.pin=this.drag?this:null;if(this.drag){R.still=0;}this.rig.pose(dt,{dead:1});if(!this.drag){this.x=R.p[0].x;this.z=R.p[0].z}return}
@@ -92,7 +94,7 @@ class Foe{constructor(s,F){Object.assign(this,{x:s.x,z:s.z,yaw:Math.random()*6.2
   if(hd)popHead(this,dx/q,dz/q);else if(o.gore>=2&&Math.random()<.45){this.rig.arm_off(Math.random()<.5?0:1);gibs(hx,1.2,hz,dx/q,dz/q,5)}
   if(o.gore){for(let i=0;i<4;i++)splat(hx,1.2,hz,dx/q+rs(.6),rs(.25),dz/q+rs(.6),3.6,[34,37,29,35][i],.4+Math.random()*.35)}
   setTimeout(()=>{if(this.rig.rag&&G.world){const p=this.rig.rag.p;pool(p[hd?2:1].x,p[hd?2:1].z);setTimeout(()=>{if(this.rig.rag&&G.world)DEC.floor(p[1].x+rs(.2),p[1].z+rs(.2),.6+Math.random()*.3,31)},1600)}},800);
-  if(this.gun&&this.gun!='fists')addItem(this.gun,this.x+dx*.1,this.z+dz*.1,{att:this.att,ammo:this.ammo&&Math.ceil(this.ammo),drop:1,y:1.15,v:v3(dx*.9+rs(1),1.4,dz*.9+rs(1)),spin:8});if(Math.random()<.16)addItem('pills',this.x-.3,this.z+.1);if(this.boss)addItem('40MM',this.x-.4,this.z-.2);
+  if(this.gun&&this.gun!='fists')addItem(this.gun,this.x+dx*.1,this.z+dz*.1,{att:this.att,ammo:this.ammo&&Math.ceil(this.ammo),drop:1,y:1.15,v:v3(dx*.9+rs(1),1.4,dz*.9+rs(1)),spin:8});if(this.side){addItem(this.side,this.x,this.z,{ammo:W[this.side].mag,drop:1,y:.9,v:v3(rs(1),.6,rs(1)),spin:4});this.side=null;this.rig.carry([],{sling:!!(W[this.gun]||{}).long,belt:1,pouch:1})}if(Math.random()<.16)addItem('pills',this.x-.3,this.z+.1);if(this.boss)addItem('40MM',this.x-.4,this.z-.2);
   G.kills++;P.adr=cl(P.adr+(o.head?.3:.16));if(o.head)G.heads++;kill_(this,o.how||(o.gun?o.head?'HEADSHOT':'SHOT':'BLAST'),o);const left=G.foes.filter(f=>!f.dead&&f.st=='fight').length;
   if(P.last>0){P.lastWin()}else if((o.gun||hd)&&left==0&&!P.air&&!P.exec&&this.st=='fight'&&Math.hypot(P.x-this.x,P.z-this.z)>2.2)startKillcam(this,dx,dz)}}
 // ================= what is left of them
