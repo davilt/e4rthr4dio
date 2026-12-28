@@ -23,3 +23,8 @@ Packed into `t/sounds.bin`. Nothing in the game's sound effects is synthesized.
 
 ## Rooms
 - Scanned concrete, brick, plaster, rubble and rusted steel: [Poly Haven](https://polyhaven.com), CC0 (concrete_layers_02, concrete_floor_damaged_01, concrete_wall_006, concrete_debris, cracked_concrete_wall, damaged_plaster, brick_wall_001, rusted_shutter, rusty_metal_04, rusty_corrugated_iron).
+
+## Title screen
+- Ray traced for this game with Blender. The man is from the Microsoft Rocketbox library (above), re-posed, with hair and headphones made here. The computers, keyboard, turntables, mixer, records and cables were modelled here.
+- Circuit board, boombox, transceiver, tools, cans, chair, crate, cigarettes, pistol and other clutter: [Poly Haven](https://polyhaven.com), CC0.
+- The label tape, its alphabet and every strip of it were made here.
