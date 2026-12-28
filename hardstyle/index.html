@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>HARDSTYLE</title>
+<meta name="description" content="Ten floors. One life. Do not touch the booth."><meta property="og:title" content="HARDSTYLE"><meta property="og:description" content="Ten floors. One life. Do not touch the booth."><meta property="og:url" content="https://e4rth.net/hardstyle/"><meta property="og:image" content="https://e4rth.net/hardstyle/og.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://e4rth.net/hardstyle/"><meta name="theme-color" content="#050506"><link rel="icon" href="/favicon.svg"><link rel="preload" href="/fonts/sairacondensed.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Saira Condensed";src:url(/fonts/sairacondensed.woff2) format("woff2");font-display:swap}
+html,body{margin:0;height:100%;background:#050506;color:#b9b6ab;font:400 17px/1.5 "Saira Condensed","Arial Narrow",sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.locked,.locked *{cursor:none!important}#no{position:fixed;inset:0;display:grid;place-content:center;text-align:center;letter-spacing:.06em;padding:24px}#no[hidden]{display:none}a{color:#a6f07a}</style></head><body>
+<div id="no" hidden><p>THE LIFT IS STUCK. THIS NEEDS A BROWSER WITH WEBGL 2.</p><p><a href="/zordon/">BACK DOWN TO ZORDON</a></p></div>
+<noscript><p style="padding:24px">HARDSTYLE needs JavaScript.</p></noscript>
+<script src="/hardstyle/core.js?v=1"></script><script src="/hardstyle/game.js?v=1"></script>
+<script>
+let gone=0;window.LEFT=()=>{if(gone)return;gone=1;location.href=/\/zordon/.test(document.referrer)?'/zordon/#hardstyle':'/'};
+(async()=>{try{await Promise.race([document.fonts.load('400 20px "Saira Condensed"'),new Promise(r=>setTimeout(r,1500))])}catch(e){}if(!HARDSTYLE.open()){document.getElementById('no').hidden=false}})();
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script></body></html>
