@@ -20,3 +20,6 @@ Packed into `t/sounds.bin`. Nothing in the game's sound effects is synthesized.
 - Shotgun: ["Remington 870"](https://sketchfab.com/3d-models/remington-870-police-magnum-12-gauge-shotgun-eea11de7e9d24b6683962b8388c319eb) by 8sianDude, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Simplified, regraded, split into moving parts.
 - Pistol and rifle: Service Pistol and Bolt Action Rifle by Mateusz Sadek, Poly Haven, CC0. Machete by Ulan Cabanilla, Poly Haven, CC0.
 - Grenade launcher: TMC, [fc-weapons](https://github.com/zees-games/fc-weapons), CC0. Part splitting of several guns also by fc-weapons.
+
+## Rooms
+- Scanned concrete, brick, plaster, rubble and rusted steel: [Poly Haven](https://polyhaven.com), CC0 (concrete_layers_02, concrete_floor_damaged_01, concrete_wall_006, concrete_debris, cracked_concrete_wall, damaged_plaster, brick_wall_001, rusted_shutter, rusty_metal_04, rusty_corrugated_iron).
