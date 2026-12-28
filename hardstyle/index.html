@@ -6,7 +6,7 @@ html,body{margin:0;height:100%;background:#050506;color:#b9b6ab;font:400 17px/1.
 .locked,.locked *{cursor:none!important}#no{position:fixed;inset:0;display:grid;place-content:center;text-align:center;letter-spacing:.06em;padding:24px}#no[hidden]{display:none}a{color:#a6f07a}</style></head><body>
 <div id="no" hidden><p>THE LIFT IS STUCK. THIS NEEDS A BROWSER WITH WEBGL 2.</p><p><a href="/">BACK TO THE RADIO</a></p></div>
 <noscript><p style="padding:24px">H4RDSTYLE needs JavaScript.</p></noscript>
-<script src="/hardstyle/core.js?v=3"></script><script src="/hardstyle/game.js?v=11"></script>
+<script src="/hardstyle/core.js?v=3"></script><script src="/hardstyle/game.js?v=12"></script>
 <script>
 let gone=0;window.LEFT=()=>{if(gone)return;gone=1;location.href='/'};
 (async()=>{try{await Promise.race([document.fonts.load('400 20px "Saira Condensed"'),new Promise(r=>setTimeout(r,1500))])}catch(e){}if(!HARDSTYLE.open()){document.getElementById('no').hidden=false}})();

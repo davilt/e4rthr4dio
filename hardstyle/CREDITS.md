@@ -24,7 +24,7 @@ Packed into `t/sounds.bin`. Nothing in the game's sound effects is synthesized.
 - Grenade launcher: TMC, [fc-weapons](https://github.com/zees-games/fc-weapons), CC0. Part splitting of several guns also by fc-weapons.
 
 ## Rooms
-- Scanned concrete, brick, plaster, rubble and rusted steel: [Poly Haven](https://polyhaven.com), CC0 (concrete_layers_02, concrete_floor_damaged_01, concrete_wall_006, concrete_debris, cracked_concrete_wall, damaged_plaster, brick_wall_001, rusted_shutter, rusty_metal_04, rusty_corrugated_iron).
+- Scanned concrete, brick, plaster, rubble and rusted steel: [Poly Haven](https://polyhaven.com), CC0 (concrete_layers_02, concrete_floor_damaged_01, concrete_wall_006, concrete_debris, cracked_concrete_wall, damaged_plaster, brick_wall_001, rusted_shutter, rusty_metal_04, rusty_corrugated_iron). `relief.webp`, the depth of each surface, is worked out from the same pictures.
 
 ## Title screen
 - Ray traced for this game with Blender. The man is from the Microsoft Rocketbox library (above), re-posed, with hair and headphones made here. The computers, keyboard, turntables, mixer, records and cables were modelled here.
