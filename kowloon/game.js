@@ -302,5 +302,5 @@ function frame(t){requestAnimationFrame(frame);const d=Math.min(.05,(t-lt)/1000|
 function boot(){try{makeTextures();for(const k in SKINS)SKTEX[k]=Array.isArray(SKINS[k])?SKINS[k].map(skinTex):skinTex(SKINS[k]);
   G={state:'load',mats:{},in:{fire:0,aim:0,run:0},mv:[0,0],t:0,fr:0,fade:0,ts:1,sl:0,shake:0};SND.vol=OPT.vol;initRender();FXA=new Parts(700,true);FXN=new Parts(700,false);GLOW=new Parts(NL,true);DEC=new Decals();
   const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(600*3),3));TRC=new THREE.LineSegments(tg,new THREE.LineBasicMaterial({color:'#ffe2a0',transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}));TRC.frustumCulled=false;scene.add(TRC);
-  initInput();setState('menu');requestAnimationFrame(frame)}catch(e){console.error(e);$('menu').replaceChildren(mkTape('NEEDS WEBGL 2',44,'red'))}}
+  initInput();setState('menu');requestAnimationFrame(frame)}catch(e){console.error(e);document.body.dataset.s='menu';$('keys').replaceChildren();$('menu').replaceChildren(mkTape('NEEDS WEBGL 2',44,'red'))}}
 setTimeout(boot,30);
