@@ -8,8 +8,19 @@ Taken from the [fc-weapons](https://github.com/zees-games/fc-weapons) builds, th
 - MP5: ["MP5 A2"](https://sketchfab.com/3d-models/mp5-a2-0f30e92c86144d06bc42e7433376ce00) by Gintoki1234, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - M4A1: ["M4A1"](https://sketchfab.com/3d-models/m4a1-40d8ef818c7549a896371cbb1f64fec6) by Firewarden, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - Remington 870: ["Remington 870"](https://sketchfab.com/3d-models/remington-870-police-magnum-12-gauge-shotgun-eea11de7e9d24b6683962b8388c319eb) by 8sianDude, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- SIG M17: ["SIG Sauer M17"](https://sketchfab.com/3d-models/sig-sauer-m17-standart-upgrade-ee895b5045914472bf31d4fc7043e390) by paxantriu, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- MK23: ["SOCOM Mark 23 Phase II"](https://sketchfab.com/3d-models/socom-mark-23-phase-ii-369ef7a30b54460eb5a9f6cef5ba4928) by Firewarden, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Rhino .357: ["Chiappa Rhino 60DS"](https://sketchfab.com/3d-models/chiappa-rhino-60ds-c652d5885a7042b28cb6dc8d763d7db8) by Sasima, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- PM-9: ["Minebea PM-9 M9 machine pistol"](https://sketchfab.com/3d-models/minebea-pm-9-m9-machine-pistol-9f37aafc02f44e07967703c30e0ec22b) by 8sianDude, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Saiga 12K: ["Komrad 12 / Saiga-12"](https://sketchfab.com/3d-models/komrad-12-saiga-12-2bd3f94f5ba34188a7dfb02fe45445c1) by dsamuta, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - AK: [High poly AK-47](https://opengameart.org/content/high-poly-ak-47) by Lamoot, CC0
 - Glock: TMC, fc-weapons, CC0
+
+## Moves
+Swings, guards, rolls, slides, knockdowns and throws: [Universal Animation Library 1 and 2](https://quaternius.com) by Quaternius, CC0. Retargeted here.
+
+## Props, hand weapons and surfaces
+Scanned furniture, tools, blades and wall, floor and metal surfaces: [Poly Haven](https://polyhaven.com), CC0. Simplified, repacked and dirtied here.
 
 ## Code
 [three.js](https://threejs.org), MIT License.
