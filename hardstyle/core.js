@@ -47,5 +47,5 @@ o.bass=(t,f,d)=>{const s=c.createOscillator(),q=c.createBiquadFilter();s.type='s
 o.noise=(t,d,f,v)=>{const s=c.createBufferSource(),q=c.createBiquadFilter();s.buffer=nb;q.type='highpass';q.frequency.value=f;s.connect(q);q.connect(env(t,v,d,out));s.start(t,Math.random()*.2);s.stop(t+d)};
 o.note=(t,f,d,v=1,w=1)=>{const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012*w);g.gain.setValueAtTime(v,t+d*.7);g.gain.linearRampToValueAtTime(0,t+d);g.connect(lead);for(const x of[-14,0,13]){const s=c.createOscillator();s.type='sawtooth';s.frequency.value=f;s.detune.value=x;s.connect(g);s.start(t);s.stop(t+d+.02)}const s=c.createOscillator();s.type='square';s.frequency.value=f/2;const h=c.createGain();h.gain.value=.5;s.connect(h);h.connect(g);s.start(t);s.stop(t+d+.02)};
 o.bell=(t,f,v=.2,d=.5)=>{for(const[m,a]of[[1,1],[2.76,.4],[5.4,.2]]){const s=c.createOscillator();s.frequency.value=f*m;s.connect(env(t,v*a,d/m**.4,out));s.start(t);s.stop(t+d)}};return o}
-const A=VOICES();function sound(on=true){if(on){A.start();A.under()}else A.stop()}
+const A=VOICES();function sound(on=true){if(on)A.start();else A.stop()}
 /* one purse, shared with /zordon */const BANK=f=>{let q={};try{q=JSON.parse(localStorage.getItem('f_brood')||'{}')||{}}catch(e){}if(f){q.o=q.o||[];f(q);try{localStorage.setItem('f_brood',JSON.stringify(q))}catch(e){}}return q};
