@@ -1,8 +1,14 @@
 // ---- the people in the building
 const MELEE_=['machete','hatchet','hammer','crowbar','wrench','axe'];
 // ---- what they have to say for themselves. five voices; a man keeps the one he first opens his mouth with
-const HEARD=[];
-function lineFor(k,vc){const L_=VX.l[k];if(!L_)return null;let o=L_.filter(l=>l[1][vc]);if(!o.length)return null;const f=o.filter(l=>!HEARD.includes(l[0]));if(f.length)o=f;const l=o[Math.random()*o.length|0];HEARD.push(l[0]);if(HEARD.length>26)HEARD.shift();return[l[0],l[1][vc]]}
+// every line remembers when it was last heard, and is not used again for a good half hour of real time, restarts and new sessions included.
+// a man with nothing new to say grunts, or keeps it to himself
+let SAID=null;const REST=35*6e4;
+const fresh=t=>{if(!SAID){SAID=store.get('said',{});const n=Date.now();for(const k in SAID)if(n-SAID[k]>REST)delete SAID[k]}return!(Date.now()-SAID[t]<REST)},heard=t=>{fresh(t);SAID[t]=Date.now();store.set('said',SAID)};
+const linesLeft=(k,vc)=>(VX.l[k]||[]).filter(l=>l[1][vc]&&fresh(l[0]));
+function lineFor(k,vc){const o=linesLeft(k,vc);if(!o.length)return null;const l=o[Math.random()*o.length|0];heard(l[0]);return[l[0],l[1][vc]]}
+// somebody opening his mouth for the first time: not the same man as the one standing next to him, and one who has something left to say
+function voiceFor(f,k){if(f.boss)return 1;const n=[0,0,0,0,0];for(const o of G.foes)if(o!==f&&!o.dead&&o.vc!==undefined)n[o.vc]+=Math.hypot(o.x-f.x,o.z-f.z)<14?3:1;const c=[0,1,2,3,4].map(v=>[n[v]+Math.random()+(linesLeft(k,v).length?0:20),v]).sort((a,b)=>a[0]-b[0]);return c[0][1]}
 // two men with nothing to do and no idea he is there
 function stepTalk(dt){const q=G.dlg,calm=f=>!f.dead&&(f.st=='idle'||f.st=='patrol')&&!f.stun&&f.stag<=0&&!(f.down>0);
  if(q){if(!calm(q.a)||!calm(q.b)){SND.hush(q.a);SND.hush(q.b);G.dlg=null;G.dlgT=14;return}const A=q.a,B=q.b,d=Math.hypot(A.x-B.x,A.z-B.z);q.age+=dt;
@@ -10,7 +16,7 @@ function stepTalk(dt){const q=G.dlg,calm=f=>!f.dead&&(f.st=='idle'||f.st=='patro
   for(const[f,o]of[[A,B],[B,A]]){f.st='idle';f.wait=1.5;f.path=null;f.lookY=Math.atan2(o.x-f.x,o.z-f.z)}
   q.t-=dt;if(q.t<=0){const l=q.d[2][q.i];if(!l){G.dlg=null;G.dlgT=22+Math.random()*26;return}const f=q.i%2?B:A;q.t=f.speak(l[0],l[1])+.22+Math.random()*.3;q.i++}return}
  G.dlgT=(G.dlgT??7)-dt;if(G.dlgT>0||P.dead)return;G.dlgT=3;let b=null,bs=1e9;for(const A of G.foes){if(!calm(A)||A.boss)continue;const p=Math.hypot(A.x-P.x,A.z-P.z);if(p>17)continue;for(const B of G.foes){if(B===A||!calm(B)||B.boss)continue;const e=Math.hypot(A.x-B.x,A.z-B.z);if(e<11&&p+e*1.3<bs){bs=p+e*1.3;b=[A,B]}}}if(!b)return;
- G.dD=G.dD||[];let o=VX.d.map((_,i)=>i).filter(i=>!G.dD.includes(i)&&(b[0].vc===undefined||b[0].vc==VX.d[i][0])&&(b[1].vc===undefined||b[1].vc==VX.d[i][1]));if(!o.length){G.dD=[];return}const k=o[Math.random()*o.length|0];G.dD.push(k);b[0].vc=VX.d[k][0];b[1].vc=VX.d[k][1];G.dlg={a:b[0],b:b[1],d:VX.d[k],i:0,t:0,on:0,age:0}}
+ const o=VX.d.map((_,i)=>i).filter(i=>fresh('talk'+i)&&(b[0].vc===undefined||b[0].vc==VX.d[i][0])&&(b[1].vc===undefined||b[1].vc==VX.d[i][1]));if(!o.length)return;const k=o[Math.random()*o.length|0];heard('talk'+k);b[0].vc=VX.d[k][0];b[1].vc=VX.d[k][1];G.dlg={a:b[0],b:b[1],d:VX.d[k],i:0,t:0,on:0,age:0}}
 // which part of him did it find? measured against the bones as they stand
 const SEG=[[bLU,bLF,.062,'arm0'],[bLF,bLH,.055,'arm0'],[bRU,bRF,.062,'arm1'],[bRF,bRH,.055,'arm1'],[bLT,bLC,.095,'leg0'],[bLC,bLA,.07,'leg0'],[bRT,bRC,.095,'leg1'],[bRC,bRA,.07,'leg1'],[bP,bS1,.15,'gut'],[bS1,bN,.16,'chest']];
 const lA=new V3(),lB=new V3(),lC=new V3();
@@ -22,7 +28,7 @@ class Foe{constructor(s,F){Object.assign(this,{x:s.x,z:s.z,yaw:Math.random()*6.2
   if(w.long&&!s.boss&&Math.random()<.35)this.side=['glock','m9','m1911'][Math.random()*(G.fi>3?3:2)|0];if(s.boss)this.side='python';this.rig.setGun(this.gun,this.att);this.kit();this.dir=v3(Math.sin(this.yaw),0,Math.cos(this.yaw))}
  get eye(){return this.crouch?1:1.58}
  get h(){return this.down>0?.55:this.crouch?1.25:1.8*(this.boss?1.12:1)}
- say(k,f){if(this.dead||!f&&(this.barkT>0||G.t<(G.barkG||0)))return 0;if(Math.hypot(this.x-P.x,this.z-P.z)>22)return 0;if(this.vc===undefined)this.vc=this.boss?1:Math.random()*5|0;const l=lineFor(k,this.vc);if(!l)return 0;this.barkT=4+Math.random()*4;G.barkG=G.t+1.3;return this.speak(l[0],l[1])}
+ say(k,f){if(this.dead||!f&&(this.barkT>0||G.t<(G.barkG||0)))return 0;if(Math.hypot(this.x-P.x,this.z-P.z)>22)return 0;if(this.vc===undefined)this.vc=voiceFor(this,k);const l=lineFor(k,this.vc);if(!l)return 0;this.barkT=4+Math.random()*4;G.barkG=G.t+2.4;return this.speak(l[0],l[1])}
  speak(t,clip){this.vp=this.vp||.95+Math.random()*.1;const d=clip[1]/this.vp;SND.voice(clip,{x:this.x,z:this.z,own:this,r:this.vp});say(t,this,d);return d}
  grunt(k,v=1){if(this.vn&&SND.ctx&&SND.ctx.currentTime<this.vn.till&&k!='die'&&k!='wil')SND.hush(this);SND.grunt(k,{x:this.x,z:this.z,own:this,v})}
  // ---- where it hurts

@@ -9,7 +9,7 @@ init(){if(this.ctx){this.ctx.resume();return}const A=window.AudioContext||window
  this.rvA=room(.9,.62,.75,[[.009,.9],[.017,.7],[.026,.5],[.041,.4]],.62);this.rvB=room(2.6,1.9,.5,[[.021,.9],[.048,.75],[.083,.6],[.131,.45],[.19,.35]],.6);
  fetch(PICS+'guns.mp3').then(r=>r.arrayBuffer()).then(b=>c.decodeAudioData(b)).then(b=>{const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.4)i++;this.off=i/b.sampleRate-.1;this.gb=b}).catch(e=>console.warn('guns',e));
  // speech is kept at its own 24 kHz, half the memory
- fetch(PICS+'voice.mp3').then(r=>r.arrayBuffer()).then(b=>{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;return new O(1,1,24000).decodeAudioData(b)}).then(b=>{const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.35)i++;this.voff=i/b.sampleRate-.1;this.vb=b}).catch(e=>console.warn('voice',e));
+ fetch(PICS+'voice.mp3?v=17').then(r=>r.arrayBuffer()).then(b=>{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;return new O(1,1,24000).decodeAudioData(b)}).then(b=>{const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.35)i++;this.voff=i/b.sampleRate-.1;this.vb=b}).catch(e=>console.warn('voice',e));
  const n=c.sampleRate*2,b=this.nb=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
  const rv=c.createBuffer(2,c.sampleRate*1.1,c.sampleRate);for(let k=0;k<2;k++){const r=rv.getChannelData(k);for(let i=0;i<r.length;i++)r[i]=(Math.random()*2-1)*Math.pow(1-i/r.length,3.2)}
  this.rev=c.createConvolver();this.rev.buffer=rv;const rg=c.createGain();rg.gain.value=.5;this.rev.connect(rg);rg.connect(this.lp);

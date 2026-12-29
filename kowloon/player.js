@@ -104,14 +104,14 @@ function fire(){const g=P.gun,w=P.w;if(P.drag){P.drag.drag=0;P.drag=null}if(!w.c
 function throwHeld(){const g=P.gun;if(P.busy||P.thr||P.last||P.low)return;if(g.k=='fists')return toast('NOTHING TO THROW');if(P.drag){P.drag.drag=0;P.drag=null}P.rl=0;P.thr=.0001;P.aimT=.6;P.rig.play('throw',{from:.17,to:.8,rate:1.7,up:1,fade:.05,out:.2});SND.cloth(P.x,P.z)}
 function stepThrow(dt){if(!P.thr)return;P.thr+=dt;if(P.thr>.16&&!P.thrown){P.thrown=1;const g=P.gun,w=W[g.k],o=v3(P.x,P.y+1.5,P.z),d=aimPoint().sub(o);const l=d.length();d.normalize();d.y+=.035+l*.006;addItem(g.k,o.x+d.x*.35,o.z+d.z*.35,{att:g.att,ammo:g.ammo,own:1,y:1.5,v:d.multiplyScalar(16.5-Math.min(5,w.kg)),spin:16,fly:1});P.guns[P.slot]=P.slot?null:{k:'fists',att:{}};SND.swing(P.x,P.z,w.kg)}
  if(P.thr>.34){P.thr=0;P.thrown=0;P.put=null;if(!P.guns[P.slot])P.slot=P.guns[2]?2:P.guns[3]?3:P.guns[1]?1:0}}
-function release(a){if(a=='crouch'){if(P.cH>0&&P.cH<.3&&G.state=='play'&&!P.low&&!P.slide){P.crouch=P.crouch?0:1}P.cH=0}
+function release(a){if(a=='crouch')return;
  if(a=='exec'){if(P.hold>0&&G.prey&&G.state=='play'&&!(P.hold<.18&&G.prey.st=='held'))execute(G.prey,P.hold>1.5?3:P.hold>.7?2:1);else if(P.hold>0&&P.hold<.35&&!P.exec)kick();P.hold=0}}
 function press(a){if(G.state=='dead'&&(a=='reload'||a=='use'))return again();if(G.state!='play'){if(a=='pause'&&G.state=='pause')setState('play');if(a=='inv'&&G.state=='inv')setState('play');return}
  if(P.dead&&a=='reload')return again();
  if(a=='pause')return setState('pause');if(P.dead||P.exec||G.kc)return;if(a=='inv')return setState('inv');
  if(P.last>0&&!['s1','s2','fire'].includes(a))return;
  if(a[0]=='s'&&a.length==2){const s=+a[1];if(P.guns[s]&&P.slot!=s&&!P.mv&&!P.thr){const a=P.guns[P.slot],t=k=>W[k].long||W[k].big?.27:k=='fists'?.02:.2;P.put=a&&a.k!='fists'?a:null;P.drawB=t(P.guns[s].k);P.drawM=P.drawT=P.drawB+(P.put?t(a.k)*.85:0);P.slot=s;P.rl=0;P.guard=0;P.drawn=0;if(P.put)SND.cloth(P.x,P.z);toast(W[P.guns[s].k].n)}}
- else if(a=='crouch'){if(P.prone){P.prone=0;P.low=1;P.getup=.001;P.crouch=1}else if(G.in.run&&P.spd>3.2)slide();else P.cH=.001}
+ else if(a=='crouch'){if(P.air||P.slide||P.exec||P.last>0)return;if(P.low){P.getup=Math.max(P.getup,.001);P.crouch=1}else if(G.in.run&&P.spd>3.2)slide();else{P.crouch=P.crouch?0:1;SND.cloth(P.x,P.z)}}
  else if(a=='reload')reload();
  else if(a=='torch'){if(P.guns.some(g=>g&&g.att.light)){P.flashOn=!P.flashOn;SND.click()}else toast('NO FLASHLIGHT')}
  else if(a=='swap')P.shoulder*=-1;
@@ -139,7 +139,6 @@ function updPlayer(dt,rdt){
  const stairs=L.stair[ix(P.x/CS|0,P.z/CS|0)];let[mx,mz]=G.mv;if(P.out){const e=L.exit,a=Math.atan2(e.door[0]-P.x,e.door[1]-P.z)-G.yaw;mx=-Math.sin(a)*.6;mz=Math.cos(a)*.6}const ml=Math.min(1,Math.hypot(mx,mz));if(P.stag>0)P.stag-=dt;
  const run=G.in.run&&!G.aim&&ml>.5&&!P.drag&&!P.guard&&!P.busy&&!P.prone;if(run&&P.crouch)P.crouch=0;
  if(G.in.fire)P.held=(P.held||0)+rdt;else P.held=0;
- if(P.cH>0)P.cH=0;
  G.aim=(G.in.aim&&!!w.cal||P.last>0)&&!P.drag&&!P.kk&&!(P.stag>0);
  // guard
  {const gd=G.in.aim&&!w.cal&&!P.mv&&!P.roll&&!P.slide&&!P.kk&&P.stag<=0&&!P.low&&!P.drag&&P.sta>0&&!P.thr;if(gd&&!P.guard){P.gT=G.t;P.crouch=0;r.play('block',{from:.1,to:.6,rate:2,hold:1,fade:.05,up:1});SND.cloth(P.x,P.z)}if(!gd&&P.guard&&r.act&&r.act.name=='block')r.stop(.12);P.guard=gd?1:0}
