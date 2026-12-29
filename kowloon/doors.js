@@ -1,0 +1,36 @@
+// doors of the building: half-glazed timber under old gloss paint, with an iron grille on the landing side, and steel gates with open bars
+let PANE=0;// set while something that can pass or see through a pane is being traced
+const DOORS={G:{},pal:[[.62,1.02,.84],[.5,.86,.92],[1.02,.42,.33],[1.25,1.12,.84],[.95,.72,.5]],
+ geo(k){if(this.G[k])return this.G[k];const[st,ci]=k.split('_').map(Number),w=new GB(),m=new GB(),s=new GB(),p=(g,x0,x1,y0,y1,z,d,c)=>g.box((x0+x1)/2,(y0+y1)/2,z,x1-x0,y1-y0,d,c,[x0,y0*.5,x1,y1*.5]);
+  const Y0=1.16,Y1=1.94,X0=.125,X1=.875,iron=[.2,.2,.19],brass=[1.25,.98,.5];
+  if(st<3){const c=this.pal[ci],dk=c.map(v=>v*.72),lt=c.map(v=>v*1.1);
+   p(w,.01,X0,.012,2.068,0,.046,c);p(w,X1,.99,.012,2.068,0,.046,c);p(w,X0,X1,.012,.25,0,.046,c);p(w,X0,X1,.98,Y0,0,.046,c);p(w,X0,X1,Y1,2.068,0,.046,c);
+   // panels: sunk field, raised middle
+   const cols=st==1?[[X0,X1]]:[[X0,.475],[.525,X1]];if(st!=1)p(w,.475,.525,.25,.98,0,.044,c);for(const[a,b]of cols){const rows=st==2?[[.25,.58],[.64,.98]]:[[.25,.98]];if(st==2)p(w,a,b,.58,.64,0,.044,c);for(const[e,f]of rows){p(w,a,b,e,f,0,.014,dk);p(w,a+.055,b-.055,e+.055,f-.055,0,.03,lt);for(const z of[-1,1]){p(w,a,b,e,e+.014,z*.012,.014,lt);p(w,a,b,f-.014,f,z*.012,.014,dk);p(w,a,a+.014,e,f,z*.012,.014,dk);p(w,b-.014,b,e,f,z*.012,.014,lt)}}}
+   // glazing bars
+   const nx=[3,2,4][st],ny=[2,3,2][st],PX=[],PY=[];for(let i=0;i<=nx;i++)PX.push(lerp(X0,X1,i/nx));for(let i=0;i<=ny;i++)PY.push(lerp(Y0,Y1,i/ny));for(let i=1;i<nx;i++)p(w,PX[i]-.011,PX[i]+.011,Y0,Y1,0,.032,c);for(let i=1;i<ny;i++)p(w,X0,X1,PY[i]-.011,PY[i]+.011,0,.034,c);
+   for(const z of[-1,1]){p(w,X0,X1,Y0,Y0+.016,z*.014,.012,lt);p(w,X0,X1,Y1-.016,Y1,z*.014,.012,dk);p(w,X0,X0+.014,Y0,Y1,z*.014,.012,dk);p(w,X1-.014,X1,Y0,Y1,z*.014,.012,lt)}
+   for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)s.q([[PX[i],PY[j],0],[PX[i+1],PY[j],0],[PX[i+1],PY[j+1],0],[PX[i],PY[j+1],0]],[0,0,1],[[0,0],[1,0],[1,1],[0,1]],[(i*7+j*3+ci)%5/5,0,0]);
+   // the grille, screwed on over the glass
+   const z=.036,r=(x0,x1,y0,y1)=>p(m,x0,x1,y0,y1,z,.01,iron);for(const y of[Y0-.03,Y1+.018])r(.09,.91,y,y+.02);if(st==0){for(const x of[.2,.32,.68,.8])r(x-.006,x+.006,Y0-.02,Y1+.03);for(const q of[0,.055]){r(.38+q,.62-q,1.37+q,1.38+q);r(.38+q,.62-q,1.72-q,1.73-q);r(.38+q,.39+q,1.37+q,1.73-q);r(.61-q,.62-q,1.37+q,1.73-q)}r(.494,.506,Y0-.02,1.37);r(.494,.506,1.73,Y1+.03);r(.32,.38,1.545,1.555);r(.62,.68,1.545,1.555)}else if(st==1)for(let i=0;i<7;i++){const x=lerp(.16,.84,i/6);r(x-.0055,x+.0055,Y0-.02,Y1+.03);if(i%2)p(m,x-.013,x+.013,1.5,1.6,z,.018,iron)}else{for(const x of[.22,.5,.78])r(x-.006,x+.006,Y0-.02,Y1+.03);for(const y of[1.35,1.55,1.75])r(.09,.91,y-.005,y+.005)}
+   if(st!=2)for(const f of[-1,1])p(m,.05,.95,.03,.19,f*.026,.004,[.75,.6,.34]);// kick plate
+   for(const f of[-1,1])p(m,.36,.64,1.045,1.095,f*.026,.008,brass),p(m,.385,.615,1.06,1.08,f*.031,.004,[.05,.045,.04]);// letter slot
+  }else{const c=[[.5,.62,.52],[.62,.56,.46],[.42,.5,.56]][ci%3],dk=c.map(v=>v*.6);
+   p(m,.01,.07,.012,2.068,0,.05,c);p(m,.93,.99,.012,2.068,0,.05,c);for(const[a,b]of[[.012,.07],[1.02,1.09],[2.01,2.068]])p(m,.07,.93,a,b,0,.05,c);p(m,.07,.93,.07,1.02,0,.01,dk);
+   // pressed sheet below, bars above, a plain square figure in the middle of them
+   for(let i=0;i<8;i++){const x=.07+.86*(i+.5)/8;p(m,x-.018,x+.018,.09,1,0,.026,c)}for(let i=1;i<10;i++){const x=.07+.86*i/10;if(i>3&&i<7){p(m,x-.007,x+.007,1.09,1.38,0,.016,c);p(m,x-.007,x+.007,1.72,2.01,0,.016,c)}else p(m,x-.007,x+.007,1.09,2.01,0,.016,c)}for(const q of[0,.07]){p(m,.33+q,.67-q,1.375+q,1.39+q,0,.02,c);p(m,.33+q,.67-q,1.71-q,1.725-q,0,.02,c);p(m,.33+q,.345+q,1.375+q,1.725-q,0,.02,c);p(m,.655-q,.67-q,1.375+q,1.725-q,0,.02,c)}p(m,.07,.93,1.225,1.24,0,.012,c);p(m,.07,.93,1.86,1.875,0,.012,c)}
+  // rim lock, knob and hinges
+  for(const f of[-1,1]){p(m,.885,.965,.86,1.0,f*.034,.03,[.32,.3,.27]);m.box(.93,.955,f*.075,.05,.05,.045,brass,[0,0,.1,.1]).box(.93,.955,f*.055,.02,.02,.03,brass,[0,0,.1,.1])}for(const y of[.28,1.05,1.82])p(m,-.012,.014,y-.05,y+.05,.0,.062,[.4,.36,.3]);
+  return this.G[k]={w:w.p.length?w.done():null,m:m.done(),s:s.p.length?s.done():null}},
+ glass(U){return new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uA:U.uA,uKc:U.uKc,uDi:U.uDi,tint:{value:new THREE.Vector3(.8,1,.9)},wire:{value:0},sd:{value:Math.random()*40}},vertexShader:'attribute vec3 color;varying vec2 u;varying float k;varying vec3 vP;void main(){u=uv;k=color.x;vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform vec3 uA,uKc,tint;uniform float uDi,wire,sd;varying vec2 u;varying float k;varying vec3 vP;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
+   void main(){vec2 e=min(u,1.-u),p=vP.xy+sd;float ed=1.-smoothstep(0.,.22,min(e.x,e.y)),g=n(p*9.)*.6+n(p*31.)*.4,dirt=.1+.2*k*k+ed*(.18+.4*g)+smoothstep(.55,.95,g)*.22+(1.-u.y)*.08,st=smoothstep(.72,.9,n(vec2(p.x*46.,p.y*1.7)))*.14;
+   float w=0.;if(wire>.5){vec2 q=vP.xy*42.,d=abs(fract(vec2(q.x+q.y,q.x-q.y)*.5)-.5),f=fwidth(vec2(q.x+q.y,q.x-q.y)*.5);w=max(smoothstep(f.x*1.4,0.,.5-d.x-.02),smoothstep(f.y*1.4,0.,.5-d.y-.02))*.5;}
+   float gl_=pow(max(0.,1.-abs(u.x*.7+u.y*.5-.62-k*.3)*5.),2.)*.12;float a=clamp(dirt+st+w+gl_,0.,.85)*(1.-uDi);vec3 L=uA*1.1+uKc*.55;gl_FragColor=vec4(tint*(.34+.3*g-w*.35+gl_*3.)*L,a);}`})},
+ make(d,i){const h=((d.x*37|0)*7+(d.z*53|0)*13+i*5)>>>0,st=d.iron?3:h%3,ci=(h>>2)%5,g=this.geo(st+'_'+(st==3?ci%3:ci)),grp=new THREE.Group(),mm=new THREE.Mesh(g.m,charMat(TEX.metal,NRM.metal,1)),A=[mm];d.mat=mm.material;const U=d.mat.uniforms;
+  if(g.w){const w=new THREE.Mesh(g.w,charMat(TEX.wood,NRM.wood,1));for(const u of['uA','uKd','uKc','uDi'])w.material.uniforms[u]=U[u];A.push(w)}
+  if(g.s){const s=new THREE.Mesh(g.s,this.glass(U)),T=[[.8,1,.9],[1,.93,.72],[.86,.95,1]][(h>>3)%3];s.material.uniforms.tint.value.set(...T);s.material.uniforms.wire.value=(h>>4)%3==0?1:0;s.renderOrder=3;d.glass=s;grp.add(s)}
+  for(const m of A){m.layers.enable(1);grp.add(m)}d.pane=1;return grp},
+ // something went through the top half
+ hit(b,t){for(const d of L.doors){if(d.open>.3)continue;const q=d.v?b.d.z:b.d.x,p=d.v?d.z-b.z:d.x-b.x;if(Math.abs(q)<1e-4)continue;const k=p/q;if(k<0||k>t)continue;const a=(d.v?b.x+b.d.x*k-d.x:b.z+b.d.z*k-d.z),y=b.y+b.d.y*k;if(Math.abs(a)>.42||y<1.12||y>1.98)continue;if(d.glass&&d.glass.visible)this.smash(d,b.d.x,b.d.z,b.x+b.d.x*k,y,b.z+b.d.z*k);if(Math.random()<(d.iron?.3:.12)){sparks(b.x+b.d.x*k,y,b.z+b.d.z*k,5,2);b.dmg*=.7}else b.dmg*=.93}},
+ smash(d,dx,dz){if(!d.glass||!d.glass.visible)return;d.glass.visible=false;SND.glass(d.x,d.z);noise(d.x,d.z,11,'noise');const at=()=>{const a=rs(.36);return[d.x+(d.v?a:0),d.z+(d.v?0:a)]};for(let i=0;i<30;i++){const[x,z]=at(),k=Math.random()*3;FXN.add(x,1.2+Math.random()*.7,z,dx*k+rs(.9),Math.random()*1.4,dz*k+rs(.9),.8+Math.random()*.8,.02+Math.random()*.04,.75,.88,.9,.85,{gr:9,b:.3})}for(let i=0;i<4;i++){const[x,z]=at();bits({x,y:1.2+Math.random()*.6,z},'glass',1,dx*(1+Math.random()*2),1.4,dz*(1+Math.random()*2))}}};

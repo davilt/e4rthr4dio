@@ -19,7 +19,7 @@ function ray(x,y,z,dx,dy,dz,max){
  let tx=(dx>0?(cx+1)*CS-x:x-cx*CS)*ix_,tz=(dz>0?(cz+1)*CS-z:z-cz*CS)*iz_,t=0;const vh=L.vh,top=L.top;HC=-1;
  const st_=L.stair;let tl=max,s0=st_[cz*GW+cx];HN[0]=HN[1]=HN[2]=0;if(dy<0&&!s0){const f=-y/dy;if(f<tl){tl=f;HN[1]=1}}
  for(let i=0;i<320;i++){const c=cz*GW+cx,h=vh[c],te=Math.min(tx,tz),tp=top[c];
-  if(i&&(h>0&&y+dy*t<h||h<9&&y+dy*t>tp)){if(t>=tl)return tl;HC=h>0?c:-1;return t}
+  if(i&&(h>0&&y+dy*t<h||h<9&&y+dy*t>tp)&&!(PANE&&L.pane&&L.pane[c]&&y+dy*t>1.12&&y+dy*t<1.98)){if(t>=tl)return tl;HC=h>0?c:-1;return t}
   if(s0&&i&&!st_[c]&&h<9){if(y+dy*t<-.02)return t;if(dy<0){const f=-y/dy;if(f<tl)tl=f}s0=0}
   if(h>0&&dy<0&&i){const e=(h-y)/dy;if(e<Math.min(te,tl)&&e>=t){HN[0]=HN[2]=0;HN[1]=1;HC=c;return e}}
   if(dy>0&&tp>0){const e=(tp-y)/dy;if(e<Math.min(te,tl)&&e>=t){HN[0]=HN[2]=0;HN[1]=-1;return e}}
