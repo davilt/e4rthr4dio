@@ -152,6 +152,9 @@ class Rig{constructor(key,scale=1){this.key=key;const M=this.M=model(key),mt=thi
    let jx=0,jp=0;if(R_)for(const[t,,a]of(R_.empty?[...D_.ev,...D_.ee]:D_.ev)){const q=e-t;if(q>0&&q<.5){const f=Math.exp(-q*15)*Math.sin(Math.min(1.57,q*60));if(a=='seat'){jx+=f*.022;jp-=f*.13}else if(a=='fwd'){jp+=f*.1}else if(a=='out'){jx-=f*.02;jp+=f*.1}else if(!a||a=='dump'){jp-=f*.06}}}
    gP2.y+=jx;gQ2.multiply(qb.setFromAxisAngle(XA,jp+Math.sin(this.t*2.1)*.012));gunP.lerp(gP2,ru);gunQ.slerp(gQ2,ru)}
   if(s.draw>0){const q=s.draw*s.draw*(3-2*s.draw);if(long){at(-.2,.72,-.1,ta);tc.set(.25,.75,-.6).applyQuaternion(Q2);td.set(.3,.5,.8).applyQuaternion(Q2)}else{at(-.24,-.02,.0,ta);tc.set(-.06,-1,.06).applyQuaternion(Q2);td.set(0,.06,1).applyQuaternion(Q2)}frameQ(tc,td,gQ2).multiply(XZ);gunP.lerp(ta,q);gunQ.slerp(gQ2,q)}
+  // a big jacket is in the way: whatever the hands hold stays outside it. the outline is the garment's own, in chest space
+  if(this.suit&&ld<.6){let need=0;const inv=qci.copy(Q2).invert(),pts=long?[[0,-.05,-.03],[0,-.05,.05],[0,-.09,.09],[0,0,(w.fz||.24)*.55],[0,-.03,w.fz||.24]]:[[0,-.05,-.02],[0,0,.08]];for(const q of pts){ta.set(q[0],q[1],q[2]).applyQuaternion(gunQ).add(gunP).sub(gp[bS1]).applyQuaternion(inv).divideScalar(M.H);if(ta.y<-.34||ta.y>.24)continue;const low=s3((ta.y+.34)/.09),x=ta.x/.27;if(Math.abs(x)<1){const z=.222*Math.sqrt(1-x*x)*low+.026;need=Math.max(need,z-ta.z)}}
+   this.clr=damp(this.clr||0,cl(need/.24)*.24,18,dt);if(this.clr>.002)gunP.add(ta.set(0,-.12,1).normalize().applyQuaternion(Q2).multiplyScalar(Math.max(this.clr,Math.min(need,.24)*.9)*M.H))}
   G_.position.copy(gunP);G_.quaternion.copy(gunQ);if(aw>.5&&!long){}const L2=(x,y,z,o)=>o.set(x,y,z).applyQuaternion(gunQ);
   // right hand on the grip
   L2(0,w.gy??-.045,w.gz??-.012,te2).add(gunP);const gt=w.gt||.28;this.grab(1,te2,L2(0,1,gt,v1_),L2(.12,-gt,1,v2_),pR,1);
