@@ -64,7 +64,18 @@ function stepKick(dt){const k=P.kk;if(!k)return;k.t+=dt;P.yaw+=wrap(k.a-P.yaw)*(
  if(k.t>=T)P.kk=0}
 const legK=()=>{const k=P.kk;if(!k)return 0;const T=k.low?.8:.68,h=k.low?.34:.23;return s3(k.t/(h*.55))*(1-s3((k.t-h-(T-h)*.5)/((T-h)*.5)))},legX=()=>{const k=P.kk;if(!k)return 0;const T=k.low?.8:.68,h=k.low?.34:.23;return s3((k.t-h*.72)/(h*.28))*(1-s3((k.t-h-.07)/((T-h)*.42)))};
 // ================= roll, slide, dive
-function dodge(){if(P.air||P.getup>0||P.drag||P.last||P.exec||P.roll||P.slide)return;if(P.prone||P.low){P.prone=0;if(!P.gu)P.getup=.001;return}if(P.w.cal)return dive();if(P.stag>.12||P.mv&&P.mv.t<P.mv.m.can&&P.mv.t>P.mv.m.hit[0]-.05)return;if(P.sta<8)return;P.sta-=20;P.staT=.55;const d=moveDir()||[-Math.sin(P.yaw),-Math.cos(P.yaw)];P.mv=null;P.kk=0;P.crouch=0;P.roll=.001;P.dx=d[0];P.dz=d[1];P.yaw=Math.atan2(d[0],d[1]);P.rig.play('roll',{from:.06,to:1.24,rate:1.75,fade:.06,out:.24});SND.cloth(P.x,P.z)}
+// ---- with nothing but a blade or a hammer in hand he goes through a window head over heels: up off one foot, tucked over the sill, out of the roll on the far side
+function winAhead(dx,dz,reach){let best=null;for(const w of L.windows){const nx=w.v?0:Math.sign(w.x-P.x),nz=w.v?Math.sign(w.z-P.z):0,d=w.v?Math.abs(w.z-P.z):Math.abs(w.x-P.x),go=dx*nx+dz*nz;if(d>reach+.25||d<.2||go<.55)continue;const W2=w.n*CS/2,at=w.v?P.x+dx/go*d-w.x:P.z+dz/go*d-w.z;if(Math.abs(at)>W2+.1||W2<.4)continue;const along=cl(at,-W2+.36,W2-.36);
+  // there has to be floor to land on
+  let land=0;for(const q of[1.45,1.2,.95,.75]){const x=w.v?w.x+along:w.x+nx*q,z=w.v?w.z+nz*q:w.z+along,c=ix(x/CS|0,z/CS|0);if(!L.mv[c]&&L.rid[c]>=0&&!L.stair[c]&&L.vh[c]<.1){land=q;break}}if(land&&(!best||d<best.d))best={w,nx,nz,d,along,land}}return best}
+function startWinRoll(q){const{w,nx,nz}=q,cx=w.v?w.x+q.along:w.x,cz=w.v?w.z:w.z+q.along;P.wr={...q,t:0,x0:P.x,z0:P.z,cx,cz,x1:cx+nx*q.land,z1:cz+nz*q.land,T1:cl(q.d/5.4,.17,.24),T2:.27+q.land*.07,brk:0};P.dx=nx;P.dz=nz;P.yaw=Math.atan2(nx,nz);P.rig.play('roll',{from:.1,to:1.24,rate:1.45,fade:.07,out:.26});SND.cloth(P.x,P.z)}
+function stepWinRoll(dt){const R=P.wr;R.t+=dt;const a=cl(R.t/R.T1),b=cl((R.t-R.T1)/R.T2),py=P.rig.bones[0].position.y,up=Math.max(.35,1.47-py);P.roll=.2;
+ if(b<=0){P.x=lerp(R.x0,R.cx,a);P.z=lerp(R.z0,R.cz,a);P.airY=up*Math.sin(a*1.5708)}else{P.x=lerp(R.cx,R.x1,b);P.z=lerp(R.cz,R.z1,b);P.airY=up*(1-b*b*(1.35-.35*b))}
+ P.airY=Math.max(0,P.airY);P.spd=5.4;
+ if(!R.brk&&a>.55){R.brk=1;const w=R.w;if(w.ok)breakWin(w,R.nx,R.nz,1);else if(w.frame.visible){w.frame.visible=false;SND.crack(w.x,w.z)}w.teeth.visible=false;G.shake=Math.max(G.shake,.45);G.par=Math.max(G.par||0,.22);noise(w.x,w.z,13,'noise')}
+ if(b>=1){P.airY=0;P.wr=null;P.roll=.4;SND.thud(P.x,P.z);SND.step_(P.x,P.z,.8);G.shake=Math.max(G.shake,.35);dust(P.x,.08,P.z,9,1.2);noise(P.x,P.z,8,'noise');
+  for(const f of G.foes)if(!f.dead&&Math.hypot(f.x-P.x,f.z-P.z)<.95&&!f.boss)f.strike({dmg:18,dx:R.nx,dz:R.nz,kd:1,brk:1,how:'KICK'})}}
+function dodge(){if(P.air||P.getup>0||P.drag||P.last||P.exec||P.roll||P.slide)return;if(P.prone||P.low){P.prone=0;if(!P.gu)P.getup=.001;return}if(P.w.cal)return dive();if(P.stag>.12||P.mv&&P.mv.t<P.mv.m.can&&P.mv.t>P.mv.m.hit[0]-.05)return;if(P.sta<8)return;P.sta-=20;P.staT=.55;const d=moveDir()||(winAhead(Math.sin(P.yaw),Math.cos(P.yaw),1.2)?[Math.sin(P.yaw),Math.cos(P.yaw)]:[-Math.sin(P.yaw),-Math.cos(P.yaw)]);P.mv=null;P.kk=0;P.crouch=0;P.roll=.001;P.wr=null;P.dx=d[0];P.dz=d[1];P.yaw=Math.atan2(d[0],d[1]);P.rig.play('roll',{from:.06,to:1.24,rate:1.75,fade:.06,out:.24});SND.cloth(P.x,P.z)}
 function dive(){if(P.busy&&!P.mv||P.getup>0||P.load)return;P.mv=null;P.rl=0;P.load=.0001;SND.cloth(P.x,P.z)}
 function leap(){P.load=0;if(P.dead||P.exec||P.air||P.stag>0)return;const d=moveDir()||camF();
  P.air=.0001;P.gu=0;P.ln=0;P.rig.rise=null;P.airT=0;P.tab=0;P.onT=0;P.vA=0;P.bonk=0;P.stk=0;P.rol=0;P.hitW=0;P.tS=0;P.low=0;P.crouch=0;P.dx=d[0];P.dz=d[1];const c=d[0]*Math.sin(G.yaw)+d[1]*Math.cos(G.yaw);P.lie=c>=-.25?1.15:-1;P.yaw=Math.atan2(d[0],d[1])+(P.lie<0?Math.PI:0);P.rl=0;P.aimT=2;P.rig.act=null;SND.cloth(P.x,P.z);SND.slow(true)}
@@ -173,7 +184,9 @@ function updPlayer(dt,rdt){
  const lk=G.lk;if(lk){const d=Math.hypot(lk.x-P.x,lk.z-P.z);G.lkT=los(P.x,1.4,P.z,lk.x,1.4,lk.z)?0:G.lkT+rdt;if(lk.dead){G.lk=null;const n=mark(5,1.6);if(n)G.lk=n}else if(d>13||G.lkT>2)G.lk=null;else{const k=1-Math.exp(-8*rdt);G.yaw=wrap(G.yaw+wrap(Math.atan2(lk.x-P.x,lk.z-P.z)-G.yaw)*k);G.pitch+=(-.1-G.pitch)*k*.6}}
  stepMove(dt);stepKick(dt);stepThrow(dt);
  if(P.load){P.load+=dt;if(P.load>=.1)leap()}
- if(P.roll){P.roll+=dt;const k=P.roll/.68,v=k<.75?6.6:6.6*Math.max(0,(1-k)*4);collide(P,P.x+P.dx*v*dt,P.z+P.dz*v*dt,.25);P.spd=v;if(k>=1)P.roll=0}
+ if(P.roll&&!P.wr&&P.roll<.5){const q=winAhead(P.dx,P.dz,.95);if(q)startWinRoll(q)}
+ if(P.wr)stepWinRoll(dt);
+ else if(P.roll){P.roll+=dt;const k=P.roll/.68,v=k<.75?6.6:6.6*Math.max(0,(1-k)*4);collide(P,P.x+P.dx*v*dt,P.z+P.dz*v*dt,.25);P.spd=v;if(k>=1)P.roll=0}
  else if(P.slide){P.slide+=dt;const k=P.slide/.95,v=lerp(8.4,3,cl(k*1.1));const ox=P.x,oz=P.z;collide(P,P.x+P.dx*v*dt,P.z+P.dz*v*dt,.24);P.spd=v;P.vx=P.dx*v;P.vz=P.dz*v;if(Math.random()<dt*30)dust(P.x+P.dx*.4,.06,P.z+P.dz*.4,1,.5,.25);
    for(const f of G.foes)if(!f.dead&&!P.slid.has(f)&&Math.hypot(f.x-P.x,f.z-P.z)<.85){P.slid.add(f);f.strike({dmg:22,dx:P.dx,dz:P.dz,kd:1,brk:1,how:'SLIDE'});G.hs=.07;G.shake=.35}for(const b of LO.list)if(!P.slid.has(b)&&b.y<.8&&Math.hypot(b.x-P.x,b.z-P.z)<.55+(b.rad||0)){P.slid.add(b);b.push(b.x,b.y,b.z,P.dx*7,2.5,P.dz*7)}
    const dr=doorAt(P.x+P.dx*.7,P.z+P.dz*.7);if(dr)slam(dr);if(k>.72&&!P.slo){P.slo=1;r.play('slOut',{from:.04,rate:1.5,fade:.08,legs:!!w.cal})}if(k>=1||Math.hypot(P.x-ox,P.z-oz)<v*dt*.2&&k>.2){P.slide=0;P.slo=0;if(k<.95)r.stop(.15)}}
