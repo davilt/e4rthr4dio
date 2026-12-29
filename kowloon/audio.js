@@ -9,7 +9,7 @@ init(){if(this.ctx){this.ctx.resume();return}const A=window.AudioContext||window
  this.rvA=room(.9,.62,.75,[[.009,.9],[.017,.7],[.026,.5],[.041,.4]],.62);this.rvB=room(2.6,1.9,.5,[[.021,.9],[.048,.75],[.083,.6],[.131,.45],[.19,.35]],.6);
  fetch(PICS+'guns.mp3').then(r=>r.arrayBuffer()).then(b=>c.decodeAudioData(b)).then(b=>{const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.4)i++;this.off=i/b.sampleRate-.1;this.gb=b}).catch(e=>console.warn('guns',e));
  // speech is kept at its own 24 kHz, half the memory
- fetch(PICS+'voice.mp3?v=18').then(r=>r.arrayBuffer()).then(b=>{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;return new O(1,1,24000).decodeAudioData(b)}).then(b=>{const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.35)i++;this.voff=i/b.sampleRate-.1;this.vb=b}).catch(e=>console.warn('voice',e));
+ fetch(PICS+'voice.mp3?v=19').then(r=>r.arrayBuffer()).then(b=>{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;return new O(1,1,24000).decodeAudioData(b)}).then(b=>{const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.35)i++;this.voff=i/b.sampleRate-.1;this.vb=b}).catch(e=>console.warn('voice',e));
  const n=c.sampleRate*2,b=this.nb=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
  const rv=c.createBuffer(2,c.sampleRate*1.1,c.sampleRate);for(let k=0;k<2;k++){const r=rv.getChannelData(k);for(let i=0;i<r.length;i++)r[i]=(Math.random()*2-1)*Math.pow(1-i/r.length,3.2)}
  this.rev=c.createConvolver();this.rev.buffer=rv;const rg=c.createGain();rg.gain.value=.5;this.rev.connect(rg);rg.connect(this.lp);
@@ -33,6 +33,11 @@ space(x,z){if(!L||!L.rid)return .3;const q=L.rooms[L.rid[ix(Math.max(0,Math.min(
 shot(w,sup,x,z,own){const k=w.key,D=Math.hypot(x-CAM.position.x,z-CAM.position.z),b=w.boom||1;if(sup){this.s('q_'+k,{v:own?.8:.6,x,z,w:.25,far:.03});return}const occ=!own&&!los(P.x,1.4,P.z,x,1.4,z);if(!own&&(D>15||occ))this.s('d_'+k,{v:.95,x,z,w:.7,far:.006});else this.s('f_'+k,{v:own?1:.9,x,z,w:.5+.16*b,far:own?0:.012});
  if(D<10&&this.duck){const t=this.ctx.currentTime,g=this.duck.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.3,t,.008);g.setTargetAtTime(1,t+.12+.1*b,.35)}},
 boom(x,z){this.s('boom',{v:1.2,x,z,w:1,far:.004});this.n({f:1900,f2:60,d:1.2,v:.7,x,z,w:.8});this.o({f:80,f2:22,d:1,v:1.1,x,z});if(this.duck){const t=this.ctx.currentTime,g=this.duck.gain;g.setTargetAtTime(.12,t,.01);g.setTargetAtTime(1,t+.7,.8)}},
+pin(x,z){this.o({t:'triangle',f:3100,f2:2300,d:.05,v:.16,x,z,w:.2});this.n({t:'bandpass',f:4200,q:3,d:.04,v:.35,x,z});setTimeout(()=>{this.o({t:'triangle',f:2500,d:.09,v:.12,x,z,w:.3});this.n({t:'highpass',f:3800,d:.03,v:.3,x,z})},110)},
+rattle(v=1){for(let i=0;i<7;i++)setTimeout(()=>this.n({t:'bandpass',f:2300+Math.random()*2200,q:4,d:.028,v:(.16+Math.random()*.16)*v}),i*34+Math.random()*16)},
+gulp(){this.o({f:190,f2:92,d:.09,v:.3});this.n({t:'bandpass',f:520,f2:260,q:2.5,d:.08,v:.2});setTimeout(()=>{this.o({f:150,f2:210,d:.05,v:.16});this.n({f:420,d:.05,v:.12})},85)},
+clink(x,z,v){for(const f of[1730,2610,4120])this.o({t:'triangle',f:f*(.94+Math.random()*.12),d:.06+Math.random()*.06,v:.13*v,x,z,w:.35});this.n({f:900,f2:200,d:.05,v:.5*v,x,z})},
+lighter(x,z){for(const t of[0,170])setTimeout(()=>this.n({t:'highpass',f:4600,d:.05,v:.12,x,z}),t)},
 step_(x,z,v){this.n({f:700+Math.random()*300,f2:120,d:.09,v,x,z,w:.25})},
 click(v=.25){this.n({t:'bandpass',f:2600,q:3,d:.04,v})},
 hit(x,z){this.n({f:900,f2:150,d:.14,v:.8,x,z});this.o({f:120,f2:50,d:.1,v:.6,x,z})},
