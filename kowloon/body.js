@@ -87,16 +87,16 @@ class Rig{constructor(key,scale=1){this.key=key;const M=this.M=model(key),mt=thi
   if(lm){lq[bS].premultiply(qa.setFromAxisAngle(ZA,(ls?-1:1)*.2*lk*lm));lq[bS1].premultiply(qa.setFromAxisAngle(XA,.12*lm))}
   // ---- weight. the hip goes forward with its leg and settles over the one that carries him, the shoulders answer the other way, and the whole of him is a little late for every change of speed
   const wg=wk*(1-ld)*(1-af)*(1-wr*.7),Gt=this.gt||(this.gt={d:0,l:0,b:0,vf:0,vs:0,ry:this.root.rotation.y,yr:0,p:0,r:0,x:0,y:0,z:0});{const g=Gt,ry=this.root.rotation.y;g.yr=damp(g.yr,dt>1e-5?cl(wrap(ry-g.ry)/dt,-6,6):0,7,dt);g.ry=ry;g.vf=damp(g.vf,vf,4.2,dt);g.vs=damp(g.vs,vs,4.2,dt);
-   g.p=damp(g.p,cl((vf-g.vf)*.075,-.2,.2)*(1-ld)*(1-aw),11,dt);g.r=damp(g.r,cl((vs-g.vs)*-.06-g.yr*Math.min(v,5)*.011,-.17,.17)*(1-ld)*(1-aw),9,dt);
-   const k=wg*lerp(1,.5,A)*lerp(.35,1,Math.max(TC,.0))*(1-cr*.35),d=g.d*k,l=g.l*k;g.b=damp(g.b,(1-1.9*Math.abs(g.d))*k,20,dt);
+   g.p=damp(g.p,cl((vf-g.vf)*.075,-.2,.2)*(1-ld)*(1-aw),11,dt);g.r=damp(g.r,cl((vs-g.vs)*-.06-g.yr*Math.min(v,5)*.007,-.1,.1)*(1-ld)*(1-aw),9,dt);
+   const k=wg*lerp(1,.5,A)*lerp(.35,1,Math.max(TC,.0))*(1-cr*.35),d=g.d*k*.16,l=g.l*k*.32;g.b=damp(g.b,(1-1.9*Math.abs(g.d))*k,20,dt);
    lq[bP].premultiply(qa.setFromAxisAngle(YA,-.085*d)).premultiply(qa.setFromAxisAngle(ZA,.05*l+g.r*.55)).premultiply(qa.setFromAxisAngle(XA,g.p*.6));
    lq[bS].premultiply(qa.setFromAxisAngle(ZA,-.052*l+g.r*.25)).premultiply(qa.setFromAxisAngle(YA,.07*d)).premultiply(qa.setFromAxisAngle(XA,g.p*.3));lq[bS1].premultiply(qa.setFromAxisAngle(YA,.075*d)).premultiply(qa.setFromAxisAngle(ZA,-.02*l+g.r*.2)).premultiply(qa.setFromAxisAngle(XA,g.p*.25+.012*g.b));lq[bS2].premultiply(qa.setFromAxisAngle(YA,.05*d));
    lq[bN].premultiply(qa.setFromAxisAngle(YA,-.09*d)).premultiply(qa.setFromAxisAngle(ZA,.02*l-g.r*.6));
    // what he carries swings after him
-   g.x=damp(g.x,l*.02+d*.012,9,dt);g.y=damp(g.y,g.b*.02-Math.abs(g.p)*.03,10,dt);g.z=damp(g.z,-g.p*.12,8,dt);g.k=k}
+   g.x=damp(g.x,l*.024+d*.012,9,dt);g.y=damp(g.y,g.b*.012-Math.abs(g.p)*.03,10,dt);g.z=damp(g.z,-g.p*.12,8,dt);g.k=k}
   // whole body laid out for dives and prone
   if(ld>.001){QX.setFromAxisAngle(XA,this.lie+(s.ln!=null?Math.sign(this.lie)*(.16*Math.exp(-tl*11)-.05*bump(.2,.05))*lk_:0)).multiply(qb.setFromAxisAngle(YA,this.ro));lq[bP].slerp(IDQ,ld).premultiply(QX)}
-  this.py=damp(this.py??pel.y,pel.y,4,dt);pel.y=lerp(pel.y,this.py,Math.min(.9,.12*TC*(1-cw)+gl*.6));const drop=s.choke?.06:(TC*(1-cw)*(1-af)*(.03+.016*wk)+gl*(1-af)*.285)*M.H+(lk*lm*.075+(s.grab?s.grab.w*(s.grab.z[0]=='l'?.12:s.grab.z=='gut'?.1:.03):0)+(s.bx?s.bx.d:0))*M.H*(1-ld);gp[0].set(pel.x*M.H,Math.max(.115,lerp(pel.y*M.H-drop,(this.lie>0?.13:.12)+.14*Math.abs(Math.sin(this.ro))*ld+(s.ln!=null?(.1*Math.exp(-tl*15)+.035*bump(.2,.045))*lk_:0),ld)),pel.z*M.H);{const g=Gt,k=g.k;gp[0].x+=(g.l*.017*Math.cos(this.ly)+Math.sin(g.r)*-.03)*k*M.H*1.4;gp[0].y+=g.b*.0125*M.H}
+  this.py=damp(this.py??pel.y,pel.y,4,dt);pel.y=lerp(pel.y,this.py,Math.min(.9,.12*TC*(1-cw)+gl*.6));const drop=s.choke?.06:(TC*(1-cw)*(1-af)*(.03+.016*wk)+gl*(1-af)*.285)*M.H+(lk*lm*.075+(s.grab?s.grab.w*(s.grab.z[0]=='l'?.12:s.grab.z=='gut'?.1:.03):0)+(s.bx?s.bx.d:0))*M.H*(1-ld);gp[0].set(pel.x*M.H,Math.max(.115,lerp(pel.y*M.H-drop,(this.lie>0?.13:.12)+.14*Math.abs(Math.sin(this.ro))*ld+(s.ln!=null?(.1*Math.exp(-tl*15)+.035*bump(.2,.045))*lk_:0),ld)),pel.z*M.H);{const g=Gt,k=g.k;gp[0].x+=(g.l*.0055*Math.cos(this.ly)+Math.sin(g.r)*-.03)*k*M.H*1.4;gp[0].y+=g.b*.0095*M.H}
   // ease out of whatever pose came before
   if(this.snapT>0){this.snapT-=dt;const k=Math.max(0,this.snapT/this.snapD),w_=k*k*(3-2*k);for(let b=0;b<NB;b++){const i=b*4;qa.set(this.snapQ[i],this.snapQ[i+1],this.snapQ[i+2],this.snapQ[i+3]);lq[b].slerp(qa,w_)}gp[0].lerp(this.snapP,w_)}
   // getting up: every part leaves the floor in its own time. chest first, then the near knee under him, hips over it, the other boot planted
