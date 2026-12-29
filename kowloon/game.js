@@ -1,6 +1,6 @@
 var scene,CAM,G,P,RN,SKTEX={};const $=id=>document.getElementById(id);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('gf_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('gf_'+k,JSON.stringify(v))}catch{}}};
-const OPT=Object.assign({sens:1,vol:.8,res:720,inv:0},store.get('opt3',{}));
+const OPT=Object.assign({sens:1,vol:.8,res:720,inv:0,hair:1,look:0},store.get('opt3',{}));if(OPT.look!==4){OPT.look=4;OPT.hair=1}
 // ================= particles
 class Parts{constructor(n,add){this.n=n;this.i=0;this.p=new Float32Array(n*3);this.c=new Float32Array(n*4);this.s=new Float32Array(n);this.d=Array.from({length:n},()=>({l:0}));const g=this.g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(this.p,3));g.setAttribute('col',new THREE.BufferAttribute(this.c,4));g.setAttribute('sz',new THREE.BufferAttribute(this.s,1));
   this.m=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{map:{value:TEX.dot},uH:PH,soft:{value:add?1:0}},vertexShader:`attribute vec4 col;attribute float sz;uniform float uH;varying vec4 vC;void main(){vC=col;vec4 m=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(sz*uH*.75/max(.1,-m.z),0.,${add?340:200}.);if(col.a<=0.)gl_Position=vec4(9.,9.,9.,1.);}`,fragmentShader:`uniform sampler2D map;varying vec4 vC;void main(){float a=texture2D(map,gl_PointCoord).a;gl_FragColor=vec4(vC.rgb,vC.a*a);}`}));this.m.frustumCulled=false;this.m.layers.set(2);scene.add(this.m)}
