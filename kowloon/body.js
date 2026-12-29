@@ -171,8 +171,8 @@ class Rig{constructor(key,scale=1){this.key=key;const M=this.M=model(key),mt=thi
    gP2.y+=jx;gQ2.multiply(qb.setFromAxisAngle(XA,jp+Math.sin(this.t*2.1)*.012));gunP.lerp(gP2,ru);gunQ.slerp(gQ2,ru)}
   if(s.draw>0){const q=s.draw*s.draw*(3-2*s.draw);if(long){at(-.2,.72,-.1,ta);tc.set(.25,.75,-.6).applyQuaternion(Q2);td.set(.3,.5,.8).applyQuaternion(Q2)}else{at(-.24,-.02,.0,ta);tc.set(-.06,-1,.06).applyQuaternion(Q2);td.set(0,.06,1).applyQuaternion(Q2)}frameQ(tc,td,gQ2).multiply(XZ);gunP.lerp(ta,q);gunQ.slerp(gQ2,q)}
   // a big jacket is in the way: whatever the hands hold stays outside it. the outline is the garment's own, in chest space
-  if(this.suit&&ld<.6){let need=0;const inv=qci.copy(Q2).invert(),pts=long?[[0,-.05,-.03],[0,-.05,.05],[0,-.09,.09],[0,0,(w.fz||.24)*.55],[0,-.03,w.fz||.24]]:[[0,-.05,-.02],[0,0,.08]];for(const q of pts){ta.set(q[0],q[1],q[2]).applyQuaternion(gunQ).add(gunP).sub(gp[bS1]).applyQuaternion(inv).divideScalar(M.H);if(ta.y<-.34||ta.y>.24)continue;const low=s3((ta.y+.34)/.09),x=ta.x/.27;if(Math.abs(x)<1){const z=.222*Math.sqrt(1-x*x)*low+.026;need=Math.max(need,z-ta.z)}}
-   this.clr=damp(this.clr||0,cl(need/.24)*.24,18,dt);if(this.clr>.002)gunP.add(ta.set(0,-.12,1).normalize().applyQuaternion(Q2).multiplyScalar(Math.max(this.clr,Math.min(need,.24)*.9)*M.H))}
+  if(this.suit&&ld<.6){let need=0;const inv=qci.copy(Q2).invert(),pts=long?[[0,-.05,-.03],[0,-.05,.05],[0,-.09,.09],[0,0,(w.fz||.24)*.55],[0,-.03,w.fz||.24]]:[[0,-.05,-.02],[0,0,.08]];for(const q of pts){ta.set(q[0],q[1],q[2]).applyQuaternion(gunQ).add(gunP).sub(gp[bS1]).applyQuaternion(inv).divideScalar(M.H);if(ta.y<-.42||ta.y>.24)continue;const low=s3((ta.y+.42)/.09),x=ta.x/.31;if(Math.abs(x)<1){const z=.255*Math.sqrt(1-x*x)*low+.026;need=Math.max(need,z-ta.z)}}
+   this.clr=damp(this.clr||0,cl(need/.27)*.27,18,dt);if(this.clr>.002)gunP.add(ta.set(0,-.12,1).normalize().applyQuaternion(Q2).multiplyScalar(Math.max(this.clr,Math.min(need,.27)*.9)*M.H))}
   if(s.gy!=null&&ld>.3){const lo=s.gy+(.15+.07*Math.abs(Math.sin(this.ro||0)))*M.H-Math.min(gunP.y,gunP.y+ta.set(0,-.04,w.fz||0).applyQuaternion(gunQ).y);if(lo>0)gunP.y+=lo}
   G_.position.copy(gunP);G_.quaternion.copy(gunQ);if(aw>.5&&!long){}const L2=(x,y,z,o)=>o.set(x,y,z).applyQuaternion(gunQ);
   // right hand on the grip
@@ -189,7 +189,7 @@ class Rig{constructor(key,scale=1){this.key=key;const M=this.M=model(key),mt=thi
      if(D_===RT.shell){m.quaternion.copy(gunQ).multiply(qa.setFromAxisAngle(XA,1.5708));m.position.copy(te2).add(ta.set(0,.028,.03).applyQuaternion(gunQ))}
      else if(w.key=='python'){m.quaternion.copy(gunQ).multiply(qa.setFromAxisAngle(XA,1.5708));m.position.copy(te2).add(ta.set(-.02,.015,.02).applyQuaternion(gunQ))}
      else{const far=cl(te2.distanceTo(place('mag',ta3))/.3);m.quaternion.copy(gunQ).multiply(qa.setFromAxisAngle(XA,far*.5));m.position.copy(te2).sub(ta.set(0,lo+.018,mc.z).applyQuaternion(m.quaternion))}}}}else this.hOn=0;
-if(lw>.02)this.grab(0,te2,v1_,v2_,long&&A>.02?pL.lerp(ta.set(.12,-1,.1).applyQuaternion(Q2),A):pL,lw);if(s.toss!=null)this.toss(s,at,pL)}
+this.lw_=lw;if(lw>.02)this.grab(0,te2,v1_,v2_,long&&A>.02?pL.lerp(ta.set(.12,-1,.1).applyQuaternion(Q2),A):pL,lw);if(s.toss!=null)this.toss(s,at,pL)}
  // where the butt goes: the pocket inside the shoulder joint
  butt(o){const H=this.M.H;return o.set(.095,.035,.07).multiplyScalar(H).applyQuaternion(gq[bS2]).add(gp[bRU])}
  // left arm: cocked behind the ear, whipped through, across the body and home. t<0 winding up, 0 the arm comes over

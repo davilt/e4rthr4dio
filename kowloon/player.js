@@ -139,7 +139,6 @@ function press(a){if(G.state=='dead'&&(a=='reload'||a=='use'))return again();if(
  else if(a=='crouch'){if(P.air||P.slide||P.exec||P.last>0)return;if(P.low){P.getup=Math.max(P.getup,.001);P.crouch=1}else if(G.in.run&&P.spd>3.2)slide();else{P.crouch=P.crouch?0:1;SND.cloth(P.x,P.z)}}
  else if(a=='reload')reload();
  else if(a=='torch'){if(P.guns.some(g=>g&&g.att.light)){P.flashOn=!P.flashOn;SND.click()}else toast('NO FLASHLIGHT')}
- else if(a=='hair'){HAIR.set(!OPT.hair);relight(P.rig.mat,P.x,P.y+1.1,P.z,1)}
  else if(a=='swap')P.shoulder*=-1;
  else if(a=='slow'){if(G.slow)G.slow=0;else if(P.adr>.12){G.slow=1}if(!P.air)SND.slow(G.slow)}
  else if(a=='knock'){if(P.busy||P.heal||P.ck||P.rch&&P.rch.k=='rap')return;P.rch=null;reach('rap',.75);setTimeout(()=>{if(G.state=='play'&&!P.dead){SND.knock(P.x,P.z);noise(P.x,P.z,8.5,'noise')}},230)}
