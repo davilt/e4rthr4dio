@@ -106,7 +106,7 @@ function aimPoint(){const d=camDir(),c=CAM.position,s=G.cd+.1;const x=c.x+d.x*s,
 // ================= camera
 let camP=null;const CS_={yaw:0,pitch:0};
 function updCam(dt){const e=P.exec,k=G.kc;let fov=66;
- if(e){CAM.position.copy(e.cam);CAM.position.x+=Math.sin(G.t*1.3)*.03;CAM.lookAt(e.f.x,1.15,e.f.z);fov=52}
+ if(e&&e.on){CAM.position.copy(e.cam);CAM.position.x+=Math.sin(G.t*1.3)*.03;CAM.lookAt(e.f.x,1.15,e.f.z);fov=52}
  else if(k){k.a+=dt*.55;const f=k.f,d=ray(f.x,1.1,f.z,Math.sin(k.a)*.95,.3,Math.cos(k.a)*.95,2.6)-.25;CAM.position.set(f.x+Math.sin(k.a)*.95*d,1.1+.3*d,f.z+Math.cos(k.a)*.95*d);CAM.lookAt(f.x,1,f.z);fov=50}
  else{if(P.last>0){const f=P.killer,a=Math.atan2(f.x-P.x,f.z-P.z);if(!G.moused){G.yaw+=wrap(a-G.yaw)*(1-Math.exp(-7*dt));G.pitch=damp(G.pitch,Math.atan2(.5,Math.hypot(f.x-P.x,f.z-P.z)+.8),7,dt)}}
   const aim=G.aim,ty=P.y+P.airY+(P.dead?.4:P.low||P.air||P.last>0?.62:P.slide?.85:P.crouch?1.08:1.52),mel=!P.w.cal,want=P.dead?3:aim?1.42:P.air?2.6:run_()?2.95:mel&&(SND.heat>1||G.lk)?2.95:P.crouch?2.15:2.5,sh=(aim?.6:mel?.3:.42)*P.shoulder;G.ty=G.ty===undefined?ty:damp(G.ty,ty,13,dt);G.want=damp(G.want||want,want,10,dt);

@@ -158,7 +158,7 @@ function updPlayer(dt,rdt){
  // caught from behind with a gun on them, hands go up
  if(G.aim&&w.cal&&G.onFoe&&!G.onFoe.boss){const f=G.onFoe,d=Math.hypot(f.x-P.x,f.z-P.z);if(d<4.2&&(f.st=='idle'||f.st=='patrol')&&Math.abs(wrap(Math.atan2(f.x-P.x,f.z-P.z)-f.yaw))<1.2)f.freeze()}
  // prey for takedown
- G.prey=null;if(!P.air&&!P.low&&!P.last&&!P.drag&&!P.mv){let bd=P.hold>0?1.7:1.5;for(const f of G.foes){if(f.dead||f.st=='fight'||f.boss||f.down>0)continue;const dx=f.x-P.x,dz=f.z-P.z,d=Math.hypot(dx,dz);if(d<bd&&Math.abs(wrap(Math.atan2(dx,dz)-f.yaw))<1.15&&Math.abs(wrap(Math.atan2(dx,dz)-G.yaw))<1.2&&los(P.x,1.2,P.z,f.x,1.2,f.z)){bd=d;G.prey=f}}}
+ G.prey=null;if(!P.air&&!P.low&&!P.last&&!P.drag&&!P.mv){let bd=P.hold>0?4.2:3.4;for(const f of G.foes){if(f.dead||f.st=='fight'||f.boss||f.down>0)continue;const dx=f.x-P.x,dz=f.z-P.z,d=Math.hypot(dx,dz);const fa=cl((d-1.5)/2);if(d<bd&&Math.abs(wrap(Math.atan2(dx,dz)-f.yaw))<1.2&&Math.abs(wrap(Math.atan2(dx,dz)-G.yaw))<1.2-.6*fa&&los(P.x,1.2,P.z,f.x,1.2,f.z)&&(d<1.6||reachable(f))){bd=d;G.prey=f}}}
  G.fin=null;if(!G.prey)for(const f of G.foes)if(!f.dead&&f.down>0&&Math.hypot(f.x-P.x,f.z-P.z)<1.5)G.fin=f;
  if(P.hold>0){if(G.prey)P.hold+=rdt;else if(P.hold>.35)P.hold=0;else P.hold+=rdt}
  // things in reach
@@ -168,8 +168,13 @@ function updPlayer(dt,rdt){
   if(!u)for(const f of G.foes)if(f.dead>1.2){const d=Math.hypot(f.x-P.x,f.z-P.z);if(d<1){u={t:'body',o:f,n:'DRAG BODY'};break}}}
  G.use=u;if(stairs&&P.y<-1.45)descend()}
 // ================= takedown from behind: hands, then the tool, close and ugly
+// is the floor clear between us and the spot behind him
+function reachable(f){const a=f.x-Math.sin(f.yaw)*.62,b=f.z-Math.cos(f.yaw)*.62,n=Math.ceil(Math.hypot(a-P.x,b-P.z)/.15);for(let i=1;i<=n;i++){const x=P.x+(a-P.x)*i/n,z=P.z+(b-P.z)*i/n;for(const[p,q]of[[.13,.13],[-.13,.13],[.13,-.13],[-.13,-.13]]){const c=ix(Math.floor((x+p)/CS),Math.floor((z+q)/CS));if(L.ai[c]||L.mv[c]&&!L.doorCell?.[c])return false}}return true}
 function execute(f,tier){P.exec={f,tier,t:0,dur:[0,1.2,1.9,2.7][tier],n:0};P.hold=0;P.mv=null;G.execs++;P.crouch=0;if(P.drag){P.drag.drag=0;P.drag=null}f.stun=9;let b=null;for(let i=0;i<12;i++){const a=f.yaw+i*.52+.6,x=f.x+Math.sin(a)*2.4,z=f.z+Math.cos(a)*2.4;const t=ray(f.x,1.2,f.z,Math.sin(a)*.93,.3,Math.cos(a)*.93,2.7);if(!b||t>b.t)b={t,a}}P.exec.cam=v3(f.x+Math.sin(b.a)*(b.t-.25)*.93,1.2+b.t*.28,f.z+Math.cos(b.a)*(b.t-.25)*.93);noise(f.x,f.z,[0,8,3,1][tier],'noise',f)}
-function stepExec(rdt){const e=P.exec,f=e.f,r=P.rig;e.t+=rdt;const s=Math.sin(f.yaw),c=Math.cos(f.yaw),k=1-Math.exp(-12*rdt),m=P.guns[0],w=W[m.k];P.x+=(f.x-s*.62-P.x)*k;P.z+=(f.z-c*.62-P.z)*k;P.yaw=f.yaw;r.setGun(m.k,m.att);r.carry(P.guns.filter(q=>q&&q!==m&&q.k!='fists'),{sheath:/machete|katana/.test(m.k)?m.k:'',sling:!!P.guns[2],belt:1,pouch:!!(P.guns[1]||P.guns[2])});const seq=[[],['hvy'],['a1','hvy'],['a1','a2','hvy']][e.tier],T=e.dur/seq.length,i=Math.min(seq.length-1,Math.floor(e.t/T)),q=M[seq[i]];
+function stepExec(rdt){const e=P.exec,f=e.f,r=P.rig;const s=Math.sin(f.yaw),c=Math.cos(f.yaw),k=1-Math.exp(-12*rdt),m=P.guns[0],w=W[m.k];
+ // from further off: rush him first
+ if(!e.on){const tx=f.x-s*.62-P.x,tz=f.z-c*.62-P.z,d=Math.hypot(tx,tz);e.ru=(e.ru||0)+rdt;if(d>.3&&e.ru<1.2){e.sp=Math.min(7.2,(e.sp??3)+rdt*22);const q=Math.min(d,e.sp*rdt)/d;P.x+=tx*q;P.z+=tz*q;const a=Math.atan2(tx,tz);P.yaw+=wrap(a-P.yaw)*(1-Math.exp(-20*rdt));r.setGun(m.k,m.att);r.root.position.set(P.x,P.y,P.z);r.root.rotation.y=P.yaw;r.pose(rdt,{vf:e.sp*.75,vs:0,dir:v3(Math.sin(P.yaw),0,Math.cos(P.yaw)),aiming:0});f.rig.pose(rdt,{vf:0,vs:0,dir:f.dir});return}e.on=1}
+ e.t+=rdt;P.x+=(f.x-s*.62-P.x)*k;P.z+=(f.z-c*.62-P.z)*k;P.yaw=f.yaw;r.setGun(m.k,m.att);r.carry(P.guns.filter(q=>q&&q!==m&&q.k!='fists'),{sheath:/machete|katana/.test(m.k)?m.k:'',sling:!!P.guns[2],belt:1,pouch:!!(P.guns[1]||P.guns[2])});const seq=[[],['hvy'],['a1','hvy'],['a1','a2','hvy']][e.tier],T=e.dur/seq.length,i=Math.min(seq.length-1,Math.floor(e.t/T)),q=M[seq[i]];
  if(e.i!==i){e.i=i;e.h=0;const pre=q.c=='chop';if(pre){r.play('chop',{from:.5,to:.96,rate:1.4,hold:1});e.pre=1}else{r.play(q.c,{from:q.from,to:q.to,rate:1,hold:1});e.pre=0}e.t0=e.t}
  const lt=e.t-e.t0;if(e.pre&&lt>.4){e.pre=0;e.t0=e.t;r.play('chop',{from:0,to:.8,rate:1.1,hold:1,fade:.03})}
  r.root.position.set(P.x,P.y,P.z);r.root.rotation.y=P.yaw;r.pose(rdt,{vf:0,vs:0,dir:v3(s,0,c),aiming:0});

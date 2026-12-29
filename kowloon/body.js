@@ -10,10 +10,12 @@ function frameQ(dir,pole,out){_bx.copy(dir).normalize();_by.copy(pole).addScaled
 const MODEL={};
 function model(k){if(MODEL[k])return MODEL[k];const c=CAST.m[k],b=unb(c.b),n=c.nv;let o=0;const take=(T,m)=>{const a=new T(b.slice(o,o+n*m*T.BYTES_PER_ELEMENT));o+=n*m*T.BYTES_PER_ELEMENT;return a};
  const pq=take(Uint16Array,3),p=new Float32Array(n*3);for(let i=0;i<p.length;i++)p[i]=pq[i]/65535*3-1;const g=new THREE.BufferGeometry(),A=(m,a,s,z)=>g.setAttribute(m,new THREE.BufferAttribute(a,s,z));A('position',p,3);A('normal',take(Int8Array,3),3,true);A('uv',take(Uint16Array,2),2,true);A('skinIndex',take(Uint8Array,4),4);A('skinWeight',take(Uint8Array,4),4,true);const ao=take(Uint8Array,1),col=new Float32Array(n*3);for(let i=0;i<n;i++)col[i*3]=col[i*3+1]=col[i*3+2]=.25+.8*ao[i]/255;A('color',col,3);g.setIndex(new THREE.BufferAttribute(new Uint16Array(b.slice(o,o+c.nf*6)),1));
+ // the same body with hands shaped for a gun: trigger finger out, the other palm open under the fore-end
+ let gG=g;if(c.hd){const[ho,hn]=c.hd,vi=new Uint16Array(b.slice(ho,ho+hn*2)),dp=new Int16Array(b.slice(ho+hn*2,ho+hn*8)),nn=new Int8Array(b.slice(ho+hn*8,ho+hn*11)),p2=p.slice(),n2=g.attributes.normal.array.slice();for(let i=0;i<hn;i++)for(let k=0;k<3;k++){p2[vi[i]*3+k]+=dp[i*3+k]/32767*.16;n2[vi[i]*3+k]=nn[i*3+k]}gG=new THREE.BufferGeometry();for(const a in g.attributes)gG.setAttribute(a,g.attributes[a]);gG.setAttribute('position',new THREE.BufferAttribute(p2,3));gG.setAttribute('normal',new THREE.BufferAttribute(n2,3,true));gG.setIndex(g.index)}
  const J=c.J.map(j=>new V3(...j)),D=(a,b)=>J[b].clone().sub(J[a]),inv=q=>q.clone().invert();
  const limb=(u,l,e,pole)=>({u,l,e,a:D(u,l).length(),b:D(l,e).length(),fu:frameQ(D(u,l),pole,new Q4()).invert(),fl:frameQ(D(l,e),pole,new Q4()).invert()});
  const hand=(h,s)=>{const f=c.hf[s],u=new V3(...f.u),v=new V3(...f.v),gr=new V3(...f.g).sub(J[h]);const pn=new V3().crossVectors(v,u).normalize();if(s=='L')pn.negate();return{fi:frameQ(v,u,new Q4()).invert(),g:gr.multiplyScalar(.93).addScaledVector(pn,.024),v:v.normalize(),u:u.addScaledVector(v,-u.dot(v)).normalize()}};
- return MODEL[k]={g,J,off:J.map((j,i)=>BP_[i]<0?j.clone():D(BP_[i],i)),arm:[limb(bLU,bLF,bLH,new V3(0,-.2,-1)),limb(bRU,bRF,bRH,new V3(0,-.2,-1))],leg:[limb(bLT,bLC,bLA,new V3(0,0,1)),limb(bRT,bRC,bRA,new V3(0,0,1))],hand:[hand(bLH,'L'),hand(bRH,'R')],H:J[0].y/.895}}
+ return MODEL[k]={g,gG,J,off:J.map((j,i)=>BP_[i]<0?j.clone():D(BP_[i],i)),arm:[limb(bLU,bLF,bLH,new V3(0,-.2,-1)),limb(bRU,bRF,bRH,new V3(0,-.2,-1))],leg:[limb(bLT,bLC,bLA,new V3(0,0,1)),limb(bRT,bRC,bRA,new V3(0,0,1))],hand:[hand(bLH,'L'),hand(bRH,'R')],H:J[0].y/.895}}
 // scratch
 const gq=Array.from({length:NB},()=>new Q4()),gp=Array.from({length:NB},()=>new V3()),lq=Array.from({length:NB},()=>new Q4()),acc=new Float32Array(NB*4),pel=new V3();
 function mix(c,t,w){if(w<=.001)return;const x=((t%1)+1)%1*c.n,i=Math.floor(x)%c.n,j=(i+1)%c.n,f=x-Math.floor(x),a=i*NB*4,b=j*NB*4,q=c.q;for(let k=0;k<NB;k++){const o=k*4;let d=0;const v=mix.v;for(let m=0;m<4;m++){v[m]=q[a+o+m]*(1-f)+q[b+o+m]*f;d+=v[m]*acc[o+m]}const s=d<0?-w:w;for(let m=0;m<4;m++)acc[o+m]+=v[m]*s}const P0=c.p[i],P1=c.p[j];pel.x+=(P0[0]*(1-f)+P1[0]*f)*w;pel.y+=(P0[1]*(1-f)+P1[1]*f)*w;pel.z+=(P0[2]*(1-f)+P1[2]*f)*w}mix.v=[0,0,0,0];
@@ -26,7 +28,7 @@ class Rig{constructor(key,scale=1){this.key=key;const M=this.M=model(key),mt=thi
   const m=this.mesh=new THREE.SkinnedMesh(M.g,mt);m.boundingSphere=new THREE.Sphere(new V3(0,.9,0),1.7);m.bind(new THREE.Skeleton(this.bones,M.J.map(j=>new THREE.Matrix4().makeTranslation(-j.x,-j.y,-j.z))),new THREE.Matrix4());this.root.add(m);
   this.gmat=charMat(TEX.guns,NRM.guns);for(const u of['uA','uKd','uKc'])this.gmat.uniforms[u]=mt.uniforms[u];this.gun=new THREE.Mesh(gunGeo('hammer'),this.gmat);this.gun.frustumCulled=false;this.root.add(this.gun);m.layers.enable(1);this.gun.layers.enable(1);this.root.scale.setScalar(scale);this.s=scale;
   this.hl=new V3();this.ph=Math.random();this.t=Math.random()*20;this.aim=0;this.cr=0;this.lie=0;this.ly=0;this.flinch=0;this.mv=0;this.gk='';this.fw=Math.random()<.5?1:-1;const r=Math.random();this.idle=key=='player'?'idle':r<.35?'look':r<.7?'stand':r<.85?'tense':'idle';this.walk=key=='player'?'walk':r<.4?'cool':r<.75?'walk':'slow';scene.add(this.root)}
- setGun(k,a){const key=k+JSON.stringify(a||0);if(this.gk!==key){this.gk=key;if(k)this.gun.geometry=gunGeo(k,a)}this.k=k;this.att=a||{}}
+ setGun(k,a){const key=k+JSON.stringify(a||0);if(this.gk!==key){this.gk=key;if(k)this.gun.geometry=gunGeo(k,a);const q=k&&W[k]&&W[k].cal?this.M.gG:this.M.g;if(this.mesh.geometry!==q)this.mesh.geometry=q}this.k=k;this.att=a||{}}
  // take over the body with a clip. rate, start, end, fade; up = arms and trunk only
  play(name,o={}){const c=CLIP[name];if(!c)return null;this.snapQ=this.snapQ||new Float32Array(NB*4);for(let b=0;b<NB;b++){const q=this.bones[b].quaternion,i=b*4;this.snapQ[i]=q.x;this.snapQ[i+1]=q.y;this.snapQ[i+2]=q.z;this.snapQ[i+3]=q.w}this.snapP=this.bones[0].position.clone();this.snapT=this.snapD=o.fade??FADE;return this.act={name,c,t:o.from||0,to:o.to??c.dur,rate:o.rate||1,up:o.up,legs:o.legs,rec:o.rec,hold:o.hold,out:o.out??.16,w:1,loop:!c.once}}
  stop(fade=.14){if(this.act){const a=this.act;this.play(a.name,{fade});this.act=null}}
@@ -44,7 +46,7 @@ class Rig{constructor(key,scale=1){this.key=key;const M=this.M=model(key),mt=thi
  pose(dt,s){if(s.dead)return this.ragStep(dt);const M=this.M,w=W[this.k]||W.hammer,vf=s.vf||0,vs=s.vs||0,sp=Math.hypot(vf,vs);this.t+=dt;this.aim=damp(this.aim,s.aiming?1:0,13,dt);this.cr=damp(this.cr,s.crouch?1:0,9,dt);this.lie=damp(this.lie,s.lie||0,11,dt);this.flinch=damp(this.flinch,0,6,dt);this.mv=damp(this.mv,sp,12,dt);
   const A=this.aim,cr=this.cr,ld=Math.min(1,Math.abs(this.lie)/1.35),v=this.mv;
   // ---- legs from motion capture, turned toward travel
-  let md=sp>.25?Math.atan2(vs,vf):0,back=1;if(Math.abs(md)>1.85){md=wrap(md-Math.PI);back=-1}this.ly+=wrap(cl(md,-1.35,1.35)-this.ly)*(1-Math.exp(-9*dt));this.bk=damp(this.bk??1,back,10,dt);
+  let md=sp>.25?Math.atan2(vs,vf):0,back=1;if(Math.abs(md)>1.85){md=wrap(md-Math.PI);back=-1}{const st=A*(1-cl(v/.9))*(1-ld);if(st>.01&&W[this.k]&&W[this.k].cal)md-=st*(w.long?.55:.2)}this.ly+=wrap(cl(md,-1.35,1.35)-this.ly)*(1-Math.exp(-9*dt));this.bk=damp(this.bk??1,back,10,dt);
   const cw=cr*(1-ld),wi=(1-cl(v/.75)),wr=cl((v-1.5)/1.6)*(1-cr),ws=cl((v-3.4)/1.7)*(1-cr),wk=(1-wi),W_=wk*(1-wr),R_=wk*wr*(1-ws),S_=wk*wr*ws,CW=CLIP[this.walk],dist=(lerp(CW.dist,CLIP.crFwd.dist,cw)*(1-wr)+CLIP.run.dist*wr*(1-ws)+CLIP.sprint.dist*wr*ws)*this.s*(v>1.2&&wr<1?1+Math.min(.35,(v-1.2)*.22)*(1-wr):1);
   this.ph=((this.ph+v*dt/dist*back)%1+1)%1;acc.fill(0);pel.set(0,0,0);const ic=CLIP[s.stance&&A<.5?'swIdle':A>.5||cr>.5?'idle':this.idle];{const st=1-cw;mix(ic,this.t/ic.dur,wi*st);mix(CW,this.ph,W_*st);mix(CLIP.run,this.ph,R_*st);mix(CLIP.sprint,this.ph,S_*st);if(cw>.01){mix(CLIP.crIdle,this.t/CLIP.crIdle.dur,wi*cw);mix(CLIP.crFwd,this.ph,wk*cw)}}
   for(let b=0;b<NB;b++){const o=b*4;lq[b].set(acc[o],acc[o+1],acc[o+2],acc[o+3]).normalize()}
@@ -53,9 +55,9 @@ class Rig{constructor(key,scale=1){this.key=key;const M=this.M=model(key),mt=thi
   // jackets have bulk: hold the upper arms off the ribs
   {const k=.11*(1-aw*.6);lq[bLU].premultiply(qa.setFromAxisAngle(ZA,k));lq[bRU].premultiply(qa.setFromAxisAngle(ZA,-k))}
   // steady the trunk while aiming
-  if(A>.01&&aw<.5)for(const b of[bS,bS1,bS2,bN])lq[b].slerp(IDQ,A*.65*(1-cw*.35));
+  if(A>.01&&aw<.5)for(const b of[bS,bS1,bS2,bN])lq[b].slerp(IDQ,A*(.65+cw*.2));if(A*cw>.01&&aw<.5)lq[bP].slerp(IDQ,A*cw*.6);
   lq[bP].premultiply(qa.setFromAxisAngle(YA,this.ly*(1-ld)*(1-af)));
-  const long=w.long&&this.k,dy=s.dir?cl(s.dir.y,-.95,.95):0,pit=-Math.asin(dy)*.55*A,lean=(cw*A*.12+pit*(1-ld))*(1-aw)+(s.exec?.12:0)-(s.choke?.1:0),tw=(-this.ly*(1-ld)-(long?.62*A*(1-ld*.6):A*.1))*(1-aw)+this.flinch*.3*this.fw,fl=this.flinch*.28+(ld?(this.lie>0?-.5:.42)*ld*A:0);
+  const long=w.long&&this.k,dy=s.dir?cl(s.dir.y,-.95,.95):0,pit=-Math.asin(dy)*.55*A,lean=((cw*.1+(long?.13:.07))*A*(1-ld)+pit*(1-ld))*(1-aw)+(s.exec?.12:0)-(s.choke?.1:0),tw=(-this.ly*(1-ld)-(long?.72*A*(1-ld*.6):A*.16))*(1-aw)+this.flinch*.3*this.fw,fl=this.flinch*.28+(ld?(this.lie>0?-.5:.42)*ld*A:0);
   for(const[b,k]of[[bS,.3],[bS1,.35],[bS2,.35]])lq[b].premultiply(qa.setFromAxisAngle(YA,tw*k)).premultiply(qb.setFromAxisAngle(XA,lean*k+fl*k));
   // whole body laid out for dives and prone
   if(ld>.001){QX.setFromAxisAngle(XA,this.lie);lq[bP].slerp(IDQ,ld).premultiply(QX)}
@@ -68,7 +70,7 @@ class Rig{constructor(key,scale=1){this.key=key;const M=this.M=model(key),mt=thi
   if(ld>.05&&s.air!==undefined);if(ld>.3){const cr_=s.crawl?Math.sin(s.crawl*4.6)*.55:0,k=ld*.35*(s.fly?1:.35);for(const[i,m]of[[bLC,1.5+cr_*3],[bRC,.6-cr_*3+(s.crawl?.9:0)]]){lq[i].premultiply(qa.setFromAxisAngle(XA,k*m));gq[i].copy(gq[BP_[i]]).multiply(lq[i]);this.sub(i)}for(const[i,m]of[[bLT,-.35],[bRT,.25]]){lq[i].premultiply(qa.setFromAxisAngle(XA,k*m*(this.lie>0?1:-1)));gq[i].copy(gq[BP_[i]]).multiply(lq[i]);this.sub(i)}}
   if(s.leg>0){const L=M.leg[1],k=s.leg,low=s.legLow;ta.set(-.06,low?lerp(.55,.12,k):lerp(.35,1.02,k),lerp(.1,low?.5:.98,k)).multiplyScalar(M.H);te.copy(gp[L.e]).lerp(ta,Math.min(1,k*3));tb.set(-.15,.6,.8);this.solve(L,te.clone(),tb.clone());gq[L.e].premultiply(qa.setFromAxisAngle(XA,low?0:-1.1*k));this.setG(L.e);this.sub(L.e)}
   // head looks where the gun looks
-  dirL.copy(s.dir||ZA).applyAxisAngle(YA,-this.root.rotation.y);{const la=Math.max(A,ld*.9)*.85;if((this.ru||0)>.05){gq[bH].premultiply(qa.setFromAxisAngle(XA,this.ru*.3));this.setG(bH)}if(la>.02){const y=cl(Math.atan2(dirL.x,dirL.z),-1.2,1.2),p=-Math.asin(cl(dirL.y,-1,1))+(this.ru||0)*.34;qa.setFromAxisAngle(YA,y).multiply(qb.setFromAxisAngle(XA,p*.9)).multiply(qb.setFromAxisAngle(ZA,long?-.13*A:0));gq[bH].slerp(qa,la);this.setG(bH);lq[bN].slerp(IDQ,.0)}else if(s.look){gq[bH].premultiply(qa.setFromAxisAngle(YA,s.look));this.setG(bH)}}
+  dirL.copy(s.dir||ZA).applyAxisAngle(YA,-this.root.rotation.y);{const la=Math.max(A,ld*.9)*.85;if((this.ru||0)>.05){gq[bH].premultiply(qa.setFromAxisAngle(XA,this.ru*.3));this.setG(bH)}if(la>.02){if(long&&W[this.k].cal&&A>.02&&aw<.5){const q=A*(1-(this.ru||0))*(1-ld);gq[bN].premultiply(qa.setFromAxisAngle(XA,.3*q)).premultiply(qa.setFromAxisAngle(ZA,.34*q));this.setG(bN);this.sub(bN)}const y=cl(Math.atan2(dirL.x,dirL.z),-1.2,1.2),p=-Math.asin(cl(dirL.y,-1,1))+(this.ru||0)*.34;qa.setFromAxisAngle(YA,y).multiply(qb.setFromAxisAngle(XA,p*.9)).multiply(qb.setFromAxisAngle(ZA,long?.2*A*(1-(this.ru||0)):0)).multiply(qb.setFromAxisAngle(XA,long?.1*A:.03*A));gq[bH].slerp(qa,la);this.setG(bH);lq[bN].slerp(IDQ,.0)}else if(s.look){gq[bH].premultiply(qa.setFromAxisAngle(YA,s.look));this.setG(bH)}}
   this.arms(dt,s,w,aw>.5&&!ac.legs?0:A,ld,ac&&ac.legs?0:aw);this.write();return this}
  arms(dt,s,w,A,ld,aw=0){const M=this.M,C2=gp[bS2],Q2=gq[bS2],at=(x,y,z,o)=>o.set(x,y-.42,z).multiplyScalar(M.H).applyQuaternion(Q2).add(C2),G_=this.gun,hR=M.hand[1],pR=tb0.set(-.5,-.85,-.35).applyQuaternion(Q2),pL=tb1.set(.55,-.8,-.25).applyQuaternion(Q2),sw=s.swing||0;G_.visible=!!this.k&&!s.nogun;
   if(s.hands){at(.3,.86,.12,lhT);at(-.3,.88,.12,rhT);this.solve(M.arm[0],lhT,tb1.set(.9,-.2,-.2).applyQuaternion(Q2));this.solve(M.arm[1],rhT,tb0.set(-.9,-.2,-.2).applyQuaternion(Q2));G_.visible=false;return}
@@ -79,13 +81,15 @@ class Rig{constructor(key,scale=1){this.key=key;const M=this.M=model(key),mt=thi
    ta.copy(hR.v).applyQuaternion(gq[bRH]);tc.copy(hR.u).applyQuaternion(gq[bRH]);ta.addScaledVector(tc,.22).normalize();frameQ(ta,tc,qa);G_.quaternion.copy(qa).multiply(ZX);G_.position.copy(hR.g).applyQuaternion(gq[bRH]).add(gp[bRH]);if(s.throw_>0)this.toss(s,at,pL);return}
   // ---- firearm
   let d=dirL;const long=w.long,kick=(s.kick||0)*(long?.035:.05);if(long){// stock in the shoulder
-    at(-.135,.505,.11,gunP);gunP.addScaledVector(d,(w.st||.28)-kick)}
-  else{ta.copy(gp[bLU]).add(gp[bRU]).multiplyScalar(.5);gunP.copy(ta).addScaledVector(d,.44-kick);gunP.y+=.075*(1-ld)+.05*ld}
+    this.butt(gunP);gunP.addScaledVector(d,Math.max(w.st||.28,.33)-kick)}
+  else{ta.copy(gp[bLU]).add(gp[bRU]).multiplyScalar(.5);gunP.copy(ta).addScaledVector(d,.505-kick);gunP.y+=.105*(1-ld)+.05*ld}
   if(s.near>.01){ta.set(long?.1:0,1,.35).normalize();dn_.copy(d).lerp(ta,s.near*.85).normalize();gunP.addScaledVector(d,-s.near*(long?.2:.16));gunP.y+=s.near*(long?-.1:-.02);d=dn_}
   tc.set(0,1,0);if(Math.abs(d.y)>.96)tc.set(0,0,1);frameQ(d,tc,gunQ).multiply(XZ);
   if((s.kick||0)>.02){ta.set(-1,0,0).applyQuaternion(gunQ);gunQ.premultiply(qa.setFromAxisAngle(ta,(s.kick)*(long?.045:.15)*Math.min(1.6,w.boom||1)))}
-  if(A<.995){if(long){at(-.115,.225,.225,gP2);ta.set(.66,-.42,.6).normalize().applyQuaternion(Q2);tc.set(.1,.8,.5).applyQuaternion(Q2);frameQ(ta,tc,gQ2).multiply(XZ)}else{// pistol hangs in the walking hand
-     gP2.copy(hR.g).applyQuaternion(gq[bRH]).add(gp[bRH]);ta.copy(hR.u).applyQuaternion(gq[bRH]);tc.copy(hR.v).applyQuaternion(gq[bRH]);frameQ(ta,tc,gQ2).multiply(XZ);ta.set(0,.045,0).applyQuaternion(gQ2);gP2.add(ta)}
+  // not aiming: butt high on the ribs, muzzle down across the body. running: brought up across the chest
+  const rn=this.rn=damp(this.rn||0,cl((this.mv-2.2)/1.4)*(1-this.cr),8,dt),bb=Math.sin(this.ph*12.566)*rn;
+  if(A<.995){if(long){const st=w.st||.28,sh=cl((.3-st)/.12);ta.set(lerp(.66,.52,rn),lerp(-.47,.62,rn),lerp(.56,.42,rn)).normalize();at(lerp(-.2,-.16,rn),lerp(.42,.16,rn)-sh*.06+bb*.012,lerp(.07,.17,rn)+sh*.05,gP2);ta.applyQuaternion(Q2);gP2.addScaledVector(ta,lerp(st,.1,rn));tc.set(-.12,.8,.5).applyQuaternion(Q2);frameQ(ta,tc,gQ2).multiply(XZ)}
+   else{at(lerp(-.05,-.17,rn),lerp(.2,.27,rn)+bb*.02,lerp(.36,.27,rn)+Math.sin(this.ph*6.283)*.07*rn,gP2);ta.set(lerp(.16,.3,rn),lerp(-.72,.35,rn),lerp(.7,.85,rn)).normalize().applyQuaternion(Q2);tc.set(0,1,.35).applyQuaternion(Q2);frameQ(ta,tc,gQ2).multiply(XZ)}
    gunP.lerp(gP2,1-A);gunQ.slerp(gQ2,1-A)}
   // ---- reload: the gun comes in to the chest, canted, and the off hand does the work
   const R_=s.rl,D_=R_&&R_.d,e=R_?R_.e:0,busy=R_&&e<(D_===RT.shell?9:R_.T-.24);this.ru=damp(this.ru||0,busy?1:0,busy?11:9,dt);const ru=this.ru;
@@ -98,10 +102,10 @@ class Rig{constructor(key,scale=1){this.key=key;const M=this.M=model(key),mt=thi
   if(s.draw>0){const q=s.draw*s.draw*(3-2*s.draw);if(long){at(-.2,.72,-.1,ta);tc.set(.25,.75,-.6).applyQuaternion(Q2);td.set(.3,.5,.8).applyQuaternion(Q2)}else{at(-.24,-.02,.0,ta);tc.set(-.06,-1,.06).applyQuaternion(Q2);td.set(0,.06,1).applyQuaternion(Q2)}frameQ(tc,td,gQ2).multiply(XZ);gunP.lerp(ta,q);gunQ.slerp(gQ2,q)}
   G_.position.copy(gunP);G_.quaternion.copy(gunQ);if(aw>.5&&!long){}const L2=(x,y,z,o)=>o.set(x,y,z).applyQuaternion(gunQ);
   // right hand on the grip
-  L2(0,-.045,-.012,te2).add(gunP);const AR=Math.max(A,ru,s.draw>0?1:0);if(long||AR>.02)this.grab(1,te2,L2(0,.95,.28,v1_),L2(.12,-.2,.97,v2_),pR,long?1:AR);
+  L2(0,w.gy??-.045,w.gz??-.012,te2).add(gunP);const gt=w.gt||.28;this.grab(1,te2,L2(0,1,gt,v1_),L2(.12,-gt,1,v2_),pR,1);
   // left hand on the fore-end, or cupping the pistol hand
-  if(long){L2(0,(w.fy??-.03)+.012,w.fz,te2).add(gunP);L2(.5,.12,.85,v1_);L2(-.8,.35,.45,v2_)}else{L2(.022,-.062,.012,te2).add(gunP);L2(-.1,.93,.3,v1_);L2(-.35,-.1,.92,v2_)}
-  const lw=(long?1:Math.max(A,ru))*(1-cl((s.draw||0)*3.5)),mm=this.magM;if(mm)mm.visible=false;
+  if(long){L2(0,(w.fy??-.03)+.004,w.fz-.03*(1-A)*(1-rn),te2).add(gunP);L2(.5,.12,.85,v1_);L2(-.8,.35,.45,v2_)}else{L2(.022,-.062,.012,te2).add(gunP);L2(-.1,.93,.3,v1_);L2(-.35,-.1,.92,v2_)}
+  const lw=(long?1:Math.max(ru,1-rn*(1-A)))*(1-cl((s.draw||0)*3.5)),mm=this.magM;if(mm)mm.visible=false;
   if(ru>.004){const g=magGeo(w.key),mc=g.mc,lo=g.lo,m4=w.key=='m4',bz=w.key=='mp5'?.3:m4?.085:.13,by=w.key=='mp5'?w.my+.045:w.my+(m4?-.005:.012),bx=w.key=='mp5'?.03:m4?.05:-.028;
    const place=(k,o)=>{switch(k){case'grip':return o.copy(te2g);case'mag':return L2(0,lo+.018,mc.z,o).add(gunP);case'out':return L2(.03,lo-.12,mc.z+.015,o).add(gunP);case'away':return at(.3,.02,.24,o);case'belt':return at(.2,-.1,.1,o);case'top':return L2(.004,w.my+.018,-.012,o).add(gunP);case'topB':return L2(.004,w.my+.02,-.055,o).add(gunP);case'bolt':return L2(bx,by,bz,o).add(gunP);case'boltB':return L2(m4?.028:bx,by,m4?bz:bz-.085,o).add(gunP);case'port':return L2(0,-.025,.1,o).add(gunP);case'portO':return L2(.03,-.1,.06,o).add(gunP);case'cyl':return L2(.03,.02,.045,o).add(gunP);case'cylO':return L2(.075,-.03,.02,o).add(gunP)}};
    te2g.copy(te2);if(R_){const H=R_.empty&&D_.he?[...D_.hand.filter(h=>h[0]<D_.he[0][0]),...D_.he]:D_.hand;let a=H[0],b=H[H.length-1];for(let i=0;i<H.length-1;i++)if(e>=H[i][0]&&e<=H[i+1][0]){a=H[i];b=H[i+1];break}if(e>H[H.length-1][0])a=b;if(e<H[0][0])b=a;const q=a===b?1:cl((e-a[0])/(b[0]-a[0])),k=q*q*(3-2*q);place(a[1],ta3);place(b[1],te3);te2.copy(ta3).lerp(te3,k);if(a!==b){const ar=Math.sin(k*Math.PI)*Math.min(.05,ta3.distanceTo(te3)*.16);te2.addScaledVector(ta.set(.5,-.2,.8).applyQuaternion(Q2),ar)}}
@@ -111,7 +115,9 @@ class Rig{constructor(key,scale=1){this.key=key;const M=this.M=model(key),mt=thi
      if(D_===RT.shell){m.quaternion.copy(gunQ).multiply(qa.setFromAxisAngle(XA,1.5708));m.position.copy(te2).add(ta.set(0,.028,.03).applyQuaternion(gunQ))}
      else if(w.key=='python'){m.quaternion.copy(gunQ).multiply(qa.setFromAxisAngle(XA,1.5708));m.position.copy(te2).add(ta.set(-.02,.015,.02).applyQuaternion(gunQ))}
      else{const far=cl(te2.distanceTo(place('mag',ta3))/.3);m.quaternion.copy(gunQ).multiply(qa.setFromAxisAngle(XA,far*.5));m.position.copy(te2).sub(ta.set(0,lo+.018,mc.z).applyQuaternion(m.quaternion))}}}}else this.hOn=0;
-if(lw>.02&&!(s.throw_>0))this.grab(0,te2,v1_,v2_,pL,lw);if(s.throw_>0)this.toss(s,at,pL)}
+if(lw>.02&&!(s.throw_>0))this.grab(0,te2,v1_,v2_,long&&A>.02?pL.lerp(ta.set(.12,-1,.1).applyQuaternion(Q2),A):pL,lw);if(s.throw_>0)this.toss(s,at,pL)}
+ // where the butt goes: the pocket inside the shoulder joint
+ butt(o){const H=this.M.H;return o.set(.095,.035,.07).multiplyScalar(H).applyQuaternion(gq[bS2]).add(gp[bRU])}
  toss(s,at,pL){at(.3,lerp(.42,.86,s.throw_),lerp(.5,-.18,s.throw_),lhT);this.solve(this.M.arm[0],lhT,pL)}
  behead(){if(this.headless)return;this.headless=1;this.bones[bH].scale.setScalar(.001);const m=this.stump=new THREE.Mesh(STUMP(),charMat(TEX.guns));for(const u of['uA','uKd','uKc'])m.material.uniforms[u]=this.mat.uniforms[u];m.position.copy(this.M.off[bH]);m.layers.enable(1);this.bones[bN].add(m)}
  arm_off(i){const b=i?bRF:bLF;this.bones[b].scale.setScalar(.001);const m=new THREE.Mesh(STUMP(),charMat(TEX.guns));m.scale.setScalar(.75);for(const u of['uA','uKd','uKc'])m.material.uniforms[u]=this.mat.uniforms[u];m.position.copy(this.M.off[b]);this.bones[i?bRU:bLU].add(m)}

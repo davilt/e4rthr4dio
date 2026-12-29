@@ -9,11 +9,11 @@ const W={
  m1911:{n:'MK23 .45',slot:1,cal:'.45',mag:12,ext:16,dmg:68,rpm:250,sp:.011,rec:0.042,at:['sup','light','dot','ext'],mz:.195,rl:1.45,boom:1.3,kg:1.4},
  python:{n:'RHINO .357',slot:1,cal:'.357',mag:6,dmg:140,rpm:105,sp:.008,rec:0.085,at:['light','dot'],mz:.216,rl:2.3,boom:2,kg:1.2,gore:1},
  uzi:{n:'PM-9',slot:2,cal:'9MM',mag:25,ext:40,dmg:30,rpm:820,auto:1,sp:.034,rec:0.019,at:['sup','light','ext'],mz:.308,rl:1.7,long:1,fz:.2,kg:2.8},
- mp5:{n:'H+K MP5',slot:2,cal:'9MM',mag:30,ext:40,dmg:36,rpm:700,auto:1,sp:.016,rec:0.016,at:['sup','light','dot','grip','ext'],mz:.38,rl:1.8,long:1,fz:.265,kg:3},
- r870:{n:'REMINGTON 870',slot:2,cal:'12GA',mag:6,ext:8,dmg:28,pel:9,rpm:62,sp:.055,rec:0.1,at:['light','dot','ext'],mz:.648,rl:.5,shell:1,pump:1,long:1,fz:.31,boom:2.6,kg:3.6,gore:2},
- saiga:{n:'SAIGA 12K',slot:2,cal:'12GA',mag:7,ext:10,dmg:25,pel:9,rpm:165,sp:.062,rec:0.088,at:['light','dot','ext','grip'],mz:.572,rl:2.1,long:1,fz:.3,boom:2.5,kg:3.9,gore:2},
- ak:{n:'AK',slot:2,cal:'7.62',mag:30,ext:40,dmg:64,rpm:560,auto:1,sp:.018,rec:0.034,at:['sup','light','dot','grip','ext','gl'],mz:.573,rl:2,long:1,fz:.285,boom:1.8,kg:4.2,gore:1},
- m4:{n:'COLT M4A1',slot:2,cal:'5.56',mag:30,ext:60,dmg:54,rpm:700,auto:1,sp:.012,rec:0.022,at:['sup','light','dot','grip','ext','gl'],mz:.541,rl:1.9,long:1,fz:.25,boom:1.6,kg:3.5,gore:1}};
+ mp5:{n:'H+K MP5',slot:2,cal:'9MM',mag:30,ext:40,dmg:36,rpm:700,auto:1,sp:.016,rec:0.016,at:['sup','light','dot','grip','ext'],mz:.38,rl:1.8,long:1,fz:.23,kg:3},
+ r870:{n:'REMINGTON 870',slot:2,cal:'12GA',mag:6,ext:8,dmg:28,pel:9,rpm:62,sp:.055,rec:0.1,at:['light','dot','ext'],mz:.648,rl:.5,shell:1,pump:1,long:1,fz:.235,boom:2.6,kg:3.6,gore:2},
+ saiga:{n:'SAIGA 12K',slot:2,cal:'12GA',mag:7,ext:10,dmg:25,pel:9,rpm:165,sp:.062,rec:0.088,at:['light','dot','ext','grip'],mz:.572,rl:2.1,long:1,fz:.245,boom:2.5,kg:3.9,gore:2},
+ ak:{n:'AK',slot:2,cal:'7.62',mag:30,ext:40,dmg:64,rpm:560,auto:1,sp:.018,rec:0.034,at:['sup','light','dot','grip','ext','gl'],mz:.573,rl:2,long:1,fz:.24,boom:1.8,kg:4.2,gore:1},
+ m4:{n:'COLT M4A1',slot:2,cal:'5.56',mag:30,ext:60,dmg:54,rpm:700,auto:1,sp:.012,rec:0.022,at:['sup','light','dot','grip','ext','gl'],mz:.541,rl:1.9,long:1,fz:.22,boom:1.6,kg:3.5,gore:1}};
 const ATT={sup:'SUPPRESSOR',light:'FLASHLIGHT',dot:'LASER SIGHT',ext:'EXTENDED MAG',grip:'FOREGRIP',gl:'M203 LAUNCHER'};
 const AMMO={'9MM':34,'.45':16,'.357':12,'12GA':10,'7.62':40,'5.56':45,'40MM':2};
 const K=[.09,.09,.1],GR=[.2,.2,.21],WD=[.42,.22,.1],ST=[.62,.62,.6];
