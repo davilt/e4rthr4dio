@@ -83,6 +83,7 @@ const inVis=(x,z)=>VIS[Math.max(0,x/KS|0)*KW+Math.max(0,z/KS|0)];
 function seeFrom(x,z){const mk=(a,b)=>{for(const[p,q]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]])VIS[Math.max(0,(a+p)/KS|0)*KW+Math.max(0,(b+q)/KS|0)]=1};mk(x,z);const F=L.full;for(let i=0;i<220;i++){const a=i/220*6.28319,dx=Math.sin(a)*.42,dz=Math.cos(a)*.42;let X=x,Z=z;for(let k=0;k<92;k++){X+=dx;Z+=dz;const c=(Z/CS|0)*GW+(X/CS|0);if(X<0||Z<0||X>=GW*CS||Z>=GH*CS){mk(X,Z);break}if(!(k%3))mk(X,Z);if(F[c]&&k>1){mk(X,Z);break}}}}
 function cull(force){const c=CAM.position;if(!force&&++visN<5&&Math.hypot(c.x-visX,c.z-visZ)<.7)return;visN=0;visX=c.x;visZ=c.z;if(!L.full){const n=GW*GH;L.full=new Uint8Array(n);for(let i=0;i<n;i++)L.full[i]=L.rid[i]<0&&L.win[i]<0&&!L.doorCell[i]&&L.vh[i]>=3?1:0}
  VIS.fill(0);seeFrom(c.x,c.z);if(Math.hypot(P.x-c.x,P.z-c.z)>.3)seeFrom(P.x,P.z);for(const m of G.stat.children){let v=false;for(const k of m.userData.c)if(VIS[k]){v=true;break}m.visible=v}
+ for(const e of G.sets||[])if(!e.off){const v=(e.x-c.x)**2+(e.z-c.z)**2<900&&!!inVis(e.x,e.z);for(const m of e.ms)m.visible=v}
  for(const b of LO.list)b.mesh.visible=(b.x-c.x)**2+(b.z-c.z)**2<(b.junk&&!b.item?200:1500)&&!!inVis(b.x,b.z);for(const i of G.items)i.mesh.visible=!!inVis(i.x,i.z);for(const d of L.doors)d.piv.visible=!!inVis(d.x,d.z)}
 // ================= everything the floor needs goes to the graphics card behind the loading screen, never in the middle of a fight
 const nap=()=>new Promise(r=>setTimeout(r));

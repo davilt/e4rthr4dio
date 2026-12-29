@@ -13,7 +13,7 @@ const M={
  hvy:{c:'chop',from:0,to:.85,hit:[.05,.22],can:.5,d:1.2,m:2.1,st:24,kd:1,brk:1,cue:.01}};
 // an empty hand is still a hand: never let 'nothing held' mean 'no weapon data'
 const NOGUN={k:'fists',att:{}};
-const Player=()=>({x:0,z:0,y:0,yaw:0,hp:100,max:100,adr:.5,sta:100,staT:0,pills:1,bottles:1,slot:0,guns:[{k:'hammer',att:{}},null,null],am:{'9MM':0,'.45':0,'.357':0,'12GA':0,'7.62':0,'5.56':0,'40MM':0},stash:[],crouch:0,low:0,prone:0,air:0,airY:0,vis:0,spd:0,vx:0,vz:0,fireT:0,rl:0,kick:0,aimT:0,flashOn:1,shoulder:1,hold:0,last:0,lie:0,dead:0,stepT:0,expose:0,getup:0,throwT:0,dmgT:0,
+const Player=()=>({x:0,z:0,y:0,yaw:0,hp:100,max:100,adr:.5,sta:100,staT:0,pills:1,bottles:1,slot:0,guns:[{k:'hammer',att:{}},null,null,null],am:{'9MM':0,'.45':0,'.357':0,'12GA':0,'7.62':0,'5.56':0,'40MM':0},stash:[],crouch:0,low:0,prone:0,air:0,airY:0,vis:0,spd:0,vx:0,vz:0,fireT:0,rl:0,kick:0,aimT:0,flashOn:1,shoulder:1,hold:0,last:0,lie:0,dead:0,stepT:0,expose:0,getup:0,throwT:0,dmgT:0,
  mv:null,combo:0,comT:0,buf:0,guard:0,gT:-9,roll:0,slide:0,stag:0,kk:0,thr:0,px:0,pz:0,near:0,pumpT:0,lagY:0,lagP:0,ly:0,lp:0,cH:0,
  get gun(){return this.guns[this.slot]||NOGUN},get w(){return W[this.gun.k]},cap(g){const w=W[g.k];return g.att.ext?w.ext:w.mag},
  get busy(){return this.mv||this.roll||this.slide||this.stag>0||this.air||this.kk||this.exec},
@@ -49,7 +49,8 @@ function swingHits(a){const m=a.m,w=a.w,R_=w.reach+.28;let any=0;for(const f of 
    const r=f.strike({dmg:w.dmg*m.m*a.mult,dx:dx/d,dz:dz/d,kd:m.kd||w.big,brk:m.brk||w.big,edge:w.edge,kg:w.kg,how:w.edge?'CUT':'BEAT',hvy:a.k=='hvy'||a.k=='a3'});
    if(r=='block'){G.hs=.07;P.mv=null;P.stag=.3;P.rig.play('hitC',{rate:1.3});return}
    G.hs=Math.max(G.hs||0,r=='kill'?.12:.05+w.kg*.012);G.shake=Math.max(G.shake,.22+w.kg*.05);G.kickP=(G.kickP||0)+(.012+w.kg*.004)*(m.kd?2:1);if(P.adr<1)P.adr=cl(P.adr+.04)}
- for(const b of LO.list){if(a.done.has(b))continue;const dx=b.x-P.x,dz=b.z-P.z,d=Math.hypot(dx,dz);if(d<R_*.85+(b.rad||0)&&Math.abs(wrap(Math.atan2(dx,dz)-P.yaw))<.9&&b.y<1.6){a.done.add(b);const k=4+w.kg;b.push(b.x,b.y,b.z,dx/d*k,2,dz/d*k);b.clack&&b.clack(.8)}}
+ if(!a.swp){a.swp=1;const s=Math.sin(P.yaw),c=Math.cos(P.yaw);if(disturb(P.x+s*R_*.6,P.z+c*R_*.6,.5,s*4.5+c*2,c*4.5-s*2,{up:1.2,top:1}))any=1}
+ for(const b of LO.list){if(a.done.has(b)||b.top)continue;b.hard=0;const dx=b.x-P.x,dz=b.z-P.z,d=Math.hypot(dx,dz);if(d<R_*.85+(b.rad||0)&&Math.abs(wrap(Math.atan2(dx,dz)-P.yaw))<.9&&b.y<1.6){a.done.add(b);const k=4+w.kg;b.push(b.x,b.y,b.z,dx/d*k,2,dz/d*k);b.clack&&b.clack(.8)}}
  if(!any&&!a.wall){const s=Math.sin(P.yaw),c=Math.cos(P.yaw),t=ray(P.x,1.25,P.z,s,0,c,w.reach*.72);if(t<w.reach*.72-.02){a.wall=1;const w_=HC>=0?L.win[HC]:-1;if(w_>=0)breakWin(L.windows[w_],s,c);else{const dr=doorAt(P.x+s*(t+.2),P.z+c*(t+.2));if(dr)slam(dr);else{sparks(P.x+s*t,1.3,P.z+c*t,w.fist?0:9,3);DEC.add(P.x+s*t,1.2+Math.random()*.3,P.z+c*t,HN[0],HN[1],HN[2],.07,27);SND.clang(P.x+s,P.z+c,.5);G.shake=.18}}noise(P.x,P.z,7,'noise')}}}
 // ================= doors: a door hit at speed is a weapon
 const doorAt=(x,z)=>L.doors.find(d=>!d.want&&Math.abs(d.x-x)<.75&&Math.abs(d.z-z)<.75);
@@ -59,13 +60,37 @@ function kick(){if(P.busy||P.low||P.drag||P.last)return;if(P.sta<6)return;P.sta-
 function stepKick(dt){const k=P.kk;if(!k)return;k.t+=dt;P.yaw+=wrap(k.a-P.yaw)*(1-Math.exp(-24*dt));const T=k.low?.62:.5,hit=k.low?.3:.19;if(k.t<hit&&k.tg){const d=Math.hypot(k.tg.x-P.x,k.tg.z-P.z);if(d>(k.low?.45:.9))collide(P,P.x+Math.sin(k.a)*4*dt,P.z+Math.cos(k.a)*4*dt,.25)}
  if(!k.done&&k.t>=hit){k.done=1;const s=Math.sin(P.yaw),c=Math.cos(P.yaw);if(k.low){const f=k.tg;if(f&&!f.dead&&Math.hypot(f.x-P.x,f.z-P.z)<1.5){f.strike({dmg:999,dx:s*.3,dz:c*.3,stomp:1,head:1,gore:1,how:'STOMP'});G.hs=.14;G.shake=.6}}
   else{let any=0;for(const f of G.foes){if(f.dead)continue;const dx=f.x-P.x,dz=f.z-P.z,d=Math.hypot(dx,dz);if(d<1.45&&Math.abs(wrap(Math.atan2(dx,dz)-P.yaw))<.8){any=1;f.strike({dmg:14,dx:dx/d,dz:dz/d,brk:1,push:6.5,kd:f.stag>0||f.boot,how:'KICK'});f.boot=1;setTimeout(()=>f.boot=0,1500);G.hs=.07;G.shake=.35}}
-   const dr=doorAt(P.x+s*.9,P.z+c*.9);if(dr){slam(dr);any=1}for(const b of LO.list){const dx=b.x-P.x,dz=b.z-P.z,d=Math.hypot(dx,dz);if(d<1.35&&Math.abs(wrap(Math.atan2(dx,dz)-P.yaw))<.7&&b.y<1.2){b.push(b.x,b.y,b.z,dx/d*8,2.5,dz/d*8);any=1}}if(any)SND.hit(P.x+s,P.z+c)}}
+   const dr=doorAt(P.x+s*.9,P.z+c*.9);if(dr){slam(dr);any=1}if(disturb(P.x+s*.95,P.z+c*.95,.6,s*6,c*6,{up:2,top:1}))any=1;for(const b of LO.list){if(b.top)continue;b.hard=G.t+1;const dx=b.x-P.x,dz=b.z-P.z,d=Math.hypot(dx,dz);if(d<1.35&&Math.abs(wrap(Math.atan2(dx,dz)-P.yaw))<.7&&b.y<1.2){b.push(b.x,b.y,b.z,dx/d*8,2.5,dz/d*8);any=1}}if(any)SND.hit(P.x+s,P.z+c)}}
  if(k.t>=T)P.kk=0}
 const legK=()=>{const k=P.kk;if(!k)return 0;const T=k.low?.62:.5,h=k.low?.3:.19;return k.low?(k.t<h*.6?.05:k.t<h?(k.t/h-.6)/.4:1-cl((k.t-h-.1)/(T-h-.1))):k.t<h?Math.pow(k.t/h,1.5):1-cl((k.t-h-.06)/(T-h-.06))};
 // ================= roll, slide, dive
 function dodge(){if(P.air||P.getup>0||P.drag||P.last||P.exec||P.roll||P.slide)return;if(P.prone||P.low){P.prone=0;P.getup=.001;return}if(P.w.cal)return dive();if(P.stag>.12||P.mv&&P.mv.t<P.mv.m.can&&P.mv.t>P.mv.m.hit[0]-.05)return;if(P.sta<8)return;P.sta-=20;P.staT=.55;const d=moveDir()||[-Math.sin(P.yaw),-Math.cos(P.yaw)];P.mv=null;P.kk=0;P.crouch=0;P.roll=.001;P.dx=d[0];P.dz=d[1];P.yaw=Math.atan2(d[0],d[1]);P.rig.play('roll',{from:.06,to:1.24,rate:1.75,fade:.05,out:.12});SND.cloth(P.x,P.z)}
 function dive(){if(P.busy&&!P.mv||P.getup>0)return;P.mv=null;const d=moveDir()||camF();
- P.air=.0001;P.low=0;P.crouch=0;P.dx=d[0];P.dz=d[1];const c=d[0]*Math.sin(G.yaw)+d[1]*Math.cos(G.yaw);P.lie=c>=-.25?1.42:-1.42;P.yaw=Math.atan2(d[0],d[1])+(P.lie<0?Math.PI:0);P.rl=0;P.aimT=2;P.rig.act=null;SND.cloth(P.x,P.z);SND.slow(true)}
+ P.air=.0001;P.airT=0;P.tab=0;P.onT=0;P.vA=0;P.bonk=0;P.stk=0;P.rol=0;P.low=0;P.crouch=0;P.dx=d[0];P.dz=d[1];const c=d[0]*Math.sin(G.yaw)+d[1]*Math.cos(G.yaw);P.lie=c>=-.25?1.42:-1.42;P.yaw=Math.atan2(d[0],d[1])+(P.lie<0?Math.PI:0);P.rl=0;P.aimT=2;P.rig.act=null;SND.cloth(P.x,P.z);SND.slow(true)}
+// ---- through the air, over the furniture, and into whatever is at the end of it
+const topOf=(x,z)=>{const c=ix(cl(x/CS|0,0,GW-1),cl(z/CS|0,0,GH-1)),h=L.vh[c];return L.mv[c]&&h>.35&&h<=1.02&&!L.ai[c]&&L.win[c]<0&&!L.doorCell[c]?h:0};
+function stepAir(dt,rdt){const T=.72;P.airT=(P.airT||0)+dt;const hs=topOf(P.x,P.z),ha=topOf(P.x+P.dx*.5,P.z+P.dz*.5),h=Math.max(hs,ha);if(h)P.tab=1;const k0=P.air/T,on=hs>0&&P.airY<=hs+.09;
+ let sp=6.8*(k0<1?1:.6);
+ if(on){if(!P.onT){P.onT=1;P.tv=Math.min(7,sp);SND.thud(P.x,P.z);SND.slide(P.x,P.z);noise(P.x,P.z,9,'noise');G.shake=Math.max(G.shake,.3)}P.tv=Math.max(2.7,P.tv-5*dt);sp=P.tv;P.air=Math.min(P.air+dt*.15,T*.92)}else{P.onT=0;P.air+=dt}
+ const k=P.air/T,arc=Math.max(0,Math.sin(Math.min(1,k)*Math.PI)*.62),want=h?Math.max(arc,h+.05):arc;
+ if(!P.tab)P.airY=arc;else if(want>=P.airY){P.airY=damp(P.airY,want,24,dt);P.vA=0}else{P.vA=(P.vA||0)-9.8*dt;P.airY=Math.max(h?want:0,P.airY+P.vA*dt)}
+ // what is on the table comes along
+ if(h||P.airY<1.1)disturb(P.x+P.dx*.35,P.z+P.dz*.35,h?.62:.42,P.dx*sp,P.dz*sp,{up:h?.7:1.2,y:h?h:undefined});shove(P,.26,P.airY+.6);
+ if(P.bonk>0){P.bonk-=dt;sp=-1.1*Math.max(0,P.bonk/.4)}
+ const ox=P.x,oz=P.z;collide(P,P.x+P.dx*sp*dt,P.z+P.dz*sp*dt,.22,true);
+ for(const q of[.35,.8,1.05])for(const c of[ix(cl((P.x+P.dx*q)/CS|0,0,GW-1),cl((P.z+P.dz*q)/CS|0,0,GH-1))])if(L.win[c]>=0)breakWin(L.windows[L.win[c]],P.dx,P.dz,1);
+ {const dr=doorAt(P.x+P.dx*.9,P.z+P.dz*.9);if(dr)slam(dr)}
+ if(!(P.bonk>0)&&!P.rol)headRoom(P.dx,P.dz,sp);
+ for(const f of G.foes)if(!f.dead&&Math.hypot(f.x-P.x,f.z-P.z)<.65&&!f.boss&&!(f.down>0))f.strike({dmg:15,dx:P.dx,dz:P.dz,kd:1,brk:1,how:'KICK'});
+ // wedged against something on top of the furniture: roll off the open side
+ const c=ix(cl(P.x/CS|0,0,GW-1),cl(P.z/CS|0,0,GH-1));if(L.mv[c]&&Math.hypot(P.x-ox,P.z-oz)<Math.abs(sp)*dt*.3){P.stk=(P.stk||0)+dt;if(P.stk>.12){const n=nearNode(P.x,P.z);if(n>=0){const a=n%GW*CS-P.x,b=Math.floor(n/GW)*CS-P.z,l=Math.hypot(a,b)||1;P.dx=a/l;P.dz=b/l;P.bonk=0;P.rol=1;P.tv=3}}}else P.stk=0;
+ const late=P.airT>4.5;if(k>=1&&P.airY<.05&&(!L.mv[c]||k>1.5||late)||late){if(L.mv[c]){const n=nearNode(P.x,P.z);if(n>=0){P.x=n%GW*CS;P.z=Math.floor(n/GW)*CS}}P.air=0;P.airY=0;P.airT=0;P.tab=0;P.onT=0;P.vA=0;P.bonk=0;P.stk=0;P.rol=0;P.low=1;P.getup=0;G.shake=Math.max(G.shake,.3);SND.step_(P.x,P.z,.9);noise(P.x,P.z,7,'noise');dust(P.x,.1,P.z,8,1.2);if(!G.slow)SND.slow(false)}P.spd=5}
+// a man laid out is longer than a man standing. keep his head on this side of the wall, and let him say what he thinks of it
+function wallAhead(x,z,dx,dz,y,len){const s=ray(x,y,z,dx,0,dz,len);if(s>=len-.01)return len;if(HC>=0&&(L.win[HC]>=0||L.doorCell[HC]||L.open[HC]))return len;return s}
+function headRoom(dx,dz,sp){const y=Math.max(1.08,P.airY+.28),len=1.02;let t=len;for(const o of[0,.17,-.17])t=Math.min(t,wallAhead(P.x+dz*o,P.z-dx*o,dx,dz,y,len));if(t>=len)return;const d=len-t;collide(P,P.x-dx*d,P.z-dz*d,.22,true);
+ if(sp>3){P.bonk=.4;G.shake=Math.max(G.shake,.55);G.hs=.05;SND.thud(P.x+dx,P.z+dz);SND.hit(P.x+dx,P.z+dz);dust(P.x+dx*.95,y,P.z+dz*.95,7,1);P.rig.flinch=1.2;P.dmgT=Math.max(P.dmgT,.35);noise(P.x,P.z,8,'noise');if(P.hp>12)P.hp-=3;if(G.t-(P.bkT||-9)>1.6){P.bkT=G.t;const l=lineFor('bonk',5);setTimeout(()=>{if(l&&!P.dead&&G.state=='play'){say(l[0],P,SND.voice(l[1],{own:P,v:.75,w:.18})||l[1][1])}},130)}}}
+// lying down: neither end of him goes through a wall
+function bodyRoom(){if(Math.abs(P.lie0||P.lie)<.7)return;const s=Math.sin(P.yaw)*Math.sign(P.lie),c=Math.cos(P.yaw)*Math.sign(P.lie);for(const[k,len]of[[1,1],[-1,.86]]){const t=wallAhead(P.x,P.z,s*k,c*k,.3,len);if(t<len){const d=Math.min(.09,len-t);collide(P,P.x-s*k*d,P.z-c*k*d,.22)}}}
 function slide(){if(P.busy||P.sta<8||P.drag)return;const d=moveDir()||[Math.sin(P.yaw),Math.cos(P.yaw)];P.sta-=14;P.staT=.6;P.slide=.001;P.slid=new Set();P.dx=d[0];P.dz=d[1];P.yaw=Math.atan2(d[0],d[1]);P.crouch=0;P.rig.play('slIn',{from:.24,to:.83,rate:2.3,hold:1,fade:.06,legs:!!P.w.cal});SND.slide(P.x,P.z);noise(P.x,P.z,6,'noise')}
 // ================= guns
 // how far a round may stray right now. aiming steadies over a moment, longer for a heavy gun; walking and firing open it up
@@ -78,7 +103,7 @@ function fire(){const g=P.gun,w=P.w;if(P.drag){P.drag.drag=0;P.drag=null}if(!w.c
  for(const b of LO.list)if(!b.big&&Math.hypot(b.x-m.x,b.z-m.z)<.9&&w.boom>2)b.push(b.x,b.y,b.z,base.x*2,1,base.z*2)}
 function throwHeld(){const g=P.gun;if(P.busy||P.thr||P.last||P.low)return;if(g.k=='fists')return toast('NOTHING TO THROW');if(P.drag){P.drag.drag=0;P.drag=null}P.rl=0;P.thr=.0001;P.aimT=.6;P.rig.play('throw',{from:.17,to:.8,rate:1.7,up:1,fade:.05,out:.2});SND.cloth(P.x,P.z)}
 function stepThrow(dt){if(!P.thr)return;P.thr+=dt;if(P.thr>.16&&!P.thrown){P.thrown=1;const g=P.gun,w=W[g.k],o=v3(P.x,P.y+1.5,P.z),d=aimPoint().sub(o);const l=d.length();d.normalize();d.y+=.035+l*.006;addItem(g.k,o.x+d.x*.35,o.z+d.z*.35,{att:g.att,ammo:g.ammo,own:1,y:1.5,v:d.multiplyScalar(16.5-Math.min(5,w.kg)),spin:16,fly:1});P.guns[P.slot]=P.slot?null:{k:'fists',att:{}};SND.swing(P.x,P.z,w.kg)}
- if(P.thr>.34){P.thr=0;P.thrown=0;P.put=null;if(!P.guns[P.slot])P.slot=P.guns[2]?2:P.guns[1]?1:0}}
+ if(P.thr>.34){P.thr=0;P.thrown=0;P.put=null;if(!P.guns[P.slot])P.slot=P.guns[2]?2:P.guns[3]?3:P.guns[1]?1:0}}
 function release(a){if(a=='crouch'){if(P.cH>0&&P.cH<.3&&G.state=='play'&&!P.low&&!P.slide){P.crouch=P.crouch?0:1}P.cH=0}
  if(a=='exec'){if(P.hold>0&&G.prey&&G.state=='play'&&!(P.hold<.18&&G.prey.st=='held'))execute(G.prey,P.hold>1.5?3:P.hold>.7?2:1);else if(P.hold>0&&P.hold<.35&&!P.exec)kick();P.hold=0}}
 function press(a){if(G.state=='dead'&&(a=='reload'||a=='use'))return again();if(G.state!='play'){if(a=='pause'&&G.state=='pause')setState('play');if(a=='inv'&&G.state=='inv')setState('play');return}
@@ -114,7 +139,7 @@ function updPlayer(dt,rdt){
  const stairs=L.stair[ix(P.x/CS|0,P.z/CS|0)];let[mx,mz]=G.mv;if(P.out){const e=L.exit,a=Math.atan2(e.door[0]-P.x,e.door[1]-P.z)-G.yaw;mx=-Math.sin(a)*.6;mz=Math.cos(a)*.6}const ml=Math.min(1,Math.hypot(mx,mz));if(P.stag>0)P.stag-=dt;
  const run=G.in.run&&!G.aim&&ml>.5&&!P.drag&&!P.guard&&!P.busy&&!P.prone;if(run&&P.crouch)P.crouch=0;
  if(G.in.fire)P.held=(P.held||0)+rdt;else P.held=0;
- if(P.cH>0){P.cH+=rdt;if(P.cH>.3&&!P.busy&&!P.low){P.cH=0;P.prone=1;P.low=1;P.crouch=0;P.getup=0;P.lie=0;SND.cloth(P.x,P.z)}}
+ if(P.cH>0)P.cH=0;
  G.aim=(G.in.aim&&!!w.cal||P.last>0)&&!P.drag&&!P.kk&&!(P.stag>0);
  // guard
  {const gd=G.in.aim&&!w.cal&&!P.mv&&!P.roll&&!P.slide&&!P.kk&&P.stag<=0&&!P.low&&!P.drag&&P.sta>0&&!P.thr;if(gd&&!P.guard){P.gT=G.t;P.crouch=0;r.play('block',{from:.1,to:.6,rate:2,hold:1,fade:.05,up:1});SND.cloth(P.x,P.z)}if(!gd&&P.guard&&r.act&&r.act.name=='block')r.stop(.12);P.guard=gd?1:0}
@@ -126,13 +151,12 @@ function updPlayer(dt,rdt){
  else if(P.slide){P.slide+=dt;const k=P.slide/.95,v=lerp(8.4,3,cl(k*1.1));const ox=P.x,oz=P.z;collide(P,P.x+P.dx*v*dt,P.z+P.dz*v*dt,.24);P.spd=v;P.vx=P.dx*v;P.vz=P.dz*v;if(Math.random()<dt*30)dust(P.x+P.dx*.4,.06,P.z+P.dz*.4,1,.5,.25);
    for(const f of G.foes)if(!f.dead&&!P.slid.has(f)&&Math.hypot(f.x-P.x,f.z-P.z)<.85){P.slid.add(f);f.strike({dmg:22,dx:P.dx,dz:P.dz,kd:1,brk:1,how:'SLIDE'});G.hs=.07;G.shake=.35}for(const b of LO.list)if(!P.slid.has(b)&&b.y<.8&&Math.hypot(b.x-P.x,b.z-P.z)<.55+(b.rad||0)){P.slid.add(b);b.push(b.x,b.y,b.z,P.dx*7,2.5,P.dz*7)}
    const dr=doorAt(P.x+P.dx*.7,P.z+P.dz*.7);if(dr)slam(dr);if(k>.72&&!P.slo){P.slo=1;r.play('slOut',{from:.04,rate:1.5,fade:.08,legs:!!w.cal})}if(k>=1||Math.hypot(P.x-ox,P.z-oz)<v*dt*.2&&k>.2){P.slide=0;P.slo=0;if(k<.95)r.stop(.15)}}
- else if(P.air){P.air+=dt;const T=.72,k=P.air/T;P.airY=Math.max(0,Math.sin(Math.min(1,k)*Math.PI)*.62);const sp=6.8*(k<1?1:.6);collide(P,P.x+P.dx*sp*dt,P.z+P.dz*sp*dt,.22,true);const c=ix(P.x/CS|0,P.z/CS|0);for(const q of[c,ix((P.x+P.dx*.35)/CS|0,(P.z+P.dz*.35)/CS|0)])if(L.win[q]>=0)breakWin(L.windows[L.win[q]],P.dx,P.dz);
-   for(const f of G.foes)if(!f.dead&&Math.hypot(f.x-P.x,f.z-P.z)<.65&&!f.boss&&!(f.down>0))f.strike({dmg:15,dx:P.dx,dz:P.dz,kd:1,brk:1,how:'KICK'});
-   if(k>=1&&(!L.mv[c]||k>1.5)){if(L.mv[c]){const n=nearNode(P.x,P.z);if(n>=0){P.x=n%GW*CS;P.z=Math.floor(n/GW)*CS}}P.air=0;P.airY=0;P.low=1;P.prone=0;G.shake=.3;SND.step_(P.x,P.z,.9);noise(P.x,P.z,7,'noise');dust(P.x,.1,P.z,8,1.2);if(!G.slow)SND.slow(false)}P.spd=5}
+ else if(P.air)stepAir(dt,rdt);
  else if(P.last>0){P.last-=rdt;const f=P.killer;if(P.last<=0||f.dead){if(!f.dead)P.die()}}
  else if(P.prone){P.lie=damp(P.lie,1.42,8,dt);const v=.95*ml,s=Math.sin(G.yaw),c=Math.cos(G.yaw),q=Math.hypot(mx,mz)||1;P.vx=damp(P.vx,(s*mz-c*mx)/q*v,8,dt);P.vz=damp(P.vz,(c*mz+s*mx)/q*v,8,dt);collide(P,P.x+P.vx*dt,P.z+P.vz*dt,.25);P.spd=Math.hypot(P.vx,P.vz);const ty=G.aim||P.aimT>0?G.yaw:P.spd>.2?Math.atan2(P.vx,P.vz):P.yaw;P.yaw+=wrap(ty-P.yaw)*(1-Math.exp(-6*rdt));P.crawl=(P.crawl||0)+P.spd*dt}
- else if(P.low){if(ml>.3||P.getup>0){P.getup+=dt;P.lie=damp(P.lie,0,9,dt);if(P.getup>.38){P.low=0;P.getup=0;P.lie=0}}P.spd=0}
+ else if(P.low){bodyRoom();if(ml>.3||P.getup>0){P.getup+=dt;P.lie=damp(P.lie,0,9,dt);if(P.getup>.38){P.low=0;P.getup=0;P.lie=0}}P.spd=0}
  else{const fr=!P.mv&&!P.kk&&P.stag<=0;if(r.act&&r.act.rec&&(ml>.2||P.crouch||G.aim||P.guard))r.stop(.16);let sp=(P.drag?1.05:P.crouch?1.55:run?5.7:G.aim?2.3:P.guard?1.7:2.9)*ml;if(!fr)sp=P.mv&&P.mv.k=='chg'?1.2*ml:0;if(P.hold>.3)sp=Math.min(sp,1.5);sp*=1-Math.min(.14,(w.kg||0)*.025);if(stairs)sp*=run?.72:.8;const s=Math.sin(G.yaw),c=Math.cos(G.yaw),q=Math.hypot(mx,mz)||1;const ac=run?9:13;P.vx=damp(P.vx,(s*mz-c*mx)/q*sp,ac,dt);P.vz=damp(P.vz,(c*mz+s*mx)/q*sp,ac,dt);const ox=P.x,oz=P.z;collide(P,P.x+P.vx*dt,P.z+P.vz*dt,.25);for(const f of G.foes)if(!f.dead&&!(f.down>0)){const a=P.x-f.x,b=P.z-f.z,d=Math.hypot(a,b);if(d<.55&&d>.01)collide(P,P.x+a/d*(.55-d),P.z+b/d*(.55-d),.25)}
+  {const q=shove(P,.23,1.15,1);if(q>.012&&P.spd>.4&&(P.scT||0)<G.t){P.scT=G.t+.28;SND.scrape(P.x,P.z,P.crouch?.45:1);noise(P.x,P.z,P.crouch?1.6:4,'noise')}}
   P.spd=Math.hypot(P.vx,P.vz);P.stepT-=P.spd*dt;if(P.stepT<0&&P.spd>.4){P.stepT=stairs?run?.66:.38:run?1.2:.85;SND.step_(undefined,undefined,(run?.55:P.crouch?.06:.2)*(stairs?1.5:1));noise(P.x,P.z,run?9:P.crouch?.9:3.6,'noise')}
   if(run){const a=P.vx/P.spd,b=P.vz/P.spd,dr=doorAt(P.x+a*.6,P.z+b*.6);if(dr)slam(dr);for(const o of LO.list)if(!o.big||1){const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<.42+(o.rad||0)*.6&&o.y<1&&(o.kT||0)<G.t){o.kT=G.t+.5;o.push(o.x,o.y,o.z,a*4.5,1.2,b*4.5)}}}
   if(fr){const face=G.aim||P.aimT>0||P.hold>.3||P.guard||G.lk&&!run;let ty=P.yaw;if(face)ty=G.yaw;else if(P.drag)ty=Math.atan2(P.drag.x-P.x,P.drag.z-P.z);else if(P.spd>.3)ty=Math.atan2(P.vx,P.vz);P.yaw+=wrap(ty-P.yaw)*(1-Math.exp(-(face?20:12)*rdt))}}
@@ -152,7 +176,7 @@ function updPlayer(dt,rdt){
  // a long gun comes up when there is a wall in front of it
  {const ln=w.cal?(w.tip||w.mz||.2)+.38:0;let nr=0;if(ln&&!P.low&&!P.air){const s=Math.sin(P.yaw),c=Math.cos(P.yaw),t=ray(P.x,P.y+1.25,P.z,s,0,c,ln+.2);nr=cl((ln+.05-t)/.3)}P.near=damp(P.near,G.in.fire&&w.cal?Math.min(nr,.35):nr,12,dt)}
  const pf=P.drawT>P.drawB&&P.put,hg=pf?P.put:g,hw=W[hg.k];if(P.drawT>0&&!pf&&!P.drawn){P.drawn=1;if(g.k!='fists')SND.draw(w)}
- r.setGun(hg.k,hg.att);r.gun.visible=true;r.carry(P.guns.filter(q=>q&&q!==hg&&q.k!='fists'),{sling:!!P.guns[2],belt:1,empty:P.guns[1]&&P.guns[1]===hg?hg.k:'',sheath:hg===P.guns[0]&&/machete|katana/.test(hg.k)&&!P.thrown?hg.k:'',pouch:!!(P.guns[1]||P.guns[2])});const ap=aimPoint(),o=v3(P.x,P.y+P.eyeY,P.z);const s=Math.sin(P.yaw),c=Math.cos(P.yaw);const aiming=!!w.cal&&!pf&&(G.aim||P.aimT>0||P.air>0)&&!P.thr&&!P.kk&&P.stag<=0;const dir=ap.sub(o).normalize();dir.applyAxisAngle(UP,P.lagY);dir.y+=P.lagP;dir.normalize();
+ r.setGun(hg.k,hg.att);r.gun.visible=true;r.carry(P.guns.filter(q=>q&&q!==hg&&q.k!='fists'),{sling:!!(P.guns[2]||P.guns[3]),belt:1,empty:P.guns[1]&&P.guns[1]===hg?hg.k:'',sheath:hg===P.guns[0]&&/machete|katana/.test(hg.k)&&!P.thrown?hg.k:'',pouch:!!(P.guns[1]||P.guns[2]||P.guns[3])});const ap=aimPoint(),o=v3(P.x,P.y+P.eyeY,P.z);const s=Math.sin(P.yaw),c=Math.cos(P.yaw);const aiming=!!w.cal&&!pf&&(G.aim||P.aimT>0||P.air>0)&&!P.thr&&!P.kk&&P.stag<=0;const dir=ap.sub(o).normalize();dir.applyAxisAngle(UP,P.lagY);dir.y+=P.lagP;dir.normalize();
  r.root.position.set(P.x,P.y+P.airY,P.z);r.root.rotation.y=P.yaw;P.lie0=P.air?P.lie:P.low||P.last>0?P.lie:0;
  r.pose(dt,{fy:stairs||P.wasSt>0?(x,z)=>treadY(x,z)-P.y:null,tac:!P.drag&&!P.mv&&!P.kk&&!P.roll&&!P.slide&&!P.air,vf:P.mv||P.kk||P.roll||P.slide?0:P.vx*s+P.vz*c,vs:P.mv||P.kk||P.roll||P.slide?0:P.vx*c-P.vz*s,crouch:P.crouch||P.drag,aiming,dir,lie:P.lie0,fly:P.air>0,crawl:P.prone?P.crawl:0,kick:P.kick,near:P.rl>0?0:P.near,draw:P.drawT>0?pf?1-(P.drawT-P.drawB)/(P.drawM-P.drawB):P.drawT/P.drawB:0,pump:P.rl>0&&P.rlC===RT.chkS?.2*cl((P.rlm-P.rl-.36)/.12)*cl((1-(P.rlm-P.rl))/.12):P.pumpT>0&&P.pumpT<.54?1-P.pumpT/.54:0,rl:P.rl>0?{d:P.rlC||rlOf(w),e:P.rlm-P.rl,T:P.rlm,empty:P.rlE}:null,empty:w.cal&&w.slot==1&&(g.ammo==0||P.rl>0&&P.rlE),throw_:P.throwT>0?P.throwT/.35:0,leg:legK(),legLow:P.kk&&P.kk.low,stance:!w.cal&&(SND.heat>0||G.lk||P.guard)});
  if(P.thrown)r.gun.visible=false;
@@ -164,10 +188,10 @@ function updPlayer(dt,rdt){
  G.fin=null;if(!G.prey)for(const f of G.foes)if(!f.dead&&f.down>0&&Math.hypot(f.x-P.x,f.z-P.z)<1.5)G.fin=f;
  if(P.hold>0){if(G.prey)P.hold+=rdt;else if(P.hold>.35)P.hold=0;else P.hold+=rdt}
  // things in reach
- let u=null,ud=1.35;if(P.drag)u={t:'body',o:P.drag,n:'DROP BODY'};else{for(const i of G.items.slice()){if(i.fly)continue;const d=Math.hypot(i.x-P.x,i.z-P.z);if(d<.8&&!P.air&&!i.own&&take(i,false))continue;if(d>1.1)i.own=0;if(d<ud&&W[i.k]&&P.guns[W[i.k].slot]?.k!=i.k){ud=d;u={t:'item',o:i,n:'TAKE '+W[i.k].n}}}
+ let u=null,ud=1.35;if(P.drag)u={t:'body',o:P.drag,n:'DROP BODY'};else{for(const i of G.items.slice()){if(i.fly)continue;const d=Math.hypot(i.x-P.x,i.z-P.z);if(d<.8&&!P.air&&!i.own&&take(i,false))continue;if(d>1.1)i.own=0;if(d<ud&&W[i.k]&&!P.guns.some(g=>g&&g.k==i.k)){ud=d;u={t:'item',o:i,n:'TAKE '+W[i.k].n}}}
   for(const o of L.fuses){const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<1.05&&d<ud+.2){ud=d;u={t:'fuse',o,n:G.power>.5?'CUT POWER':'RESTORE POWER'}}}
   for(const o of L.doors){const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<1.25&&d<ud+.1){ud=d;u={t:'door',o,n:o.want?'CLOSE':'OPEN'}}}
-  if(!u)for(const f of G.foes)if(f.dead>1.2){const d=Math.hypot(f.x-P.x,f.z-P.z);if(d<1){u={t:'body',o:f,n:'DRAG BODY'};break}}}
+  }
  G.use=u;
  // out through the fire door at the bottom
  if(!P.out&&stairs&&P.y<L.exit.y+.12){const e=L.exit;if(Math.hypot(P.x-e.door[0],P.z-e.door[1])<1.02){P.out=.001;SND.slam(e.door[0],e.door[1])}}if(P.out){P.out+=rdt;const e=G.xdoor;e.piv.rotation.y=e.ry+Math.min(1,P.out*3.2)*1.9;if(P.out>.62){P.out=0;G.fade=0;descend()}}}
@@ -178,7 +202,7 @@ function execute(f,tier){P.exec={f,tier,t:0,dur:[0,1.2,1.9,2.7][tier],n:0};P.hol
 function stepExec(rdt){const e=P.exec,f=e.f,r=P.rig;const s=Math.sin(f.yaw),c=Math.cos(f.yaw),k=1-Math.exp(-12*rdt),m=P.guns[0],w=W[m.k];
  // from further off: rush him first
  if(!e.on){const tx=f.x-s*.62-P.x,tz=f.z-c*.62-P.z,d=Math.hypot(tx,tz);e.ru=(e.ru||0)+rdt;if(d>.3&&e.ru<1.2){e.sp=Math.min(7.2,(e.sp??3)+rdt*22);const q=Math.min(d,e.sp*rdt)/d;P.x+=tx*q;P.z+=tz*q;const a=Math.atan2(tx,tz);P.yaw+=wrap(a-P.yaw)*(1-Math.exp(-20*rdt));r.setGun(m.k,m.att);r.root.position.set(P.x,P.y,P.z);r.root.rotation.y=P.yaw;r.pose(rdt,{vf:e.sp*.75,vs:0,dir:v3(Math.sin(P.yaw),0,Math.cos(P.yaw)),aiming:0});f.rig.pose(rdt,{vf:0,vs:0,dir:f.dir});return}e.on=1}
- e.t+=rdt;P.x+=(f.x-s*.62-P.x)*k;P.z+=(f.z-c*.62-P.z)*k;P.yaw=f.yaw;r.setGun(m.k,m.att);r.carry(P.guns.filter(q=>q&&q!==m&&q.k!='fists'),{sheath:/machete|katana/.test(m.k)?m.k:'',sling:!!P.guns[2],belt:1,pouch:!!(P.guns[1]||P.guns[2])});const seq=[[],['hvy'],['a1','hvy'],['a1','a2','hvy']][e.tier],T=e.dur/seq.length,i=Math.min(seq.length-1,Math.floor(e.t/T)),q=M[seq[i]];
+ e.t+=rdt;P.x+=(f.x-s*.62-P.x)*k;P.z+=(f.z-c*.62-P.z)*k;P.yaw=f.yaw;r.setGun(m.k,m.att);r.carry(P.guns.filter(q=>q&&q!==m&&q.k!='fists'),{sheath:/machete|katana/.test(m.k)?m.k:'',sling:!!(P.guns[2]||P.guns[3]),belt:1,pouch:!!(P.guns[1]||P.guns[2]||P.guns[3])});const seq=[[],['hvy'],['a1','hvy'],['a1','a2','hvy']][e.tier],T=e.dur/seq.length,i=Math.min(seq.length-1,Math.floor(e.t/T)),q=M[seq[i]];
  if(e.i!==i){e.i=i;e.h=0;const pre=q.c=='chop';if(pre){r.play('chop',{from:.5,to:.96,rate:1.4,hold:1});e.pre=1}else{r.play(q.c,{from:q.from,to:q.to,rate:1,hold:1});e.pre=0}e.t0=e.t}
  const lt=e.t-e.t0;if(e.pre&&lt>.4){e.pre=0;e.t0=e.t;r.play('chop',{from:0,to:.8,rate:1.1,hold:1,fade:.03})}
  r.root.position.set(P.x,P.y,P.z);r.root.rotation.y=P.yaw;r.pose(rdt,{vf:0,vs:0,dir:v3(s,0,c),aiming:0});
