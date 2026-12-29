@@ -22,16 +22,16 @@ float bay(vec2 p){vec2 q=mod(floor(p),4.);float a=mod(q.x*2.+q.y*3.+floor(q.y*.5
 vec3 fogit(vec3 c){float d=length(cameraPosition-vW);return mix(uFog,c,exp(-d*uFD));}`;
 const LT=new Float32Array(NL*2*4),LTX=new THREE.DataTexture(LT,NL,2,THREE.RGBAFormat,THREE.FloatType);
 const WU={uLT:{value:LTX},uShI:{value:-1},uAmb:{value:new THREE.Color(.07,.07,.075)},uPow:{value:1},uRP:{value:Array.from({length:6},()=>v3_())},uRC:{value:Array.from({length:6},()=>v3_())},uT:{value:0},uWet:{value:.5}};
-function worldMat(name){const wet=name.startsWith('floor'),glow=['neon','neonS','post','sign'].includes(name),flat=glow;return new THREE.ShaderMaterial({side:name=='neonS'?THREE.FrontSide:THREE.DoubleSide,uniforms:{...DYN,...WU,map:{value:TEX[name]},nmap:{value:NRM[name]||TEX.flat},uNY:{value:name=='prop'?-1:1},...(wet?{pf:{value:TEX.puff},cm:{value:TEX.floorC},uWet:WU.uWet}:{})},
- vertexShader:`uniform highp sampler2D uLT;uniform vec3 uAmb;uniform float uPow,uShI;attribute vec4 li,lw;attribute vec2 em;attribute vec4 color;varying vec3 vW,vN,vC,vE,vD,vS;varying vec2 vU;
+function worldMat(name){const wet=name.startsWith('floor'),glow=['neon','neonS','post','sign'].includes(name),flat=glow;return new THREE.ShaderMaterial({side:name=='neonS'?THREE.FrontSide:THREE.DoubleSide,uniforms:{...DYN,...WU,map:{value:TEX[name]},nmap:{value:NRM[name]||TEX.flat},uNY:{value:name=='prop'?-1:1},...(name=='meat'?MEAT.U:{}),...(wet?{pf:{value:TEX.puff},cm:{value:TEX.floorC},uWet:WU.uWet}:{})},
+ vertexShader:`${name=='meat'?'uniform vec4 uSw[8],uSo[8];':''}uniform highp sampler2D uLT;uniform vec3 uAmb;uniform float uPow,uShI;attribute vec4 li,lw;attribute vec2 em;attribute vec4 color;varying vec3 vW,vN,vC,vE,vD,vS;varying vec2 vU;
  void add(float i,float w){if(w<=0.)return;int k=int(i+.5);vec4 a=texelFetch(uLT,ivec2(k,0),0),p=texelFetch(uLT,ivec2(k,1),0);vec3 c=a.rgb*w;vD+=normalize(p.xyz-position)*(c.r+c.g+c.b);if(abs(i-uShI)<.5)vS+=c;else vC+=c;}
- void main(){vW=position;vN=normal;vU=uv;vC=vS=vD=vec3(0.);add(li.x,lw.x);add(li.y,lw.y);add(li.z,lw.z);add(li.w,lw.w);vec3 k=color.rgb*2.;vC=k*(vC+uAmb*(.72+.28*normal.y));vS*=k;vD+=normal*.02;
+ void main(){vec3 P_=position;${name=='meat'?'for(int i=0;i<8;i++){vec4 a=uSw[i],o=uSo[i];if(a.z<0.)continue;vec2 q=position.xz-a.xy;if(dot(q,q)<a.w*a.w&&position.y>o.z&&position.y<a.z+.2){float h=max(0.,a.z-position.y);P_.xz+=o.xy*h;P_.y+=h*(1.-sqrt(1.-min(.5,dot(o.xy,o.xy))));}}':''}vW=P_;vN=normal;vU=uv;vC=vS=vD=vec3(0.);add(li.x,lw.x);add(li.y,lw.y);add(li.z,lw.z);add(li.w,lw.w);vec3 k=color.rgb*2.;vC=k*(vC+uAmb*(.72+.28*normal.y));vS*=k;vD+=normal*.02;
  vE=vec3(0.);if(em.x>0.){if(em.y<0.)vE=k*em.x*uPow;else{vec4 a=texelFetch(uLT,ivec2(int(em.y+.5),0),0);vE=k*em.x*${glow?'a.a':'a.rgb'};}}
- gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
+ gl_Position=projectionMatrix*viewMatrix*vec4(P_,1.);}`,
  fragmentShader:`uniform sampler2D map;uniform vec3 uRP[6],uRC[6];uniform float uT;${wet?'uniform sampler2D pf,cm;uniform float uWet;float pn(vec2 p){return texture2D(pf,p).r;}':''}varying vec3 vE,vD,vS;
 #define GSH 1
 ${DYNF}
- void main(){vec4 t=texture2D(map,vU);${wet||name=='neon'?'':'if(t.a<.4)discard;'}vec3 v=normalize(vW-cameraPosition),N=normalize(vN);if(dot(N,v)>0.)N=-N;vec4 nt=texture2D(nmap,vU);
+ void main(){${name=='meat'?'// never let a carcass fill the lens\n{float d=distance(vW,cameraPosition);if(d<1.05){float h=fract(52.9829*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584))));if(h>=smoothstep(.55,1.05,d))discard;}}':''}vec4 t=texture2D(map,vU);${wet||name=='neon'?'':'if(t.a<.4)discard;'}vec3 v=normalize(vW-cameraPosition),N=normalize(vN);if(dot(N,v)>0.)N=-N;vec4 nt=texture2D(nmap,vU);
  ${wet?`// nothing about the wear, the dirt or the water knows where the tiles repeat
  vec2 W=vW.xz;float a1=pn(W*.057),a2=pn(W.yx*.141+.37),a3=pn(W*.43+vec2(.11,.7)),a4=pn(W.yx*1.37+.2);
  ${name=='floorC'?'{vec2 u2=mat2(.798,.602,-.602,.798)*vU*.77+.31;float k=smoothstep(.4,.6,a2*.55+a3*.45);t=mix(t,texture2D(map,u2),k);nt=mix(nt,texture2D(nmap,u2),k);}':''}

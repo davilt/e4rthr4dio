@@ -1,7 +1,7 @@
 // All textures are painted here at PS2-like sizes. No image files.
 const TEX={};
 function cv(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d',{willReadFrequently:true}),w,h);return c}
-function mkTex(c,rep=true){const t=new THREE.CanvasTexture(c);if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=2;return t}
+function mkTex(c,rep=true){const t=new THREE.CanvasTexture(c);if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
 const R=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 function grain(g,w,h,amt,al){const d=g.getImageData(0,0,w,h),p=d.data;for(let i=0;i<p.length;i+=4){const n=(Math.random()-.5)*amt;p[i]+=n;p[i+1]+=n;p[i+2]+=n;if(al!==undefined)p[i+3]=al}g.putImageData(d,0,0)}
 function blot(g,x,y,r,c){for(const ox of[-256,0,256]){const q=g.createRadialGradient(x+ox,y,0,x+ox,y,r);q.addColorStop(0,c);q.addColorStop(1,'transparent');g.fillStyle=q;g.fillRect(x+ox-r,y-r,2*r,2*r)}}
@@ -104,6 +104,6 @@ function makeTextures(){
 }
 // photo-textured people, guns, props and surfaces arrive as pictures: colour, and relief + roughness beside it
 const SURF=['conc','paint','plaster','paper','tile','brick','corr','shut','ceil','floorC','floorS','floorT','floorE','floorK','floorW','wood','metal','plain','cloth'],NRM={};
-function loadPics(prog){const L=[];const one=(k,f)=>L.push([k,f]);for(const k in CAST.m){one(k,t=>SKTEX[k]=t);one(k+'_n',t=>NRM[k]=t)}one('guns',t=>TEX.guns=t);for(const e of['','_n'])one('suit'+e,t=>{t.flipY=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.needsUpdate=true;(e?NRM:SKTEX).suit=t});one('guns_n',t=>NRM.guns=t);one('prop_c',t=>TEX.prop=t);one('prop_n',t=>NRM.prop=t);
+function loadPics(prog){const L=[];const one=(k,f)=>L.push([k,f]);for(const k in CAST.m){one(k,t=>SKTEX[k]=t);one(k+'_n',t=>NRM[k]=t)}one('guns',t=>TEX.guns=t);for(const e of['','_n'])one('meat'+e,t=>{t.flipY=true;t.anisotropy=8;t.needsUpdate=true;(e?NRM:TEX).meat=t});for(const e of['','_n'])one('suit'+e,t=>{t.flipY=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.needsUpdate=true;(e?NRM:SKTEX).suit=t});one('guns_n',t=>NRM.guns=t);one('prop_c',t=>TEX.prop=t);one('prop_n',t=>NRM.prop=t);
  for(const k of SURF){const w=t=>{t.flipY=true;t.wrapS=THREE.RepeatWrapping;t.wrapT=k=='paint'?THREE.ClampToEdgeWrapping:THREE.RepeatWrapping;t.anisotropy=8;t.needsUpdate=true};one('s/'+k,t=>{w(t);TEX[k]=t});one('s/'+k+'_n',t=>{w(t);NRM[k]=t})}
- let n=0;return Promise.all(L.map(([k,f])=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=new THREE.Texture(i);t.flipY=false;t.anisotropy=4;t.needsUpdate=true;f(t);prog&&prog(++n/L.length);ok()};i.onerror=()=>no(Error('picture '+k));i.src=PICS+k+'.webp?v=32'})))}
+ let n=0;return Promise.all(L.map(([k,f])=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=new THREE.Texture(i);t.flipY=false;t.anisotropy=4;t.needsUpdate=true;f(t);prog&&prog(++n/L.length);ok()};i.onerror=()=>no(Error('picture '+k));i.src=PICS+k+'.webp?v=33'})))}

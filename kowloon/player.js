@@ -45,7 +45,7 @@ function stepMove(dt){const a=P.mv;P.comT-=dt;P.buf-=dt;if(!a){if(P.buf>0&&!P.ro
  if(a.t>=m.hit[0]&&t0<=m.hit[1])swingHits(a);
  if(a.t>=m.can){if(P.buf>0){P.buf=0;P.mv=null;const w=a.w;if(P.comT<=0)P.combo=0;attack();if(!P.mv)P.mv=a;else return}else if(G.in.fire&&P.held>.26&&a.k!='hvy'&&!a.w.fist){P.mv=null;begin('chg');return}
   const md=moveDir();if(md&&a.t>m.can+.08||a.t>=m.to){if(m.r&&!md)P.rig.play(m.r,{fade:.05,rate:1.25,rec:1});else P.rig.stop(.2);P.mv=null}}}
-function swingHits(a){const m=a.m,w=a.w,R_=w.reach+.28;let any=0;for(const f of G.foes){if(f.dead||a.done.has(f))continue;const dx=f.x-P.x,dz=f.z-P.z,d=Math.hypot(dx,dz);if(d>R_||Math.abs(wrap(Math.atan2(dx,dz)-P.yaw))>(m.kd&&a.k!='lunge'?1.25:1)&&d>.6||!los(P.x,1.2,P.z,f.x,1.2,f.z))continue;if(!m.kd&&!w.big&&a.done.size&&!w.edge)continue;a.done.add(f);any=1;
+function swingHits(a){MEAT.swing(a);const m=a.m,w=a.w,R_=w.reach+.28;let any=0;for(const f of G.foes){if(f.dead||a.done.has(f))continue;const dx=f.x-P.x,dz=f.z-P.z,d=Math.hypot(dx,dz);if(d>R_||Math.abs(wrap(Math.atan2(dx,dz)-P.yaw))>(m.kd&&a.k!='lunge'?1.25:1)&&d>.6||!los(P.x,1.2,P.z,f.x,1.2,f.z))continue;if(!m.kd&&!w.big&&a.done.size&&!w.edge)continue;a.done.add(f);any=1;
    const r=f.strike({dmg:w.dmg*m.m*a.mult,dx:dx/d,dz:dz/d,kd:m.kd||w.big,brk:m.brk||w.big,edge:w.edge,kg:w.kg,how:w.edge?'CUT':'BEAT',hvy:a.k=='hvy'||a.k=='a3'});
    if(r=='block'){G.hs=.07;P.mv=null;P.stag=.3;P.rig.play('hitC',{rate:1.3});return}
    G.hs=Math.max(G.hs||0,r=='kill'?.12:.05+w.kg*.012);G.shake=Math.max(G.shake,.22+w.kg*.05);G.kickP=(G.kickP||0)+(.012+w.kg*.004)*(m.kd?2:1);if(P.adr<1)P.adr=cl(P.adr+.04)}
