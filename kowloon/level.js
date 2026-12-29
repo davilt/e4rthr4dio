@@ -379,7 +379,7 @@ function buildShell(l,r){floorBits(l,r);const B=l.B,CH=l.ch,F=l.F,K=2.6;
   for(const[j,d,w]of[[.12,3.93,.09],[.3,3.94,.06],[4.8,3.93,.11]]){const q=g.at(j,d);B.box('metal',q[0],-3,q[1],w,3+CH,w,[.5,.42,.32])}
   const s=g.at(4,.1);B.tf(s[0],s[1],g.vert?0:1);const U=SU(10);B.box('sign',0,CH-.75,0,1.3,.33,.08,[1,1,1],{uv:U,em:.9,ei:0});B.T=null;
   const F0=l.F.n,F1=l.fi==7?'STREET':FLOORS[l.fi+1].n,ya=Math.atan2(-g.dx,-g.dz),a=g.at(2.5,3.985),b=g.at(1,3.985),q=g.at(4,3.985);
-  l.marks.push({t:F0=='G'?'G':F0+'/F',s:'\u2193 '+F1,x:q[0],y:.55,z:q[1],ry:ya,w:.8,h:.8});void a;void b}
+  l.marks.push({t:F0=='G'?'G':F0+'/F',s:'TO '+F1,x:q[0],y:.55,z:q[1],ry:ya,w:.8,h:.8});void a;void b}
  if(l.entry){const g=l.entry.g;{// a raked parapet, cast in one piece
    const P_=[[4,2.52],[3,2.52],[0,.95]],pt=(j,d,y)=>{const q=g.at(j,d);return[q[0],y,q[1]]},nr=(a,b)=>{const p=g.at(a,0),q=g.at(b,0);return[Math.sign(q[0]-p[0]),0,Math.sign(q[1]-p[1])]};const Q=(m,v,n,uv,c)=>{const e1=[0,1,2].map(i=>v[1][i]-v[0][i]),e2=[0,1,2].map(i=>v[2][i]-v[0][i]),cr=(e1[1]*e2[2]-e1[2]*e2[1])*n[0]+(e1[2]*e2[0]-e1[0]*e2[2])*n[1]+(e1[0]*e2[1]-e1[1]*e2[0])*n[2];if(cr<0){v.reverse();uv.reverse()}B.quad(m,v,n,uv,c)};
    const j0=2.14,j1=2.42,cc=[.84,.79,.72];for(let i=0;i<2;i++){const[d0,y0]=P_[i],[d1,y1]=P_[i+1];for(const[j,n]of[[j0,nr(1,0)],[j1,nr(0,1)]])Q('conc',[pt(j,d0,0),pt(j,d1,0),pt(j,d1,y1),pt(j,d0,y0)],n,[[d0/2.4,0],[d1/2.4,0],[d1/2.4,y1/2.4],[d0/2.4,y0/2.4]],cc);

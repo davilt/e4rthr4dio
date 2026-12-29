@@ -30,7 +30,7 @@ hush(e){if(e.vn&&this.ctx){e.vn.g.gain.setTargetAtTime(0,this.ctx.currentTime,.0
 grunt(k,o={}){const L_=VX.g[k];this.lg=((this.lg||0)+1+(Math.random()*(L_.length-1)|0))%L_.length;return this.voice(L_[this.lg],{r:.88+Math.random()*.2,...o})},
 // small rooms slap, corridors and the courtyard ring
 space(x,z){if(!L||!L.rid)return .3;const q=L.rooms[L.rid[ix(Math.max(0,Math.min(GW-1,x/CS|0)),Math.max(0,Math.min(GH-1,z/CS|0)))]];return!q?.4:q.kind=='court'?1:q.kind=='hall'?.72:Math.min(.5,q.w*q.h/900)},
-shot(w,sup,x,z,own){const k=w.key,D=Math.hypot(x-CAM.position.x,z-CAM.position.z),b=w.boom||1;if(sup){this.s('q_'+k,{v:own?.8:.6,x,z,w:.25,far:.03});return}const occ=!own&&!los(P.x,1.4,P.z,x,1.4,z);if(!own&&(D>15||occ))this.s('d_'+k,{v:.95,x,z,w:.7,far:.006});else this.s('f_'+k,{v:own?1:.9,x,z,w:.5+.16*b,far:own?0:.012});
+shot(w,sup,x,z,own){if(this.ts<.7&&own&&!sup)this.deep(w.boom||1);const k=w.key,D=Math.hypot(x-CAM.position.x,z-CAM.position.z),b=w.boom||1;if(sup){this.s('q_'+k,{v:own?.8:.6,x,z,w:.25,far:.03});return}const occ=!own&&!los(P.x,1.4,P.z,x,1.4,z);if(!own&&(D>15||occ))this.s('d_'+k,{v:.95,x,z,w:.7,far:.006});else this.s('f_'+k,{v:own?1:.9,x,z,w:.5+.16*b,far:own?0:.012});
  if(D<10&&this.duck){const t=this.ctx.currentTime,g=this.duck.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.3,t,.008);g.setTargetAtTime(1,t+.12+.1*b,.35)}},
 boom(x,z){this.s('boom',{v:1.2,x,z,w:1,far:.004});this.n({f:1900,f2:60,d:1.2,v:.7,x,z,w:.8});this.o({f:80,f2:22,d:1,v:1.1,x,z});if(this.duck){const t=this.ctx.currentTime,g=this.duck.gain;g.setTargetAtTime(.12,t,.01);g.setTargetAtTime(1,t+.7,.8)}},
 pin(x,z){this.o({t:'triangle',f:3100,f2:2300,d:.05,v:.16,x,z,w:.2});this.n({t:'bandpass',f:4200,q:3,d:.04,v:.35,x,z});setTimeout(()=>{this.o({t:'triangle',f:2500,d:.09,v:.12,x,z,w:.3});this.n({t:'highpass',f:3800,d:.03,v:.3,x,z})},110)},
@@ -44,6 +44,15 @@ foot(k,v,x,z,l){const p=(l?1.07:.94)*(.95+Math.random()*.1),w=.25,q={x,z,w};if(k
  else if(k=='M'){this.o({t:'triangle',f:340*p,f2:290*p,d:.13,v:v*.3,...q});this.n({t:'bandpass',f:1500*p,f2:600,q:3,d:.09,v:v*.8,...q})}
  else{this.n({f:820*p,f2:130,d:.09,v,...q});setTimeout(()=>this.n({t:'highpass',f:3300,d:.05,v:v*.16,...q}),38)}},
 crunch(x,z,v){for(let i=0;i<4;i++)setTimeout(()=>{this.n({t:'highpass',f:3600+Math.random()*2600,d:.03+Math.random()*.03,v:v*(.2+Math.random()*.22),x,z,w:.2});if(i%2)this.o({t:'triangle',f:3900+Math.random()*2400,d:.04,v:v*.035,x,z})},i*24+Math.random()*16)},
+// a round going into somebody: a slap, a thud, and something wet. in the head, a crack first
+flesh(x,z,k=1,hd){this.n({t:'bandpass',f:1500,f2:420,q:.9,d:.05,v:.62,x,z});this.o({f:150,f2:44,d:.13,v:.5+.2*k,x,z});this.n({t:'bandpass',f:620+Math.random()*400,f2:170,q:2.4,d:.13,v:.5,x,z});if(hd){this.n({t:'highpass',f:2600,d:.03,v:.75,x,z});this.o({t:'triangle',f:900,f2:210,d:.06,v:.4,x,z})}if(Math.random()<.5)setTimeout(()=>this.wet(x,z,.24),90+Math.random()*140)},
+impact(k,x,z){const q={x,z,w:.3};if(k=='wood'){this.o({f:260,f2:92,d:.08,v:.5,...q});this.n({t:'bandpass',f:1300,f2:380,q:1.3,d:.09,v:.5,...q})}else if(k=='metal'){for(const f of[1240,2090,3370])this.o({t:'triangle',f:f*(.93+Math.random()*.14),d:.16+Math.random()*.12,v:.13,...q});this.n({t:'highpass',f:3000,d:.03,v:.5,...q})}else if(k=='tile'){this.n({t:'highpass',f:3400,d:.05,v:.6,...q});for(let i=0;i<3;i++)setTimeout(()=>this.o({t:'triangle',f:2600+Math.random()*2400,d:.05,v:.07,...q}),50+Math.random()*190)}else{this.n({f:3000,f2:420,d:.08,v:.55,...q});this.o({f:190,f2:70,d:.06,v:.3,...q});setTimeout(()=>this.n({t:'highpass',f:2400,d:.08,v:.09,...q}),70+Math.random()*120)}},
+// off the wall and away
+rico(x,z){const f=2300+Math.random()*1500,d=.28+Math.random()*.3;this.o({t:'sawtooth',f,f2:f*(.28+Math.random()*.2),d,v:.07,x,z,w:.9});this.o({t:'triangle',f:f*1.5,f2:f*.5,d:d*.8,v:.09,x,z,w:.9});this.n({t:'bandpass',f:f*1.2,f2:f*.4,q:9,d,v:.35,x,z,w:.6})},
+// passing his ear. at speed it is a crack; slowed down, a long tearing breath that drops as it goes by
+whiz(x,z,k,rc){if(this.ts<.7){this.n({t:'bandpass',f:1500,f2:210,q:3.2,d:.42,v:.62*k,x,z,w:.4});this.o({f:210,f2:58,d:.4,v:.34*k,x,z})}else{this.n({t:'highpass',f:4200,d:.018,v:.8*k,x,z});this.n({t:'bandpass',f:rc?2400:4300,f2:900,q:5,d:.13,v:.5*k,x,z})}},
+// the report itself, slowed: the bottom falls out of it
+deep(k){this.o({f:74*(.95+Math.random()*.1),f2:24,d:.34,v:.62+.14*k,w:.4});this.n({f:760,f2:70,d:.3,v:.34+.1*k,w:.7})},
 step_(x,z,v){this.n({f:700+Math.random()*300,f2:120,d:.09,v,x,z,w:.25})},
 click(v=.25){this.n({t:'bandpass',f:2600,q:3,d:.04,v})},
 hit(x,z){this.n({f:900,f2:150,d:.14,v:.8,x,z});this.o({f:120,f2:50,d:.1,v:.6,x,z})},
