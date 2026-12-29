@@ -38,6 +38,12 @@ rattle(v=1){for(let i=0;i<7;i++)setTimeout(()=>this.n({t:'bandpass',f:2300+Math.
 gulp(){this.o({f:190,f2:92,d:.09,v:.3});this.n({t:'bandpass',f:520,f2:260,q:2.5,d:.08,v:.2});setTimeout(()=>{this.o({f:150,f2:210,d:.05,v:.16});this.n({f:420,d:.05,v:.12})},85)},
 clink(x,z,v){for(const f of[1730,2610,4120])this.o({t:'triangle',f:f*(.94+Math.random()*.12),d:.06+Math.random()*.06,v:.13*v,x,z,w:.35});this.n({f:900,f2:200,d:.05,v:.5*v,x,z})},
 lighter(x,z){for(const t of[0,170])setTimeout(()=>this.n({t:'highpass',f:4600,d:.05,v:.12,x,z}),t)},
+// a heel, a sole, and whatever is under them
+foot(k,v,x,z,l){const p=(l?1.07:.94)*(.95+Math.random()*.1),w=.25,q={x,z,w};if(k=='W'){this.o({f:128*p,f2:62,d:.085,v:v*.95,...q});this.n({t:'bandpass',f:520*p,f2:240,q:1.4,d:.07,v:v*1.1,...q});if(Math.random()<.07&&v>.1)this.o({t:'triangle',f:410*p,f2:520*p,d:.16,v:v*.09,...q})}
+ else if(k=='T'||k=='K'||k=='E'){this.n({t:'bandpass',f:2100*p,f2:900,q:1.6,d:.028,v:v*.75,...q});this.n({f:760*p,f2:150,d:.075,v:v*.85,...q})}
+ else if(k=='M'){this.o({t:'triangle',f:340*p,f2:290*p,d:.13,v:v*.3,...q});this.n({t:'bandpass',f:1500*p,f2:600,q:3,d:.09,v:v*.8,...q})}
+ else{this.n({f:820*p,f2:130,d:.09,v,...q});setTimeout(()=>this.n({t:'highpass',f:3300,d:.05,v:v*.16,...q}),38)}},
+crunch(x,z,v){for(let i=0;i<4;i++)setTimeout(()=>{this.n({t:'highpass',f:3600+Math.random()*2600,d:.03+Math.random()*.03,v:v*(.2+Math.random()*.22),x,z,w:.2});if(i%2)this.o({t:'triangle',f:3900+Math.random()*2400,d:.04,v:v*.035,x,z})},i*24+Math.random()*16)},
 step_(x,z,v){this.n({f:700+Math.random()*300,f2:120,d:.09,v,x,z,w:.25})},
 click(v=.25){this.n({t:'bandpass',f:2600,q:3,d:.04,v})},
 hit(x,z){this.n({f:900,f2:150,d:.14,v:.8,x,z});this.o({f:120,f2:50,d:.1,v:.6,x,z})},
