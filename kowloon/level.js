@@ -72,7 +72,7 @@ const BU=(c,k=Math.random())=>{const s=BSET[c],i=s[k*s.length|0],e=.0012;return[
 const PU=(i)=>[(i%8)/8+.002,1-((i>>3)+1)/8+.002,(i%8+1)/8-.002,1-(i>>3)/8-.002];
 const SU=(i)=>[(i%2)/2+.002,1-((i>>1)+1)/8+.002,(i%2+1)/2-.002,1-(i>>1)/8-.002];
 const FU=(i)=>[(i%4)/4+.002,1-(7+(i>>2))/8+.002,(i%4+1)/4-.002,1-(6+(i>>2))/8-.002];
-function genLevel(fi,seed){for(let k=0;k<40;k++){const l=tryLevel(fi,seed+k*977);if(l)return l}throw Error('no layout')}
+function genLevel(fi,seed){for(let k=0;k<(fi?40:400);k++){const l=tryLevel(fi,seed+k*977);if(l)return l}throw Error('no layout')}
 function tryLevel(fi,seed){
  const F=FLOORS[fi],r=rng(seed),ri=(a,b)=>a+Math.floor(r()*(b-a+1)),pick=a=>a[Math.floor(r()*a.length)],N=GW*GH;
  const l=L={fi,F,seed,ch:F.ch,rid:new Int16Array(N).fill(-1),mv:new Uint8Array(N).fill(1),vh:new Float32Array(N).fill(9),top:new Float32Array(N),stair:new Uint8Array(N),fl:new Uint8Array(N),flights:[],marks:[],open:new Uint8Array(N),ai:new Uint8Array(N),clear:new Uint8Array(N),win:new Int16Array(N).fill(-1),node:new Uint8Array(N),rooms:[],doors:[],windows:[],gates:[],lights:[],items:[],tanks:[],fuses:[],sparks:[],decor:[],exit:null};
@@ -94,16 +94,16 @@ function tryLevel(fi,seed){
  const par=l.rooms.map((_,i)=>i),fd=i=>par[i]===i?i:par[i]=fd(par[i]);
  const E=Object.values(edges).filter(e=>e.s.length>=4),hall=i=>l.rooms[i].kind=='hall'||i==l.court;
  for(const e of E){const h=hall(e.a)+hall(e.b);e.t=h==2?0:h==1?1:l.rooms[e.a].unit==l.rooms[e.b].unit?2:3;e.o=r()}
- E.sort((p,q)=>p.t-q.t||p.o-q.o);const need=[];
+ E.sort((p,q)=>p.t-q.t||p.o-q.o);const need=[],ops=[];
  const cellOf=(e,i)=>e.v?ix(i,e.line):ix(e.line,i);
  for(const e of E){const j=fd(e.a)!=fd(e.b),s=e.s;
   if(e.t==0){const crt=e.a==l.court||e.b==l.court;for(const i of s){const c=cellOf(e,i);if(crt&&(i-s[0]<2||s[s.length-1]-i<2||(i-s[0])%8<2)){continue}l.mv[c]=0;l.vh[c]=0;l.top[c]=CH-.35;l.rid[c]=e.a}par[fd(e.a)]=fd(e.b);e.used=1;continue}
   if(!j&&r()>[0,.2,.2,.34][e.t])continue;
-  const wd=e.t==3?4:2,p=s[0]+1+ri(0,Math.max(0,s.length-wd-2));if(p+wd-1>s[s.length-1])continue;par[fd(e.a)]=fd(e.b);e.used=1;e.p=p;
+  const wd=e.t==3?4:2,p=s[0]+1+ri(0,Math.max(0,s.length-wd-2));if(p+wd-1>s[s.length-1])continue;par[fd(e.a)]=fd(e.b);e.used=1;e.p=p;const op={a:e.a,b:e.b,cells:[],need:null,d:null};ops.push(op);
   const type=e.t==3?'hole':e.t==1||r()<.4?'door':r()<.5?'bead':'arch';
-  for(let i=p;i<p+wd;i++){const c=cellOf(e,i);l.mv[c]=0;l.vh[c]=0;l.top[c]=e.t==3?1.95+r()*.3:2.1;l.rid[c]=e.a;for(let k=-3;k<=3;k++)for(let q=-(wd==3?1:1);q<=1;q++){const m=e.v?ix(i+q,e.line+k):ix(e.line+k,i+q);if(m>=0&&m<N)l.clear[m]=1}}
-  const x=e.v?(p+wd/2)*CS:(e.line+.5)*CS,z=e.v?(e.line+.5)*CS:(p+wd/2)*CS;need.push(e.v?[p+1,e.line]:[e.line,p+1]);
-  if(type=='door')l.doors.push({x,z,v:e.v,cells:[cellOf(e,p),cellOf(e,p+1)],open:0,want:0,iron:r()<.35,tag:0*r()});else l.decor.push({type,x,z,v:e.v,wd});
+  for(let i=p;i<p+wd;i++){const c=cellOf(e,i);op.cells.push(c);l.mv[c]=0;l.vh[c]=0;l.top[c]=e.t==3?1.95+r()*.3:2.1;l.rid[c]=e.a;for(let k=-3;k<=3;k++)for(let q=-(wd==3?1:1);q<=1;q++){const m=e.v?ix(i+q,e.line+k):ix(e.line+k,i+q);if(m>=0&&m<N)l.clear[m]=1}}
+  const x=e.v?(p+wd/2)*CS:(e.line+.5)*CS,z=e.v?(e.line+.5)*CS:(p+wd/2)*CS;need.push(op.need=e.v?[p+1,e.line]:[e.line,p+1]);
+  if(type=='door')l.doors.push({x,z,v:e.v,cells:[cellOf(e,p),cellOf(e,p+1)],open:0,want:0,iron:r()<.35,tag:0*r()});else l.decor.push({type,x,z,v:e.v,wd});op.d=type=='door'?l.doors[l.doors.length-1]:l.decor[l.decor.length-1];
  }
  // frosted windows between flats and halls
  for(const e of E)if((e.t==1||e.t==3)&&r()<(e.t==1?.62:.2)&&e.s.length>=7){const n=pick([3,4,4,5]);for(let k=0;k<6;k++){const p=e.s[0]+ri(1,e.s.length-n-1);if(e.used&&p<=e.p+3&&p+n>=e.p-1)continue;const w={v:e.v,x:e.v?(p+n/2)*CS:(e.line+.5)*CS,z:e.v?(e.line+.5)*CS:(p+n/2)*CS,n,cells:[],ok:1};let bad=0;for(let i=p;i<p+n;i++){const c=cellOf(e,i);if(l.rid[c]>=0||e.s.indexOf(i)<0)bad=1;w.cells.push(c)}if(bad)break;for(const c of w.cells){l.win[c]=l.windows.length}l.windows.push(w);break}}
@@ -119,8 +119,8 @@ function tryLevel(fi,seed){
  // start: a flat. exit: far big room
  const mid=q=>[Math.floor((q.x0+q.x1+1)/2),Math.floor((q.z0+q.z1+1)/2)];
  const flats=l.rooms.filter(q=>q.kind!='hall'&&q.kind!='court'),big=flats.filter(q=>q.w>=9&&q.h>=12||q.w>=12&&q.h>=9);if(!big.length)return null;
- const lob=fi?flats.filter(q=>q.w>=7&&q.h>=11||q.w>=11&&q.h>=7):flats.filter(q=>SCENE.plan(l,q));let best=null;for(const e of big){const m=mid(e);flood(ix(m[0],m[1]));for(const s of lob){if(s===e)continue;const k=mid(s),d=D[ix(k[0],k[1])];if(!best||d>best.d)best={d,e,s}}}
- if(!best||best.d<90)return null;const ex=best.e,st=best.s;ex.kind='stairs';st.kind=fi?'well':'bed';
+ const lob=fi?flats.filter(q=>q.w>=7&&q.h>=11||q.w>=11&&q.h>=7):flats;const scn=fi?null:SCENE.fit(l,ops,need,flats,big,room,okAll,r);if(!fi&&!scn)return null;let best=null;for(const e of scn?[scn.e]:big){const m=mid(e);flood(ix(m[0],m[1]));for(const s of lob){if(s===e||scn&&s===scn.q)continue;const k=mid(s),d=D[ix(k[0],k[1])];if(!best||d>best.d)best={d,e,s}}}
+ if(!best||best.d<(fi?90:110))return null;const ex=best.e,st=best.s;ex.kind='stairs';st.kind=fi?'well':'bed';if(scn)scn.q.kind='bed';
  // carve the stairwell: down one flight, turn on a landing, down the other, out through a steel door under the floor he came from
  const carve=(q,len,wid,extra,cell,fin)=>{const opts=[];for(const vert of[0,1])for(const side of[0,1])for(const flip of[0,1])opts.push([vert,side,flip]);
   for(const[vert,side,flip]of opts.sort(()=>r()-.5)){const W=vert?q.w:q.h,H=vert?q.h:q.w;if(H<len+3||W<wid+4)continue;
@@ -134,12 +134,12 @@ function tryLevel(fi,seed){
   if(!g)return null;const A=g.at(4,0),La=g.at(2.5,3),Bt=g.at(1,3),Bb=g.at(1,1),F_=(p,s,y0,y1,len,n)=>l.flights.push({x:p[0],z:p[1],dx:g.dx*s,dz:g.dz*s,y0,y1,len,n});
   F_(A,1,0,Y1,3,9);F_(La,1,Y1,Y1,1,1);F_(Bt,-1,Y1,Y2,2,7);F_(Bb,-1,Y2,Y2,1,1);
   l.exit={x:A[0],z:A[1],dx:g.dx,dz:g.dz,vert:g.vert,g,path:[g.at(4,1.5),g.at(4,3.5),g.at(1,3.5),g.at(1,2),g.at(1,.5)],door:g.at(1,0),y:Y2}}
- let sm=mid(st);
+ const sm=mid(st);
  // he comes out of the same kind of door on the next floor, up on a landing, with one short flight down to the lobby
  if(fi){const T=l.ch+.75,g=carve(st,8,2,0,(i,j)=>j==2?{vh:(i<2?1.6:1.6*(8-i-.5)/6)+.92,top:T}:i<2?{fl:1,top:T}:{fl:2,top:T},g=>{const p=g.at(1,-.75);const n=node_(p[0],p[1]);if(n){sm[0]=n[0];sm[1]=n[1]}return n});
   if(!g)return null;const a=g.at(1,3),b=g.at(1,4);l.flights.push({x:a[0],z:a[1],dx:g.dx,dz:g.dz,y0:1.6,y1:1.6,len:1,n:1},{x:a[0],z:a[1],dx:-g.dx,dz:-g.dz,y0:1.6,y1:0,len:3,n:9});
   const p=g.at(1,2.75);l.start={x:p[0],z:p[1],yaw:Math.atan2(-g.dx,-g.dz)};l.entry={g,door:b,y:1.6,top:T};need.splice(need.length-1,1);need.push(sm)}
- else{const p=SCENE.plan(l,st);if(!p)return null;sm=SCENE.carve(l,p,room,CH);const a=SCENE.at(p,Math.max(3,p.da-4.4),p.m);l.start={x:a[0],z:a[1],yaw:p.yaw};need.push(sm);if(!okAll())return null}
+ else{l.start={x:sm[0]*CS,z:sm[1]*CS};need.push(sm)}
  for(let q=-2;q<=1;q++)for(let w=-2;w<=1;w++)l.clear[ix(sm[0]+q,sm[1]+w)]=1;
  // cage gates across halls force detours through apartments
  for(let k=0,g=0;k<40&&g<4;k++){const h=pick(l.rooms.filter(q=>q.kind=='hall')),v=h.w>h.h?0:1;const at=v?ri(h.z0+3,h.z1-3):ri(h.x0+3,h.x1-3);const cs=[];let bad=0;for(let i=v?h.x0:h.z0;i<=(v?h.x1:h.z1);i++){const c=v?ix(i,at):ix(at,i);if(l.clear[c]||l.mv[c])bad=1;cs.push(c)}if(bad)continue;cs.forEach(c=>{l.mv[c]=1});if(!okAll()){cs.forEach(c=>l.mv[c]=0);continue}g++;l.gates.push({v,x:v?(h.x0+h.x1+1)/2*CS:(at+.5)*CS,z:v?(at+.5)*CS:(h.z0+h.z1+1)/2*CS,w:cs.length*CS});cs.forEach(c=>l.clear[c]=1)}
@@ -149,7 +149,7 @@ function tryLevel(fi,seed){
   // the top floor has the roof straight over it, and the roof is going. further down, day only reaches where the slab above has come in
   const NH=fi?1:6,NF=fi?1:4,HT=fi?CH*2+.35:CH+1.5,m0=fi?7:10,m1=fi?10:18;
   for(let k=0,n=0;k<60&&n<NH;k++){const h=pick(l.rooms.filter(q=>q.kind=='hall')),v=h.h>h.w,len=v?h.h:h.w,m=ri(m0,m1);if(len<m+6)continue;const a=ri(3,len-m-3),w=v?[h.x0,h.z0+a,h.x1,h.z0+a+m-1]:[h.x0+a,h.z0,h.x0+a+m-1,h.z1];if(l.sky.some(s=>s.x0<w[2]+9&&s.x1>w[0]-9&&s.z0<w[3]+9&&s.z1>w[1]-9))continue;zone(h,...w,CH+.25,HT,fi?1:0);n++}
-  for(let k=0,n=0;k<40&&n<NF;k++){const q=pick(flats);if(q===st||q===ex||q.kind=='meat'||q.w<9||q.h<9||l.sky.some(s=>s.q===q))continue;const w=Math.min(q.w-2,ri(m0,12)),h=Math.min(q.h-2,ri(m0,12)),a=ri(q.x0+1,q.x1-w),b=ri(q.z0+1,q.z1-h);zone(q,a,b,a+w-1,b+h-1,CH+.25,HT,fi?1:0);n++}}
+  for(let k=0,n=0;k<40&&n<NF;k++){const q=pick(flats);if(q===st||q===ex||q===scn?.q||q.kind=='meat'||q.w<9||q.h<9||l.sky.some(s=>s.q===q))continue;const w=Math.min(q.w-2,ri(m0,12)),h=Math.min(q.h-2,ri(m0,12)),a=ri(q.x0+1,q.x1-w),b=ri(q.z0+1,q.z1-h);zone(q,a,b,a+w-1,b+h-1,CH+.25,HT,fi?1:0);n++}}
  const open_=(x,z,m=.3)=>l.sky.some(s=>x>s.a-m&&x<s.c+m&&z>s.b-m&&z<s.d+m);l.open_=open_;
  // ---- lights
  const light=(x,y,z,col,I,rad,mode,o={})=>{if(l.lights.length>=NL)return -1;l.lights.push({x,y,z,c:new THREE.Color(col),I,r:rad,mode,on:1,v:0,t:r()*9,mains:1,...o});return l.lights.length-1};
@@ -163,7 +163,7 @@ function tryLevel(fi,seed){
   else{const y=CH-.2,i=light(x,y-.1,z,pick(COOL),1.6,8,m,{type:'tube'});if(i<0)return;const a=v?.16:1.3,b=v?1.3:.16;B.box('metal',x,y+.02,z,a+.04,.08,b+.04,[.75,.75,.7]);for(const s of[-1,1]){B.box('metal',x+(v?0:s*.62),y-.05,z+(v?s*.62:0),v?.1:.05,.07,v?.05:.1,[.6,.6,.56]);B.tube([[x+(v?0:s*.4),y+.09,z+(v?s*.4:0)],[x+(v?0:s*.4),CH,z+(v?s*.4:0)]],.008,[.2,.2,.2])}const n=v?[0,1]:[1,0];B.box('plain',x,y-.045,z,n[0]?1.18:.035,.035,n[1]?1.18:.035,[1,1,1],{em:4.5,ei:i})}};
  const halls=l.rooms.filter(q=>q.kind=='hall');
  for(const h of halls){const v=h.h>h.w,len=v?h.h:h.w;for(let i=5+ri(0,3);i<len-3;i+=ri(18,26)){const x=v?(h.x0+h.x1+1)/2*CS:(h.x0+i)*CS,z=v?(h.z0+i)*CS:(h.z0+h.z1+1)/2*CS;if(r()<F.dim+.2)lamp(x,z,v)}}
- for(const q of flats)if(q!==ex&&(q===st&&fi||q!==st&&r()<F.dim+.1)){const m=mid(q);lamp(m[0]*CS,m[1]*CS,q.h>q.w)}
+ for(const q of flats)if(q!==ex&&(q===st||q!==scn?.q&&r()<F.dim+.1)){const m=mid(q);lamp(m[0]*CS,m[1]*CS,q.h>q.w)}
  // marks on the floor, each on its own thin layer so none of them fight
  let layer=0;const splot=(x,z,s,id,rot,s2=s)=>{const c=ix(Math.floor(x/CS),Math.floor(z/CS));if(c<0||c>=N||l.rid[c]<0||l.stair[c])return;const R_=Math.max(s,s2);for(let a=0;a<6.2;a+=.785){const k=ix(Math.floor((x+Math.cos(a)*R_)/CS),Math.floor((z+Math.sin(a)*R_)/CS));if(l.stair[k])return}const y=.006+(layer++%14)*.0011,bl=isB(id),U=bl?BU(id,r()):PU(id),a=Math.cos(rot),b=Math.sin(rot),P=(u,v)=>[x+u*a+v*b,y,z-u*b+v*a];B.quad(bl?'blood':'post',[P(-s,s2),P(s,s2),P(s,-s2),P(-s,-s2)],[0,1,0],[[U[0],U[1]],[U[2],U[1]],[U[2],U[3]],[U[0],U[3]]],[.8,.8,.8])};
  // ---- props
@@ -245,11 +245,11 @@ function tryLevel(fi,seed){
  l.neonH=neonH;l.neonV=neonV;
  if(l.scene)SCENE.dress(l,l.scene,B,r,{light,CH,splot,PR});
  // gas cylinders are live objects
- for(let k=0;k<(fi==2?9:5);k++){const q=pick(l.rooms.filter(q=>q!==st&&q.kind!='cell'));const cs=place(q,1,1,.9,()=>{});if(cs)l.tanks.push({x:(cs[0]%GW+.5)*CS,z:(Math.floor(cs[0]/GW)+.5)*CS,cell:cs[0],ok:1})}
+ for(let k=0;k<(fi==2?9:5);k++){const q=pick(l.rooms.filter(q=>q!==st&&q!==scn?.q&&q.kind!='cell'));const cs=place(q,1,1,.9,()=>{});if(cs)l.tanks.push({x:(cs[0]%GW+.5)*CS,z:(Math.floor(cs[0]/GW)+.5)*CS,cell:cs[0],ok:1})}
  if(!okAll())return null;
  flood(ix(sm[0],sm[1]));
  // free spots
- for(let i=0;i<N;i++)if(l.node[i]&&D[i]<0)l.node[i]=0;// nooks a man can squeeze into but not path out of
+ for(let i=0;i<N;i++)if(l.node[i]&&D[i]<0)l.node[i]=0;if(l.scene)for(const c of l.scene.w.cells){l.mv[c]=1;for(const k of[c,c+1,c+GW,c+GW+1])l.node[k]=0}// nooks a man can squeeze into but not path out of
  const free=(q,far)=>{for(let k=0;k<30;k++){const x=ri(q.x0+1,q.x1),z=ri(q.z0+1,q.z1),c=ix(x,z);if(l.node[c]&&D[c]>(far||0))return{x:x*CS,z:z*CS,d:D[c]}}return null};l.free=free;
  const taken=[],claim=(p,w,y0,y1)=>{for(const t of taken)if(t.s==p.s&&Math.abs(t.x-p.x)+Math.abs(t.z-p.z)<(t.w+w)/2+.04&&y0<t.y1&&y1>t.y0)return false;taken.push({s:p.s,x:p.x,z:p.z,w,y0,y1});return true};
  // nothing hangs over or stands at an opening
@@ -301,13 +301,13 @@ function tryLevel(fi,seed){
  for(const s of l.sky){canopy(l,s,r);if(s.h)upstairs(l,s,r)}
  buildShell(l,r);
  // ---- items and enemies
- const lootRooms=flats.filter(q=>q!==st&&q!==ex).sort(()=>r()-.5);l.loot=[];
+ const lootRooms=flats.filter(q=>q!==st&&q!==ex&&q!==scn?.q).sort(()=>r()-.5);l.loot=[];
  F.loot.forEach((k,i)=>{const q=(fi==0&&i<2)?lootRooms.slice().sort((a,b)=>{const m=mid(a),n=mid(b);return D[ix(...m)]-D[ix(...n)]})[i]:lootRooms[i%lootRooms.length],p=q&&free(q);if(p)l.loot.push({k,x:p.x,z:p.z})});
  for(let k=0;k<3;k++){const p=free(pick(l.rooms));if(p)l.loot.push({k:'bottle',x:p.x,z:p.z})}
- l.spawns=[];for(let k=0;k<200&&l.spawns.length<F.count;k++){const q=pick(l.rooms),p=free(q,30);if(!p||l.spawns.some(s=>Math.hypot(s.x-p.x,s.z-p.z)<3.5))continue;l.spawns.push({...p,armed:r()<F.guns,gun:pick(F.arm),v:r()<.5?0:1,room:q.id,smk:r()<(['gamble','arcade','bed','work','shrine'].includes(q.kind)?.7:.3)?1:0})}
- if(l.scene){const p=l.scene;l.spawns=l.spawns.filter(s=>s.room!=st.id).slice(0,F.count-1);l.spawns.push({x:p.foe[0],z:p.foe[1],d:0,armed:0,gun:'glock',v:1,room:st.id,smk:1,scene:1})}
+ l.spawns=[];for(let k=0;k<200&&l.spawns.length<F.count;k++){const q=pick(l.rooms),p=q!==scn?.q&&!(scn&&q===ex)&&free(q,30);if(!p||l.spawns.some(s=>Math.hypot(s.x-p.x,s.z-p.z)<3.5))continue;l.spawns.push({...p,armed:r()<F.guns,gun:pick(F.arm),v:r()<.5?0:1,room:q.id,smk:r()<(['gamble','arcade','bed','work','shrine'].includes(q.kind)?.7:.3)?1:0})}
+ if(l.scene){const p=l.scene;l.spawns=l.spawns.slice(0,F.count-1);l.spawns.push({x:p.foe[0],z:p.foe[1],d:0,armed:0,gun:'glock',v:1,room:scn.q.id,smk:1,scene:1})}
  // rooms where somebody has been smoking all night
- l.smoke=[];{const S=new Map();for(const s of l.spawns)if(s.smk){const q=l.rooms[s.room];if(q.kind!='hall'&&q.kind!='court')S.set(q,(S.get(q)||0)+1)}for(const q of flats)if(q!==st&&q!==ex&&!S.has(q)&&(q.kind=='gamble'||q.kind=='arcade')&&r()<.45)S.set(q,1);let n=0;for(const[q,k]of S)if(q!==st&&q!==ex&&n++<9)l.smoke.push({x0:q.x0*CS,z0:q.z0*CS,x1:(q.x1+1)*CS,z1:(q.z1+1)*CS,y:CH,d:.085+.035*Math.min(3,k)+r()*.04})}
+ l.smoke=[];{const S=new Map();for(const s of l.spawns)if(s.smk&&!s.scene){const q=l.rooms[s.room];if(q.kind!='hall'&&q.kind!='court')S.set(q,(S.get(q)||0)+1)}for(const q of flats)if(q!==st&&q!==ex&&!S.has(q)&&(q.kind=='gamble'||q.kind=='arcade')&&r()<.45)S.set(q,1);let n=0;for(const[q,k]of S)if(q!==st&&q!==ex&&n++<9)l.smoke.push({x0:q.x0*CS,z0:q.z0*CS,x1:(q.x1+1)*CS,z1:(q.z1+1)*CS,y:CH,d:.085+.035*Math.min(3,k)+r()*.04})}
  if(F.boss){const x=l.exit.x-l.exit.dx*1.5,z=l.exit.z-l.exit.dz*1.5;l.spawns.push({x:Math.round(x/CS)*CS,z:Math.round(z/CS)*CS,armed:1,gun:'m4',boss:1,v:0,room:ex.id})}
  l.rnd=r;return l}
 // a tangle overhead: scaffold pipe, bamboo, timber, bundles of cable, tarpaulin, and a tin roof that lets the day in
