@@ -168,8 +168,12 @@ function tryLevel(fi,seed){
    if(o.mid){x0=ri(q.x0+2,q.x1-W-1);z0=ri(q.z0+2,q.z1-Dp-1)}else if(s==0){z0=q.z0;x0=ri(q.x0,q.x1-W+1)}else if(s==2){z0=q.z1-Dp+1;x0=ri(q.x0,q.x1-W+1)}else if(s==1){x0=q.x0;z0=ri(q.z0,q.z1-Dp+1)}else{x0=q.x1-W+1;z0=ri(q.z0,q.z1-Dp+1)}
    if(x0<q.x0||z0<q.z0||x0+W-1>q.x1||z0+Dp-1>q.z1)continue;let bad=0;const cs=[];for(let z=z0;z<z0+Dp;z++)for(let x=x0;x<x0+W;x++){const c=ix(x,z);if(l.mv[c]||l.clear[c]||l.ai[c]||l.stair[c]||l.rid[c]!=q.id)bad=1;cs.push(c)}
    if(!bad&&!o.mid&&h>.95){const dx=[0,-1,0,1][s],dz=[-1,0,1,0][s];for(const c of cs)if(l.win[c+dx+dz*GW]>=0)bad=1}
+   // it has to stand against a real wall, not across an opening, and a passage keeps a clear lane past it
+   const dx=[0,-1,0,1][s],dz=[-1,0,1,0][s],pass=q.kind=='hall';
+   if(!bad&&!o.mid&&!globalThis.OLDP)for(const c of cs){const X=c%GW,Z=c/GW|0,ed=s==0?Z==z0:s==2?Z==z0+Dp-1:s==1?X==x0:X==x0+W-1;if(ed&&(l.rid[c+dx+dz*GW]>=0||!l.mv[c+dx+dz*GW]&&!(l.win[c+dx+dz*GW]>=0)))bad=1}
+   if(!bad&&pass&&!globalThis.OLDP){const v=q.h>q.w,wd=v?q.w:q.h;if(!o.mid&&(v?s%2==0:s%2==1))bad=1;const S=new Set(cs),a0=(v?z0:x0)-1,a1=(v?z0+Dp:x0+W);for(let a=Math.max(v?q.z0:q.x0,a0);a<=Math.min(v?q.z1:q.x1,a1)&&!bad;a++){let run=0,best=0;for(let b=0;b<wd;b++){const c=v?ix(q.x0+b,a):ix(a,q.z0+b);if(l.mv[c]||S.has(c))run=0;else best=Math.max(best,++run)}if(best<Math.min(4,wd-1))bad=1}}
    if(bad)continue;cs.forEach(c=>l.mv[c]=1);if(!okAll()){cs.forEach(c=>l.mv[c]=0);continue}cs.forEach(c=>{l.vh[c]=h;if(o.open)l.open[c]=1});
-   B.tf((x0+W/2)*CS,(z0+Dp/2)*CS,s);draw(w*CS,d*CS,(x,z)=>[B.T.x+x*B.T.c+z*B.T.s,B.T.z-x*B.T.s+z*B.T.c]);B.T=null;return cs}return null};
+   B.tf((x0+W/2)*CS,(z0+Dp/2)*CS,s);(l.pl=l.pl||[]).push({q,cs,s,mid:!!o.mid});draw(w*CS,d*CS,(x,z)=>[B.T.x+x*B.T.c+z*B.T.s,B.T.z-x*B.T.s+z*B.T.c]);B.T=null;return cs}return null};
  const dk=[.35,.33,.28],has=k=>!!prop(k);l.dyn=[];
  const jit=a=>(r()-.5)*a;
  // clutter for the top of a surface: y height, w x d usable area
