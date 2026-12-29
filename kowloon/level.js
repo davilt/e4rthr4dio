@@ -66,6 +66,9 @@ class Batch{constructor(){this.m={};this.T=null}
 const PMESH={};function prop(k){if(PMESH[k]!==undefined)return PMESH[k];const c=PROPS[k];if(!c)return PMESH[k]=null;const b=unb64(c.b),n=c.nv,q=new Uint16Array(b,0,n*3),nn=new Int8Array(b,n*6,n*3),u=new Uint16Array(b.slice(n*9,n*13)),f=new Uint16Array(b.slice(n*13)),p=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);for(let i=0;i<n*3;i++){p[i]=q[i]/65535*c.sp[i%3]+c.lo[i%3];N[i]=nn[i]/127}for(let i=0;i<n*2;i++)U[i]=u[i]/65535;return PMESH[k]={nv:n,p,n:N,u:U,f,lo:c.lo,sp:c.sp}}
 const unb64=s=>{const a=atob(s),b=new Uint8Array(a.length);for(let i=0;i<a.length;i++)b[i]=a.charCodeAt(i);return b.buffer};
 const NU=(i)=>i<32?[(i%4)/4+.001,1-((i>>2)+1)/16+.001,(i%4+1)/4-.001,1-(i>>2)/16-.001]:[((i-32)%8)/8+.001,.002,((i-32)%8+1)/8-.001,.498];
+// blood has a sheet of its own. each old mark has a few takes to pick from
+const BSET={28:[0,1,2,3],29:[0,1,2,3],30:[0,1,2,3],31:[4,5],32:[6],33:[7],36:[8],34:[9],37:[10],35:[11],38:[12],40:[13],41:[14,15]},isB=c=>c>=28&&c<=38||c==40||c==41;
+const BU=(c,k=Math.random())=>{const s=BSET[c],i=s[k*s.length|0],e=.0012;return[(i%4)/4+e,1-((i>>2)+1)/4+e,(i%4+1)/4-e,1-(i>>2)/4-e]};
 const PU=(i)=>[(i%8)/8+.002,1-((i>>3)+1)/8+.002,(i%8+1)/8-.002,1-(i>>3)/8-.002];
 const SU=(i)=>[(i%2)/2+.002,1-((i>>1)+1)/8+.002,(i%2+1)/2-.002,1-(i>>1)/8-.002];
 const FU=(i)=>[(i%4)/4+.002,1-(7+(i>>2))/8+.002,(i%4+1)/4-.002,1-(6+(i>>2))/8-.002];
@@ -116,7 +119,7 @@ function tryLevel(fi,seed){
  // start: a flat. exit: far big room
  const mid=q=>[Math.floor((q.x0+q.x1+1)/2),Math.floor((q.z0+q.z1+1)/2)];
  const flats=l.rooms.filter(q=>q.kind!='hall'&&q.kind!='court'),big=flats.filter(q=>q.w>=9&&q.h>=12||q.w>=12&&q.h>=9);if(!big.length)return null;
- const lob=fi?flats.filter(q=>q.w>=7&&q.h>=11||q.w>=11&&q.h>=7):flats;let best=null;for(const e of big){const m=mid(e);flood(ix(m[0],m[1]));for(const s of lob){if(s===e)continue;const k=mid(s),d=D[ix(k[0],k[1])];if(!best||d>best.d)best={d,e,s}}}
+ const lob=fi?flats.filter(q=>q.w>=7&&q.h>=11||q.w>=11&&q.h>=7):flats.filter(q=>SCENE.plan(l,q));let best=null;for(const e of big){const m=mid(e);flood(ix(m[0],m[1]));for(const s of lob){if(s===e)continue;const k=mid(s),d=D[ix(k[0],k[1])];if(!best||d>best.d)best={d,e,s}}}
  if(!best||best.d<90)return null;const ex=best.e,st=best.s;ex.kind='stairs';st.kind=fi?'well':'bed';
  // carve the stairwell: down one flight, turn on a landing, down the other, out through a steel door under the floor he came from
  const carve=(q,len,wid,extra,cell,fin)=>{const opts=[];for(const vert of[0,1])for(const side of[0,1])for(const flip of[0,1])opts.push([vert,side,flip]);
@@ -131,12 +134,12 @@ function tryLevel(fi,seed){
   if(!g)return null;const A=g.at(4,0),La=g.at(2.5,3),Bt=g.at(1,3),Bb=g.at(1,1),F_=(p,s,y0,y1,len,n)=>l.flights.push({x:p[0],z:p[1],dx:g.dx*s,dz:g.dz*s,y0,y1,len,n});
   F_(A,1,0,Y1,3,9);F_(La,1,Y1,Y1,1,1);F_(Bt,-1,Y1,Y2,2,7);F_(Bb,-1,Y2,Y2,1,1);
   l.exit={x:A[0],z:A[1],dx:g.dx,dz:g.dz,vert:g.vert,g,path:[g.at(4,1.5),g.at(4,3.5),g.at(1,3.5),g.at(1,2),g.at(1,.5)],door:g.at(1,0),y:Y2}}
- const sm=mid(st);
+ let sm=mid(st);
  // he comes out of the same kind of door on the next floor, up on a landing, with one short flight down to the lobby
  if(fi){const T=l.ch+.75,g=carve(st,8,2,0,(i,j)=>j==2?{vh:(i<2?1.6:1.6*(8-i-.5)/6)+.92,top:T}:i<2?{fl:1,top:T}:{fl:2,top:T},g=>{const p=g.at(1,-.75);const n=node_(p[0],p[1]);if(n){sm[0]=n[0];sm[1]=n[1]}return n});
   if(!g)return null;const a=g.at(1,3),b=g.at(1,4);l.flights.push({x:a[0],z:a[1],dx:g.dx,dz:g.dz,y0:1.6,y1:1.6,len:1,n:1},{x:a[0],z:a[1],dx:-g.dx,dz:-g.dz,y0:1.6,y1:0,len:3,n:9});
   const p=g.at(1,2.75);l.start={x:p[0],z:p[1],yaw:Math.atan2(-g.dx,-g.dz)};l.entry={g,door:b,y:1.6,top:T};need.splice(need.length-1,1);need.push(sm)}
- else{l.start={x:sm[0]*CS,z:sm[1]*CS};need.push(sm)}
+ else{const p=SCENE.plan(l,st);if(!p)return null;sm=SCENE.carve(l,p,room,CH);const a=SCENE.at(p,Math.max(3,p.da-4.4),p.m);l.start={x:a[0],z:a[1],yaw:p.yaw};need.push(sm);if(!okAll())return null}
  for(let q=-2;q<=1;q++)for(let w=-2;w<=1;w++)l.clear[ix(sm[0]+q,sm[1]+w)]=1;
  // cage gates across halls force detours through apartments
  for(let k=0,g=0;k<40&&g<4;k++){const h=pick(l.rooms.filter(q=>q.kind=='hall')),v=h.w>h.h?0:1;const at=v?ri(h.z0+3,h.z1-3):ri(h.x0+3,h.x1-3);const cs=[];let bad=0;for(let i=v?h.x0:h.z0;i<=(v?h.x1:h.z1);i++){const c=v?ix(i,at):ix(at,i);if(l.clear[c]||l.mv[c])bad=1;cs.push(c)}if(bad)continue;cs.forEach(c=>{l.mv[c]=1});if(!okAll()){cs.forEach(c=>l.mv[c]=0);continue}g++;l.gates.push({v,x:v?(h.x0+h.x1+1)/2*CS:(at+.5)*CS,z:v?(at+.5)*CS:(h.z0+h.z1+1)/2*CS,w:cs.length*CS});cs.forEach(c=>l.clear[c]=1)}
@@ -160,9 +163,9 @@ function tryLevel(fi,seed){
   else{const y=CH-.2,i=light(x,y-.1,z,pick(COOL),1.6,8,m,{type:'tube'});if(i<0)return;const a=v?.16:1.3,b=v?1.3:.16;B.box('metal',x,y+.02,z,a+.04,.08,b+.04,[.75,.75,.7]);for(const s of[-1,1]){B.box('metal',x+(v?0:s*.62),y-.05,z+(v?s*.62:0),v?.1:.05,.07,v?.05:.1,[.6,.6,.56]);B.tube([[x+(v?0:s*.4),y+.09,z+(v?s*.4:0)],[x+(v?0:s*.4),CH,z+(v?s*.4:0)]],.008,[.2,.2,.2])}const n=v?[0,1]:[1,0];B.box('plain',x,y-.045,z,n[0]?1.18:.035,.035,n[1]?1.18:.035,[1,1,1],{em:4.5,ei:i})}};
  const halls=l.rooms.filter(q=>q.kind=='hall');
  for(const h of halls){const v=h.h>h.w,len=v?h.h:h.w;for(let i=5+ri(0,3);i<len-3;i+=ri(18,26)){const x=v?(h.x0+h.x1+1)/2*CS:(h.x0+i)*CS,z=v?(h.z0+i)*CS:(h.z0+h.z1+1)/2*CS;if(r()<F.dim+.2)lamp(x,z,v)}}
- for(const q of flats)if(q!==ex&&(q===st||r()<F.dim+.1)){const m=mid(q);lamp(m[0]*CS,m[1]*CS,q.h>q.w)}
+ for(const q of flats)if(q!==ex&&(q===st&&fi||q!==st&&r()<F.dim+.1)){const m=mid(q);lamp(m[0]*CS,m[1]*CS,q.h>q.w)}
  // marks on the floor, each on its own thin layer so none of them fight
- let layer=0;const splot=(x,z,s,id,rot,s2=s)=>{const c=ix(Math.floor(x/CS),Math.floor(z/CS));if(c<0||c>=N||l.rid[c]<0||l.stair[c])return;const R_=Math.max(s,s2);for(let a=0;a<6.2;a+=.785){const k=ix(Math.floor((x+Math.cos(a)*R_)/CS),Math.floor((z+Math.sin(a)*R_)/CS));if(l.stair[k])return}const y=.006+(layer++%14)*.0011,U=PU(id),a=Math.cos(rot),b=Math.sin(rot),P=(u,v)=>[x+u*a+v*b,y,z-u*b+v*a];B.quad('post',[P(-s,s2),P(s,s2),P(s,-s2),P(-s,-s2)],[0,1,0],[[U[0],U[1]],[U[2],U[1]],[U[2],U[3]],[U[0],U[3]]],[.8,.8,.8])};
+ let layer=0;const splot=(x,z,s,id,rot,s2=s)=>{const c=ix(Math.floor(x/CS),Math.floor(z/CS));if(c<0||c>=N||l.rid[c]<0||l.stair[c])return;const R_=Math.max(s,s2);for(let a=0;a<6.2;a+=.785){const k=ix(Math.floor((x+Math.cos(a)*R_)/CS),Math.floor((z+Math.sin(a)*R_)/CS));if(l.stair[k])return}const y=.006+(layer++%14)*.0011,bl=isB(id),U=bl?BU(id,r()):PU(id),a=Math.cos(rot),b=Math.sin(rot),P=(u,v)=>[x+u*a+v*b,y,z-u*b+v*a];B.quad(bl?'blood':'post',[P(-s,s2),P(s,s2),P(s,-s2),P(-s,-s2)],[0,1,0],[[U[0],U[1]],[U[2],U[1]],[U[2],U[3]],[U[0],U[3]]],[.8,.8,.8])};
  // ---- props
  const place=(q,w,d,h,draw,o={})=>{for(let k=0;k<14;k++){const s=o.mid?0:ri(0,3);let W=s%2?d:w,Dp=s%2?w:d;let x0,z0;
    if(o.mid){x0=ri(q.x0+2,q.x1-W-1);z0=ri(q.z0+2,q.z1-Dp-1)}else if(s==0){z0=q.z0;x0=ri(q.x0,q.x1-W+1)}else if(s==2){z0=q.z1-Dp+1;x0=ri(q.x0,q.x1-W+1)}else if(s==1){x0=q.x0;z0=ri(q.z0,q.z1-Dp+1)}else{x0=q.x1-W+1;z0=ri(q.z0,q.z1-Dp+1)}
@@ -240,8 +243,9 @@ function tryLevel(fi,seed){
  let sid=ri(0,15);const neonS=(x,y,z,ax,w,o={})=>{const id=o.id??(sid=(sid+ri(3,7))%16),li=light(x+(o.ox||0),y+w*.5,z+(o.oz||0),TEX.neonS.C[id],o.I||1.9,o.R||8.5,'steady',{type:'neon'});if(li<0)return;const u0=(id%4)/4+.0008,u1=u0+.25-.0016,v1=1-(id>>2)/4-.0008,v0=v1-.25+.0016,h=w/2;B.tf(x,z,ax);const face=(f,zz,c,em)=>B.quad('neonS',f>0?[[-h,y,zz],[h,y,zz],[h,y+w,zz],[-h,y+w,zz]]:[[h,y,zz],[-h,y,zz],[-h,y+w,zz],[h,y+w,zz]],[0,0,f],f>0||o.flip?[[u0,v0],[u1,v0],[u1,v1],[u0,v1]]:[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],c,em,li);const th=o.th||.05;face(1,th,[1,1,1],2.3);if(!o.one)face(-1,-th,[1,1,1],2.3);for(let k=1;k<7;k++)face(1,-th+k*th*2/7,[.32,.32,.34],0);if(o.hang)for(const a of[-1,1])B.box('metal',a*w*.18,y+w*.86,0,.022,Math.max(.05,o.hang-y-w*.86),.022,[.3,.3,.3],{bev:0});else if(!o.one)B.tube([[-w*.2,y+w*.8,0],[-w*.5,y+w*.86,0]],.012,[.1,.1,.1]);B.T=null;return li};
  const neonP=(p,y,w,o={})=>{const c=[p.x+p.nx*(w/2+.12),p.z+p.nz*(w/2+.12)],li=neonS(c[0],y,c[1],p.s%2?0:1,w,o);if(li===undefined)return;for(const a of[.3,.74])B.tube([[p.x,y+w*a,p.z],[c[0]-p.nx*w*.1,y+w*a,c[1]-p.nz*w*.1]],.018,[.25,.25,.25])};
  l.neonH=neonH;l.neonV=neonV;
+ if(l.scene)SCENE.dress(l,l.scene,B,r,{light,CH,splot,PR});
  // gas cylinders are live objects
- for(let k=0;k<(fi==2?9:5);k++){const q=pick(l.rooms.filter(q=>q!==st));const cs=place(q,1,1,.9,()=>{});if(cs)l.tanks.push({x:(cs[0]%GW+.5)*CS,z:(Math.floor(cs[0]/GW)+.5)*CS,cell:cs[0],ok:1})}
+ for(let k=0;k<(fi==2?9:5);k++){const q=pick(l.rooms.filter(q=>q!==st&&q.kind!='cell'));const cs=place(q,1,1,.9,()=>{});if(cs)l.tanks.push({x:(cs[0]%GW+.5)*CS,z:(Math.floor(cs[0]/GW)+.5)*CS,cell:cs[0],ok:1})}
  if(!okAll())return null;
  flood(ix(sm[0],sm[1]));
  // free spots
@@ -292,8 +296,8 @@ function tryLevel(fi,seed){
   if(kind<.5&&l.dead.length<7)l.dead.push({x:p.x,z:p.z,yaw:r()*6.28,headless:r()<.35,v:ri(0,1)});
   if(kind>.35){// someone was dragged away from here
    const a=r()*6.28;let x=p.x,z=p.z;for(let i=0;i<9;i++){const X=x+Math.sin(a+Math.sin(i*.6)*.4)*.62,Z=z+Math.cos(a+Math.sin(i*.6)*.4)*.62,c=ix(Math.floor(X/CS),Math.floor(Z/CS));if(l.mv[c]||l.rid[c]<0)break;splot((x+X)/2,(z+Z)/2,.27,32,Math.atan2(X-x,Z-z),.47);x=X;z=Z}}
-  for(let i=0;i<2;i++){const w=wallSpot(q);if(w&&!w.blk&&claim(w,1,.4,2.4))stick(w,PU(pick([33,34,35,36,37,38])),.5+r()*.5,1+r()*.5,1+r()*.5)}}
- for(const q of flats)if(q.kind=='meat'||q.kind=='clinic')for(let i=0;i<7;i++){const p=free(q);if(p)splot(p.x,p.z,.3+r()*.5,pick([28,29,30,31]),r()*6);const w=wallSpot(q);if(w&&!w.blk&&i<4&&claim(w,.95,.4,2.4))stick(w,PU(pick([33,35,38,35])),.5+r()*.6,.9,.9)}
+  for(let i=0;i<2;i++){const w=wallSpot(q);if(w&&!w.blk&&claim(w,1,.4,2.4))stick(w,BU(pick([33,34,35,36,37,38]),r()),.4+r()*.5,1.1+r()*.6,1.1+r()*.6,'blood')}}
+ for(const q of flats)if(q.kind=='meat'||q.kind=='clinic')for(let i=0;i<7;i++){const p=free(q);if(p)splot(p.x,p.z,.3+r()*.5,pick([28,29,30,31]),r()*6);const w=wallSpot(q);if(w&&!w.blk&&i<4&&claim(w,.95,.4,2.4))stick(w,BU(pick([33,35,38,34]),r()),.5+r()*.6,1,1,'blood')}
  for(const s of l.sky){canopy(l,s,r);if(s.h)upstairs(l,s,r)}
  buildShell(l,r);
  // ---- items and enemies
@@ -301,6 +305,7 @@ function tryLevel(fi,seed){
  F.loot.forEach((k,i)=>{const q=(fi==0&&i<2)?lootRooms.slice().sort((a,b)=>{const m=mid(a),n=mid(b);return D[ix(...m)]-D[ix(...n)]})[i]:lootRooms[i%lootRooms.length],p=q&&free(q);if(p)l.loot.push({k,x:p.x,z:p.z})});
  for(let k=0;k<3;k++){const p=free(pick(l.rooms));if(p)l.loot.push({k:'bottle',x:p.x,z:p.z})}
  l.spawns=[];for(let k=0;k<200&&l.spawns.length<F.count;k++){const q=pick(l.rooms),p=free(q,30);if(!p||l.spawns.some(s=>Math.hypot(s.x-p.x,s.z-p.z)<3.5))continue;l.spawns.push({...p,armed:r()<F.guns,gun:pick(F.arm),v:r()<.5?0:1,room:q.id,smk:r()<(['gamble','arcade','bed','work','shrine'].includes(q.kind)?.7:.3)?1:0})}
+ if(l.scene){const p=l.scene;l.spawns=l.spawns.filter(s=>s.room!=st.id).slice(0,F.count-1);l.spawns.push({x:p.foe[0],z:p.foe[1],d:0,armed:0,gun:'glock',v:1,room:st.id,smk:1,scene:1})}
  // rooms where somebody has been smoking all night
  l.smoke=[];{const S=new Map();for(const s of l.spawns)if(s.smk){const q=l.rooms[s.room];if(q.kind!='hall'&&q.kind!='court')S.set(q,(S.get(q)||0)+1)}for(const q of flats)if(q!==st&&q!==ex&&!S.has(q)&&(q.kind=='gamble'||q.kind=='arcade')&&r()<.45)S.set(q,1);let n=0;for(const[q,k]of S)if(q!==st&&q!==ex&&n++<9)l.smoke.push({x0:q.x0*CS,z0:q.z0*CS,x1:(q.x1+1)*CS,z1:(q.z1+1)*CS,y:CH,d:.085+.035*Math.min(3,k)+r()*.04})}
  if(F.boss){const x=l.exit.x-l.exit.dx*1.5,z=l.exit.z-l.exit.dz*1.5;l.spawns.push({x:Math.round(x/CS)*CS,z:Math.round(z/CS)*CS,armed:1,gun:'m4',boss:1,v:0,room:ex.id})}

@@ -1,0 +1,68 @@
+// ---- the way out of his own room. the door is nailed shut, there is a shotgun, and there is a lit window with a man behind it
+const SCENE={
+ // can this flat be cut in two so that the only way on is through the glass? U runs from the back of his room towards the window
+ plan(l,q){const out=[];for(const v of[0,1]){const H=v?q.h:q.w,A=v?q.w:q.h;if(H<18||A<8)continue;const da=Math.min(10,H-11);const X0=q.x0,X1=q.x1,Z0=q.z0,Z1=q.z1;for(const f of[0,1]){const m=(A>>1),cell=(u,a)=>{const s=f?(v?Z1:X1)-u:(v?Z0:X0)+u,t=(v?X0:Z0)+a;return v?ix(t,s):ix(s,t)};let bad=0;
+   for(let u=-1;u<=da&&!bad;u++)for(let a=-1;a<=A;a++)if((u<0||a<0||a>=A)&&l.rid[cell(u,a)]>=0){bad=1;break}
+   for(let u=da+1;u<da+10&&!bad;u++)for(let a=m-2;a<m+2;a++)if(l.clear[cell(u,a)]&&u>=da+3&&u<da+7)bad=1;
+   if(!bad)out.push({q,v,f,da,m,A,H,cell})}}return out[0]||null},
+ // world position from cells along and cells across
+ at(p,u,a){const q=p.q0,s=p.f?(p.v?q.z1+1:q.x1+1)-u:(p.v?q.z0:q.x0)+u,t=(p.v?q.x0:q.z0)+a;return p.v?[t*CS,s*CS]:[s*CS,t*CS]},
+ carve(l,p,room,CH){const{q,v,f,da,m,A,H,cell}=p;p.q0={x0:q.x0,x1:q.x1,z0:q.z0,z1:q.z1};
+  for(let a=0;a<A;a++){const c=cell(da,a);l.rid[c]=-1;l.mv[c]=1;l.vh[c]=9;l.top[c]=0}
+  const o=p.q0;let R;if(v){R=f?[o.x0,o.z1-da+1,o.x1,o.z1]:[o.x0,o.z0,o.x1,o.z0+da-1];f?q.z1=o.z1-da-1:q.z0=o.z0+da+1}else{R=f?[o.x1-da+1,o.z0,o.x1,o.z1]:[o.x0,o.z0,o.x0+da-1,o.z1];f?q.x1=o.x1-da-1:q.x0=o.x0+da+1}q.w=q.x1-q.x0+1;q.h=q.z1-q.z0+1;
+  const A_=l.rooms[room(...R,'cell',q.unit)];A_.wall='plaster';
+  // nobody gets in or out of it any other way
+  const dead=new Set();for(let u=-1;u<da;u++)for(let a=-1;a<=A;a++){const c=cell(u,a);if((u<0||a<0||a>=A)&&l.win[c]>=0)dead.add(l.win[c])}if(dead.size){const keep=l.windows.filter((_,i)=>!dead.has(i));l.win.fill(-1);l.windows=keep;keep.forEach((w,i)=>w.cells.forEach(c=>l.win[c]=i))}
+  const wp=this.at(p,da+.5,m),w={v:v?1:0,x:wp[0],z:wp[1],n:4,cells:[],ok:1,tint:2,clean:1};for(let a=m-2;a<m+2;a++)w.cells.push(cell(da,a));w.cells.forEach(c=>l.win[c]=l.windows.length);l.windows.push(w);p.wi=l.windows.length-1;
+  // the run-up, the landing, the table, and where he stands
+  for(let u=0;u<H;u++)for(let a=m-2;a<m+2;a++)l.clear[cell(u,a)]=1;for(let u=da+1;u<da+10;u++)for(let a=m-3;a<m+4;a++)if(a<A)l.clear[cell(u,a)]=1;
+  p.tab=[];for(let u=da+3;u<da+7;u++)for(let a=m-1;a<m+1;a++){const c=cell(u,a);l.mv[c]=1;p.tab.push(c)}
+  p.stand=[];for(let a=0;a<2;a++){const c=cell(da-1,a);l.mv[c]=1;l.clear[c]=1;p.stand.push(c);l.clear[cell(da-2,a)]=1}
+  p.room=A_;p.w=w;const d=this.at(p,1,0),e=this.at(p,0,0),b=this.at(p,0,1);p.dx=(d[0]-e[0])/CS;p.dz=(d[1]-e[1])/CS;p.sx=(b[0]-e[0])/CS;p.sz=(b[1]-e[1])/CS;p.yaw=Math.atan2(p.dx,p.dz);
+  p.rt=p.sz*p.dx-p.sx*p.dz>0?1:-1;p.foe=this.at(p,da+9,m+2*p.rt);l.scene=p;const s=this.at(p,da+9,m-p.rt);return[Math.round(s[0]/CS),Math.round(s[1]/CS)]},
+ dress(l,p,B,r,h){const{light,CH,splot,PR,PU_}=h,at=(u,a)=>this.at(p,u,a),turn=(p.v?1:0),J=a=>(r()-.5)*a,{da,m,A}=p;
+  for(const c of p.tab){l.vh[c]=.8;l.open[c]=1}for(const c of p.stand)l.vh[c]=.8;
+  // the table is end on to the window, so whoever comes through goes down the length of it
+  const t=at(da+5,m);B.tf(t[0],t[1],turn);B.mesh('painted_wooden_table',0,0,0,0);B.T=null;
+  const it=[],put=(k,u,a,hh,rad,o)=>{const q=at(da+5+u/CS,m+a/CS);it.push({k,x:q[0],y:.8,z:q[1],h:hh,rad,rot:r()*6.28,...o})};
+  put('boombox',.62,.16,.4061,.36,{rot:p.yaw+Math.PI+.3});put('brass_pot_01',-.05,.02,.2905,.15);
+  for(const[u,a]of[[-.82,-.22],[-.7,.27],[-.42,-.3],[-.33,.3],[.18,-.3],[.3,.31],[.42,-.12],[.8,-.3]])put('bottle',u+J(.05),a+J(.05),.27,.036,{v:r()*8|0});
+  for(const[u,a]of[[-.6,.02],[-.42,.12],[.12,.26],[.5,-.3],[-.1,-.32]])put('bowl',u+J(.04),a+J(.04),.06,.075,{v:r()*3|0});l.sets.push({y:.8,it});
+  for(const[u,a,o]of[[-.55,.78,0],[.35,.8,0],[-.2,-.8,1],[.62,-.78,1]]){const q=at(da+5+u/CS,m+a/CS);l.dyn.push({k:o?'folding_wooden_stool':'painted_wooden_chair_01',x:q[0],z:q[1],rot:Math.atan2(-Math.sign(a)*p.sx,-Math.sign(a)*p.sz)+J(.5)})}
+  // his light is on. the light on this side is one small bulb over the gun
+  const bulb=(q,y,c,I,R)=>{const i=light(q[0],y,q[1],c,I,R,'steady',{type:'bulb'});B.tube([[q[0],CH,q[1]],[q[0],y+.12,q[1]]],.01,[.06,.06,.06]);B.cyl('metal',q[0],y+.05,q[1],.03,.08,[.3,.3,.28],{n:8});B.cyl('plain',q[0],y-.03,q[1],.05,.09,[1,1,1],{em:4,ei:i,n:7,r2:.03});return i};
+  bulb(at(da+8,m-.5),CH-.7,'#ffc06a',2.5,9);bulb(at(da-1.3,1.1),1.95,'#ffb060',1.3,5.5);
+  {const q=at(da*.45,A-1.4);light(q[0],1.55,q[1],'#a8c4cc',.95,5,'steady',{mains:0,type:'sky'})}
+  // what the gun is lying on
+  const s=at(da-.5,1);B.tf(s[0],s[1],turn);B.T.x=s[0];const long=!p.v;B.T=null;const bx=(mat,u,a,y,lu,hh,la,c)=>{const q=at(u,a);p.v?B.box(mat,q[0],y,q[1],la,hh,lu,c):B.box(mat,q[0],y,q[1],lu,hh,la,c)};
+  bx('wood',da-.5,1,.75,.48,.05,.98,[.72,.56,.4]);bx('wood',da-.5,1,.2,.42,.035,.9,[.6,.46,.34]);for(const a of[.12,1.88])for(const u of[-.86,-.14])bx('wood',da+u,a,0,.05,.75,.05,[.5,.38,.28]);
+  p.gun=at(da-.5,1.05);p.box=at(da-2.4,1.2);
+  // the door he used to use: boards across it, driven in from the other side as well
+  const a0=A-.06,D=(mat,u,y,lu,hh,c,o=.05)=>{const q=at(u,A-o/CS/2);p.v?B.box(mat,q[0],y,q[1],o,hh,lu,c):B.box(mat,q[0],y,q[1],lu,hh,o,c)},du=da*.45;
+  D('wood',du,0,.92,2.04,[.42,.3,.22],.05);D('wood',du,2.04,1.1,.09,[.36,.28,.2],.08);for(const s of[-1,1])D('wood',du+s*1.02,0,.09,2.08,[.36,.28,.2],.08);
+  for(const[y,o]of[[.42,.1],[.98,.115],[1.38,.1],[1.74,.115]]){const w=.19;D('wood',du+J(.25),y+J(.06),1.42+J(.16),w,[.78,.64,.46],o);}
+  PR.bed(p.room);PR.boxes(p.room);PR.trash(p.room);PR.drawer(p.room)},
+ // ---- while it is being played
+ st:0,reset(){this.st=0;this.air=0;this.f=null;this.t=0;this.mk&&(this.mk.style.display='none');const p=L.scene;if(!p)return;p.w=L.windows[p.wi];
+  const f=this.f=G.foes.find(f=>f.scene);if(f){f.yaw=Math.atan2(-p.dx-p.sx*p.rt*.9,-p.dz-p.sz*p.rt*.9);f.y0=f.yaw}
+  addItem('r870',p.gun[0],p.gun[1],{});const i=G.items[G.items.length-1];this.gun=i;i.x=p.gun[0];i.z=p.gun[1];i.mesh.position.set(i.x-p.sx*.32,.815,i.z-p.sz*.32);i.mesh.rotation.set(0,0,0);i.mesh.quaternion.setFromAxisAngle(UP,Math.atan2(p.sx,p.sz)+.06).multiply(new THREE.Quaternion().setFromAxisAngle(v3(0,0,1),1.5708));
+  addItem('12GA',p.box[0],p.box[1]);const b=G.items[G.items.length-1];b.x=p.box[0];b.z=p.box[1];b.mesh.position.set(b.x,0,b.z)},
+ // cells past the glass: negative is still in his room
+ past(x,z){const w=L.scene.w;return(x-w.x)*L.scene.dx+(z-w.z)*L.scene.dz},
+ step(dt){const p=L.scene;if(!p||this.st>=9)return;const f=this.f,d=this.past(P.x,P.z),live=f&&!f.dead;
+  if(live&&p.w.ok&&this.st<3){f.st='idle';f.det=0;f.path=null;f.wait=9;f.lookY=f.y0+Math.sin(G.t*.3)*.12}
+  if(this.st<3&&!p.w.ok){// the glass goes: he drops what he was doing and turns round, and that takes him a moment
+   if(live&&!this.woke){this.woke=1;f.stag=Math.max(f.stag,.55);f.lookY=undefined;f.alert(P.x,P.z,1)}}
+  if(d>.3&&this.st<3){this.st=3;this.t=0}
+  if(this.st==3){this.t+=dt;if(!live||!P.air&&this.t>1.2)this.st=9}
+  else if(P.guns.some(g=>g&&g.k=='r870'))this.st=2;else this.st=1},
+ // the instructions come up where every other prompt does, one at a time
+ say(){const p=L.scene;if(!p||this.st>=9||!this.st||P.dead)return null;const T=G.touch,d=-this.past(P.x,P.z);
+  if(this.st==3)return this.f&&!this.f.dead&&P.air?[T?'FIRE - SHOOT HIM':'LEFT MOUSE - SHOOT HIM','red']:null;
+  if(P.air)return null;if(this.st==1)return['TAKE THE SHOTGUN','black'];
+  if(!P.w.cal)return[T?'GUN - SHOTGUN':'MOUSE WHEEL - SHOTGUN','black'];
+  const w=p.w,a=Math.abs((P.x-w.x)*p.sx+(P.z-w.z)*p.sz),face=Math.sin(G.yaw)*p.dx+Math.cos(G.yaw)*p.dz;
+  if(a>1.1||face<.8)return['OUT THROUGH THE WINDOW','black'];if(d>3.1)return['RUN AT THE WINDOW','black'];return[T?'DIVE - JUMP THROUGH':'SPACE - JUMP THROUGH','yellow']},
+ // four corners round the sash
+ mark(){let e=this.mk;if(!e){e=this.mk=document.createElement('div');e.id='goal';$('hud').append(e)}const p=L.scene;if(!p||this.st!=2||P.air||P.dead){e.style.display='none';return}const w=p.w,W_=w.n*CS/2;let x0=9,x1=-9,y0=9,y1=-9;for(const s of[-1,1])for(const y of[.9,2.02]){const q=v3(w.x+p.sx*s*W_,y,w.z+p.sz*s*W_).project(CAM);if(q.z>1){e.style.display='none';return}x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
+  e.style.display='block';e.style.left=(x0*.5+.5)*100+'%';e.style.width=(x1-x0)*50+'%';e.style.top=(-y1*.5+.5)*100+'%';e.style.height=(y1-y0)*50+'%';const s=this.say();e.style.color=s&&s[1]=='yellow'?'#e0b32a':'#e8e8e0';e.style.opacity=.72+.2*Math.sin(G.t*2.4)}};
