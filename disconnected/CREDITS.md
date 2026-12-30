@@ -28,6 +28,7 @@ Mixed here (layered, weighted, trimmed to the animation) from recordings gathere
 - Suppressed: [92FS](https://freesound.org/s/714331/) and [P226](https://freesound.org/s/714332/) by Astronaut77890, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [1911](https://freesound.org/s/827945/) by areniporgen, CC0
 - Handling, CC BY: [AK](https://freesound.org/s/843990/) by MeeMd1c and [shotgun loading](https://freesound.org/s/790979/) by KVV_Audio, [4.0](https://creativecommons.org/licenses/by/4.0/); [AK manipulation](https://freesound.org/s/122690/) by Mittelmorder and [Mossberg 500](https://freesound.org/s/155019/) by CrenshawZ10, [3.0](https://creativecommons.org/licenses/by/3.0/)
 - Handling, CC0: wadaltmon, jackthemurray, nikkolaus, areniporgen, Benthran, NoonerBear, oneshotofficial, TotallyPhilip, Guy_Personface, tkane0512, Dredile, serøutōnin--deprivəd, huddwink, Rudmer_Rotteveel, Pjkasinski3, MootMcnoodles, ceremonialchapstick
+- Footsteps: [Impact Sounds](https://kenney.nl/assets/impact-sounds) by Kenney, CC0
 - Brass on concrete: [GrayJoy](https://freesound.org/s/210102/), CC0. Explosions: [EZduzziteh](https://opengameart.org/content/explosions-4), CC0
 
 ## Voices

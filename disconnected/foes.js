@@ -136,7 +136,7 @@ class Foe{constructor(s,F){Object.assign(this,{scene:s.scene,x:s.x,z:s.z,yaw:Mat
   if(face!==null)this.yaw+=cl(wrap(face-this.yaw),-1,1)*Math.min(1,dt*(this.atk?(this.atk.pre>0?7:this.atk.t<this.atk.m.hit[0]?6:0):this.st=='fight'?11:5));
   sp*=this.wk;if(this.gutT>0)this.gutT-=dt;if(this.badA>0)this.badA-=dt;const l=Math.hypot(mvx,mvz)||1;mvx*=sp/l;mvz*=sp/l;const ox=this.x,oz=this.z;collide(this,this.x+mvx*dt,this.z+mvz*dt,.24);if(sp>0&&d<18&&shove(this,.2,1.1)>.015&&(this.scT||0)<G.t){this.scT=G.t+.35;SND.scrape(this.x,this.z,1)}
   if(sp>0){if(Math.hypot(this.x-ox,this.z-oz)<sp*dt*.25){this.stuck=(this.stuck||0)+dt;if(this.stuck>.7){this.stuck=0;this.path=null;if(this.st=='patrol')this.st='idle',this.wait=.5}}else this.stuck=0;
-   this.stepT=(this.stepT||0)-dt*sp;if(this.stepT<0){this.stepT=.85;FEEL.step(this,sp>2?.3:.16,this.yaw);if(d<7)this.heard=1.2}}
+   this.stepT=(this.stepT||0)-dt*sp;if(this.rig.fell||this.stepT<0){this.rig.fell=0;this.stepT=sp>2.6?2.4:1.5;FEEL.step(this,sp>2?.3:.16,this.yaw);if(d<7)this.heard=1.2}}
   const s=Math.sin(this.yaw),c=Math.cos(this.yaw);this.vf=mvx*s+mvz*c;this.vs=mvx*c-mvz*s;
   if(this.st=='fight'&&this.sees)this.dir.set(dx,(P.low?.4:P.crouch?.75:1.2)-1.35,dz).normalize();else this.dir.set(s,-.05,c);
   const fa=G.foes.length&&(this.x-CAM.position.x)**2+(this.z-CAM.position.z)**2>700;this.skip=!this.skip;if(fa&&this.skip){this.sk=dt;return}

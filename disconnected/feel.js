@@ -39,10 +39,10 @@ const FEEL={off(f){const d=camDir();return(f.x-CAM.position.x)*d.x+(f.z-CAM.posi
  reset(){this.wet.length=0;if(P)P.wet=0;this.src=null},
  blood(x,z,r){this.wet.push([x,z,r*r]);if(this.wet.length>260)this.wet.shift()},
  room(x,z){return L.rooms[L.rid[ix(cl(x/CS|0,0,GW-1),cl(z/CS|0,0,GH-1))]]},
- surf(x,z){if(flightAt(x,z))return'M';const q=this.room(x,z);return q&&q.fm?q.fm.slice(5):'C'},
+ surf(x,z){if(flightAt(x,z))return'C';const q=this.room(x,z);return q&&q.fm?q.fm.slice(5):'C'},
  // glass still on the floor under a broken window
  glass(x,z){for(const w of L.windows)if(!w.ok&&Math.abs(w.x-x)<1.9&&Math.abs(w.z-z)<1.9)return true;return false},
- step(o,v,yaw,me){const x=o.x,z=o.z;SND.foot(this.surf(x,z),v,me?undefined:x,z,o.ft=!o.ft);if(!me&&(x-P.x)**2+(z-P.z)**2>200)return;if(this.glass(x,z)){SND.crunch(me?undefined:x,z,Math.min(1,.35+v));if(me&&v>.1)noise(x,z,6,'noise')}
+ step(o,v,yaw,me){const x=o.x,z=o.z;SND.foot(this.surf(x,z),v,me?undefined:x,z,o.ft=!o.ft,!!flightAt(x,z));if(!me&&(x-P.x)**2+(z-P.z)**2>200)return;if(this.glass(x,z)){SND.crunch(me?undefined:x,z,Math.min(1,.35+v));if(me&&v>.1)noise(x,z,6,'noise')}
   for(let i=this.wet.length-1;i>=0;i--){const w=this.wet[i];if((w[0]-x)**2+(w[1]-z)**2<w[2]){o.wet=1;if(v>.08)SND.wet(x,z,.12+v*.2);break}}
   if(o.wet>.1&&!flightAt(x,z)){const s=o.ft?.1:-.1;DEC.print(x+Math.cos(yaw)*s,z-Math.sin(yaw)*s,yaw,o.wet,o.ft);o.wet*=.83}},
  hit(sx,sz,k){this.src={x:sx,z:sz,t:1.25,k:cl(k/22,.35,1)};const a=wrap(Math.atan2(sx-P.x,sz-P.z)-G.yaw);G.rollK=(G.rollK||0)+Math.sin(a)*.05*this.src.k;G.kickP=(G.kickP||0)+Math.cos(a)*.018*this.src.k;this.yawK=(this.yawK||0)-Math.sin(a)*.03*this.src.k;this.rumble(.7*this.src.k,160)},
