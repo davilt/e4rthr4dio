@@ -153,14 +153,14 @@ function tryLevel(fi,seed){
  const open_=(x,z,m=.3)=>l.sky.some(s=>x>s.a-m&&x<s.c+m&&z>s.b-m&&z<s.d+m);l.open_=open_;
  // ---- lights
  const light=(x,y,z,col,I,rad,mode,o={})=>{if(l.lights.length>=NL)return -1;l.lights.push({x,y,z,c:new THREE.Color(col),I,r:rad,mode,on:1,v:0,t:r()*9,mains:1,...o});return l.lights.length-1};
- const WARM=['#ffb45e','#ff9d42','#ffc77e'],COOL=['#cfe6c8','#b8dcd6','#d6e8e0'];
+ const WARM=['#ffb45e','#ff9d42','#ffc77e'],COOL=['#c3dcb4','#a9cfc4','#cdd9c4','#d8d2ac'];
  const mode=()=>{const k=r();return k<.86?'steady':k<.93?'flicker':k<.97?'dying':'dead'};
  light(l.exit.x+l.exit.dx*.6,CH-.55,l.exit.z+l.exit.dz*.6,fi==7?'#8fb4ff':'#ff2a18',1.7,7.5,'steady',{mains:0,type:'exit'});
- {const g=l.exit.g,a=g.at(2.5,3.88),b=g.at(1,.14);light(a[0],Y1+2.15,a[1],'#dfe8d8',1.7,6.5,'steady',{mains:0,type:'cage'});light(b[0],Y2+2.35,b[1],fi==7?'#9fc0ff':'#ff7a4c',2.6,6,'steady',{mains:0,type:'cage'});if(l.entry){const c=l.entry.g.at(1,3.86);light(c[0],1.6+2.02,c[1],'#ffd9a0',1.7,7,'steady',{mains:0,type:'cage'});const d=l.entry.g.at(3.4,-.9);light(d[0],CH-.35,d[1],'#cfe0d0',1.5,7,'steady',{type:'cage'})}}
- for(const s of l.sky)if(s.q.kind!='court'){const v=s.d-s.b>s.c-s.a;for(const t of(v?s.d-s.b:s.c-s.a)>5.5?[.28,.72]:[.5])s.li=light(v?(s.a+s.c)/2:s.a+(s.c-s.a)*t,CH-.1,v?s.b+(s.d-s.b)*t:(s.b+s.d)/2,l.skyC,.62,7,'steady',{mains:0,type:'sky'})}
+ {const g=l.exit.g,a=g.at(2.5,3.88),b=g.at(1,.14);light(a[0],Y1+2.15,a[1],'#d2dcc0',1.15,6.5,'steady',{mains:0,type:'cage'});light(b[0],Y2+2.35,b[1],fi==7?'#9fc0ff':'#ff7a4c',2.6,6,'steady',{mains:0,type:'cage'});if(l.entry){const c=l.entry.g.at(1,3.86);light(c[0],1.6+2.02,c[1],'#ffd9a0',1.7,7,'steady',{mains:0,type:'cage'});const d=l.entry.g.at(3.4,-.9);light(d[0],CH-.35,d[1],'#c8d8bc',1,7,'steady',{type:'cage'})}}
+ for(const s of l.sky)if(s.q.kind!='court'){const v=s.d-s.b>s.c-s.a;for(const t of(v?s.d-s.b:s.c-s.a)>5.5?[.28,.72]:[.5])s.li=light(v?(s.a+s.c)/2:s.a+(s.c-s.a)*t,CH-.1,v?s.b+(s.d-s.b)*t:(s.b+s.d)/2,l.skyC,.5,7,'steady',{mains:0,type:'sky'})}
  const lamp=(x,z,v)=>{if(open_(x,z))return;const warm=r()<F.warm;const m=F.dark&&r()<.4?'dead':mode();
   if(warm){const y=CH-.75,i=light(x,y,z,pick(WARM),1.75,8.2,m,{type:'bulb'});if(i<0)return;if(!B.mesh('hanging_industrial_lamp',x,CH,z,r()*6,.62)){B.box('plain',x,y+.1,z,.03,.65,.03,[.1,.1,.09])}B.cyl('plain',x,y-.03,z,.05,.09,[1,1,1],{em:4,ei:i,n:7,r2:.03})}
-  else{const y=CH-.2,i=light(x,y-.1,z,pick(COOL),1.6,8,m,{type:'tube'});if(i<0)return;const a=v?.16:1.3,b=v?1.3:.16;B.box('metal',x,y+.02,z,a+.04,.08,b+.04,[.75,.75,.7]);for(const s of[-1,1]){B.box('metal',x+(v?0:s*.62),y-.05,z+(v?s*.62:0),v?.1:.05,.07,v?.05:.1,[.6,.6,.56]);B.tube([[x+(v?0:s*.4),y+.09,z+(v?s*.4:0)],[x+(v?0:s*.4),CH,z+(v?s*.4:0)]],.008,[.2,.2,.2])}const n=v?[0,1]:[1,0];B.box('plain',x,y-.045,z,n[0]?1.18:.035,.035,n[1]?1.18:.035,[1,1,1],{em:4.5,ei:i})}};
+  else{const y=CH-.2,i=light(x,y-.1,z,pick(COOL),.88+r()*.2,7.4,m,{type:'tube'});if(i<0)return;const a=v?.16:1.3,b=v?1.3:.16;B.box('metal',x,y+.02,z,a+.04,.08,b+.04,[.75,.75,.7]);for(const s of[-1,1]){B.box('metal',x+(v?0:s*.62),y-.05,z+(v?s*.62:0),v?.1:.05,.07,v?.05:.1,[.6,.6,.56]);B.tube([[x+(v?0:s*.4),y+.09,z+(v?s*.4:0)],[x+(v?0:s*.4),CH,z+(v?s*.4:0)]],.008,[.2,.2,.2])}const n=v?[0,1]:[1,0];B.box('plain',x,y-.045,z,n[0]?1.18:.035,.035,n[1]?1.18:.035,[1,1,1],{em:3.4,ei:i});for(const s of[-1,1])B.box('plain',x+n[0]*s*.55,y-.046,z+n[1]*s*.55,n[0]?.1:.037,.037,n[1]?.1:.037,[.13,.11,.09])}};
  const halls=l.rooms.filter(q=>q.kind=='hall');
  for(const h of halls){const v=h.h>h.w,len=v?h.h:h.w;for(let i=5+ri(0,3);i<len-3;i+=ri(18,26)){const x=v?(h.x0+h.x1+1)/2*CS:(h.x0+i)*CS,z=v?(h.z0+i)*CS:(h.z0+h.z1+1)/2*CS;if(r()<F.dim+.2)lamp(x,z,v)}}
  for(const q of flats)if(q!==ex&&(q===st||q!==scn?.q&&r()<F.dim+.1)){const m=mid(q);lamp(m[0]*CS,m[1]*CS,q.h>q.w)}
@@ -325,7 +325,7 @@ function tryLevel(fi,seed){
  function x_(a){return a/2*CS}
  for(const q of flats)if(r()<.5&&q.kind!='well'){const n=ri(2,5);for(let k=0;k<n;k++){const z=(q.z0+1+r()*(q.h-2))*CS,pts=[];for(let i=0;i<=6;i++)pts.push([(q.x0+q.w*i/6)*CS,CH-.05-Math.sin(i/6*3.14)*(.1+r()*.3),z+r()*.1]);B.tube(pts,.014,[.06,.06,.06])}
   if(q.kind=='bed'||q.kind=='store'){const z=(q.z0+2)*CS;for(let i=0;i<4;i++){const x=(q.x0+2+i*1.6)*CS;if(x<q.x1*CS)B.box('plain',x,CH-1.05,z,.44,.6,.03,pick([[.75,.72,.65],[.5,.2,.16],[.25,.36,.45],[.6,.55,.3]]))}B.tube([[q.x0*CS,CH-.45,z],[(q.x1+1)*CS,CH-.45,z]],.01,[.4,.4,.36])}}
- hangMeat(l,B,r,CH,flats,halls,F,splot);
+ hangMeat(l,B,r,CH,flats,halls,F,splot);dressCity(l,B,CH,flats,halls,F,claim,open_,splot);
  if(prop('duct'))for(const h of halls)if(r()<.75){const v=h.h>h.w,len=(v?h.h:h.w)*CS,o=(r()<.5?-1:1)*((v?h.w:h.h)*CS/2-.42),a0=v?h.z0*CS:h.x0*CS;for(let t=.9;t<len-.9;t+=1.8)B.mesh('duct',v?(h.x0+h.x1+1)/2*CS+o:a0+t,CH-.6,v?a0+t:(h.z0+h.z1+1)/2*CS+o,v?0:1.5708,1)}
  for(const h of halls)if(r()<.7){const p=wallSpot(h);if(p&&!p.blk&&claim(p,.95,1.4,2)){stick(p,FU(fi),1.5,.9,.45,'sign')}}
  // ---- what the gangs left behind
