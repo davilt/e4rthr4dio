@@ -115,7 +115,8 @@ function slide(){if(P.busy||P.sta<8||P.drag)return;const d=moveDir()||[Math.sin(
 // ================= guns
 // how far a round may stray right now. aiming steadies over a moment, longer for a heavy gun; walking and firing open it up
 function spreadNow(){const g=P.gun,w=P.w,k=P.aimS||0;let sp=w.sp*lerp(2.3,.5,k*k*(3-2*k))*(P.air||P.low||P.slide?.75:P.crouch?.8:1)*(g.att.dot?.6:1)*(1+P.spd*.2)*(1+(P.heat||0)*1.2);if(w.pel)sp=w.sp*lerp(1.35,.92,k);if(P.last>0)sp*=.25;return sp}
-function fire(){const g=P.gun,w=P.w;if(P.drag){P.drag.drag=0;P.drag=null}if(!w.cal)return;if(P.fireT>0||P.drawT>0||P.mv||P.roll||P.stag>.15||P.kk||P.thr)return;if(P.rl>0){if(P.rlC||w.shell&&g.ammo>0)P.rl=0;else return}if(g.ammo<=0){P.fireT=.35;SND.s(w.long?'dry_r':'dry_p',{v:.7,w:.1});reload();return}
+function fire(){const g=P.gun,w=P.w;if(P.drag){P.drag.drag=0;P.drag=null}if(!w.cal)return;if(P.fireT>0||P.drawT>0||P.mv||P.roll||P.stag>.15||P.kk||P.thr)return;if(P.rl>0){if(P.rlC||w.shell&&g.ammo>0)P.rl=0;else return}// empty: one dead click for each pull of the trigger, and loading it is up to you
+ if(g.ammo<=0){if(P.dry)return;P.dry=1;P.fireT=.12;P.kick=Math.max(P.kick||0,.07);SND.s(w.long?'dry_r':'dry_p',{v:.85,r:.96+Math.random()*.08,w:.1});return}
  g.ammo--;P.fireT=60/w.rpm;P.kick=1;P.aimT=.7;const sup=g.att.sup,m=muzzle(P.rig,w,g.att),o=v3(P.x,P.y+P.eyeY,P.z),tp=aimPoint();const base=tp.sub(o),D0=base.length();base.normalize();let sp=spreadNow();P.heat=Math.min(1.4,(P.heat||0)+(w.auto?.15:.42));P.smk=1;
  for(let i=0;i<(w.pel||1);i++){const d=base.clone();d.x+=rs(sp);d.y+=rs(sp);d.z+=rs(sp);d.normalize();d.y+=dropFor(D0,w);d.normalize();const b=mkBullet(o.x+d.x*.15,o.y+d.y*.15,o.z+d.z*.15,d,w.dmg*(sup?.92:1)*(P.last>0?2.5:1),P,m,95,w);if(!i)BUL.ride(b)}
  muzzleFx(m,sup,w.boom,base);SND.shot(w,sup,P.x,P.z,1);noise(P.x,P.z,sup?5.5:30,'gun');if(!sup)P.expose=.6;const r=w.rec*(g.att.grip?.6:1);{const q=r*(1.35+Math.random()*.4)*(G.aim?1:1.15)*(P.crouch?.85:1);G.recP=(G.recP||0)+q;G.recY=(G.recY||0)+(Math.random()-.38)*r*.75;G.fp=Math.min(7,(G.fp||0)+1.1*(w.boom||1)+.5);G.rollK=(Math.random()<.5?-1:1)*r*.35}G.shake=Math.max(G.shake,r*5);G.shots++;if(w.pump)P.pumpT=.72;
@@ -212,7 +213,7 @@ function updPlayer(dt,rdt){
  // breath and weight move the muzzle; a hot barrel smokes
  if(G.aim&&w.cal){const k=.00055*(1+(w.kg||1)*.28)*(1+P.spd*.7)*(P.crouch?.6:1)*(1+(1-P.aimS)*1.6);G.yaw+=Math.cos(G.t*1.27)*k*rdt*60*.5;G.pitch+=Math.cos(G.t*2.1+1)*k*rdt*60*.42}
  if(P.smk>0){P.smk-=dt*.8;P.smkT=(P.smkT||0)-dt;if(P.smkT<0&&P.fireT<0&&w.cal){P.smkT=.045;const m=muzzle(P.rig,w,g.att);FXN.add(m.x,m.y,m.z,rs(.05),.24+Math.random()*.1,rs(.05),.9+Math.random()*.7,.03,.62,.6,.56,.2*Math.min(1,P.smk+.2)*Math.min(1,.3+P.heat),{gw:3.2,dr:.7})}}
- if(G.in.fire&&!P.ck&&!P.heal&&!(P.low&&P.getup>0)){if(w.auto||!G.fired){if(w.cal)fire();else attack();G.fired=1}}else if(!G.in.fire)G.fired=0;
+ if(G.in.fire&&!P.ck&&!P.heal&&!(P.low&&P.getup>0)){if(w.auto||!G.fired){if(w.cal)fire();else attack();G.fired=1}}else if(!G.in.fire)G.fired=P.dry=0;
  // how visible: light, stance and movement
  const tl=g.att.light&&P.flashOn;P.visT=(P.visT||0)-rdt;if(P.visT<=0){P.visT=.08;let v=lum(P.x,P.y+(P.low?.3:P.crouch?.7:1.2),P.z);if(tl)v=Math.max(v,.8);v=v*(P.low?.5:P.crouch?.75:1)+Math.min(.22,P.spd*.035);if(P.expose>0)v=1;P.visG=cl(v)}P.vis=damp(P.vis,P.visG,7,rdt);
  // a long gun comes up when there is a wall in front of it
