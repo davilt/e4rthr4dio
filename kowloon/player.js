@@ -233,11 +233,12 @@ function updPlayer(dt,rdt){
  let u=null,ud=1.35;if(P.drag)u={t:'body',o:P.drag,n:'DROP BODY'};else{for(const i of G.items.slice()){if(i.fly)continue;const d=Math.hypot(i.x-P.x,i.z-P.z);if(d<.8&&!P.air&&!i.own&&take(i,false))continue;if(d>1.1)i.own=0;if(d<ud&&W[i.k]&&!P.guns.some(g=>g&&g.k==i.k)){ud=d;u={t:'item',o:i,n:'TAKE '+W[i.k].n}}}
   for(const n of G.nades)if(n.kind=='frag'&&!n.hand&&n.age>.3){const d=Math.hypot(n.x-P.x,n.z-P.z);if(d<1.5&&n.y<P.y+1){ud=0;u={t:'nade',o:n,n:'THROW IT BACK'}}}
   for(const o of L.fuses){const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<1.05&&d<ud+.2){ud=d;u={t:'fuse',o,n:G.power>.5?'CUT POWER':'RESTORE POWER'}}}
+  if(L.router&&!STORY.on){const o=L.router,d=Math.hypot(o.fx-P.x,o.fz-P.z);if(d<1.15){const b=G.foes.some(f=>f.boss&&!f.dead);ud=0;u={t:'router',o,no:b,n:b?'KILL THE BOSS FIRST':'RESET THE ROUTER'}}}
   for(const o of L.doors){const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<1.25&&d<ud+.1){ud=d;u={t:'door',o,n:o.want?'CLOSE':'OPEN'}}}
   }
  G.use=u;
  // out through the fire door at the bottom
- if(!P.out&&stairs&&P.y<L.exit.y+.12){const e=L.exit;if(Math.hypot(P.x-e.door[0],P.z-e.door[1])<1.02){P.out=.001;SND.slam(e.door[0],e.door[1])}}if(P.out){P.out+=rdt;const e=G.xdoor;e.piv.rotation.y=e.ry+Math.min(1,P.out*3.2)*1.9;if(P.out>.62){P.out=0;G.fade=0;descend()}}}
+ if(!P.out&&G.fi!=7&&stairs&&P.y<L.exit.y+.12){const e=L.exit;if(Math.hypot(P.x-e.door[0],P.z-e.door[1])<1.02){P.out=.001;SND.slam(e.door[0],e.door[1])}}if(P.out){P.out+=rdt;const e=G.xdoor;e.piv.rotation.y=e.ry+Math.min(1,P.out*3.2)*1.9;if(P.out>.62){P.out=0;G.fade=0;descend()}}}
 // ================= takedown from behind: hands, then the tool, close and ugly
 // is the floor clear between us and the spot behind him
 function reachable(f){const a=f.x-Math.sin(f.yaw)*.62,b=f.z-Math.cos(f.yaw)*.62,n=Math.ceil(Math.hypot(a-P.x,b-P.z)/.15);for(let i=1;i<=n;i++){const x=P.x+(a-P.x)*i/n,z=P.z+(b-P.z)*i/n;for(const[p,q]of[[.13,.13],[-.13,.13],[.13,-.13],[-.13,-.13]]){const c=ix(Math.floor((x+p)/CS),Math.floor((z+q)/CS));if(L.ai[c]||L.mv[c]&&!L.doorCell?.[c])return false}}return true}

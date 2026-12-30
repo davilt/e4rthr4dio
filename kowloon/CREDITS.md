@@ -1,4 +1,4 @@
-# GROUND FLOOR credits
+# DISCONNECTED credits
 
 ## People and motion
 Bodies, faces, clothes and motion-captured walks, runs and idles: [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), MIT License (below). Changed here: masks and hoods sculpted and painted, clothes regraded, badges replaced, dirt and blood added, hands posed, bones reduced, clips cut into loops.

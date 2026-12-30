@@ -85,7 +85,7 @@ pa(){for(const[i,f]of[[0,660],[1,520]])setTimeout(()=>this.o({t:'triangle',f,d:.
 stems:null,
 score(){const c=this.ctx,m=this.mus=c.createGain();m.gain.value=0;m.connect(this.duck);Promise.all(['calm','sus','fight'].map(k=>fetch(PICS+k+'.mp3').then(r=>{if(!r.ok)throw Error(k);return r.arrayBuffer()}).then(b=>c.decodeAudioData(b)))).then(B=>{const at=c.currentTime+.1;this.stems=B.map(b=>{const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.loop=true;s.loopStart=.25;s.loopEnd=80.25;g.gain.value=0;s.connect(g);g.connect(m);s.start(at,.25);return{s,g,v:0}});this.mood()}).catch(e=>console.warn('score',e));setInterval(()=>this.mood(),150);
  document.addEventListener('visibilitychange',()=>document.hidden?c.suspend():c.resume())},
-mood(){const c=this.ctx,S=this.stems;if(!S)return;const t=c.currentTime,st=G.state,h=st=='play'?this.heat:0,dead=st=='dead'||P&&P.dead&&st=='play';this.mus.gain.setTargetAtTime((OPT.mus??.8)*(st=='pause'||st=='inv'?.45:1)*(this.ts<.7?.8:1)*1.5,t,.4);
+mood(){const c=this.ctx,S=this.stems;if(!S)return;const t=c.currentTime,st=G.state,h=st=='play'?this.heat:0,dead=st=='dead'||P&&P.dead&&st=='play';this.mus.gain.setTargetAtTime((STORY.playing?0:1)*(OPT.mus??.8)*(st=='pause'||st=='inv'?.45:1)*(this.ts<.7?.8:1)*1.5,t,.4);
  // danger arrives quickly and leaves slowly
  [h>=2?.55:dead?.7:1,h>=2?.5:h>=1?1:0,h>=2&&!dead?1:0].forEach((v,i)=>{const q=S[i];if(q.v!==v){q.g.gain.cancelScheduledValues(t);q.g.gain.setTargetAtTime(v,t,v>q.v?(i==2?.35:i?1.1:1.5):(i==2?3.2:2.6));q.v=v}});const r=this.ts<.7?.84:1;if(this.rt!==r){this.rt=r;for(const q of S)q.s.playbackRate.setTargetAtTime(r,t,.12)}}
 };
