@@ -30,11 +30,11 @@ const SCENE={
   // the run-up, the landing, the table, and where he stands
   for(let u=Math.max(0,da-6);u<H;u++)for(let a=m-2;a<m+2;a++)l.clear[cell(u,a)]=1;for(let u=da+1;u<da+10;u++)for(let a=m-3;a<m+4;a++)if(a<A)l.clear[cell(u,a)]=1;
   p.tab=[];for(let u=da+3;u<da+7;u++)for(let a=m-1;a<m+1;a++){const c=cell(u,a);l.mv[c]=1;p.tab.push(c)}
-  p.stand=[];for(let a=p.sa;a<p.sa+2;a++){const c=cell(da-1,a);l.mv[c]=1;l.clear[c]=1;p.stand.push(c);l.clear[cell(da-2,a)]=1}
+  p.stand=[];for(let a=m-1;a<m+1;a++)p.stand.push(cell(da-1,a));
   p.room=A_;p.w=w;const d=this.at(p,1,0),e=this.at(p,0,0),b=this.at(p,0,1);p.dx=(d[0]-e[0])/CS;p.dz=(d[1]-e[1])/CS;p.sx=(b[0]-e[0])/CS;p.sz=(b[1]-e[1])/CS;p.yaw=Math.atan2(p.dx,p.dz);
   p.rt=p.sz*p.dx-p.sx*p.dz>0?1:-1;p.foe=this.at(p,da+9,m+2*p.rt);l.scene=p;const s=this.at(p,da+9,m-p.rt);return[Math.round(s[0]/CS),Math.round(s[1]/CS)]},
  dress(l,p,B,r,h){const{light,CH,splot,PR,PU_}=h,at=(u,a)=>this.at(p,u,a),turn=(p.v?1:0),J=a=>(r()-.5)*a,{da,m,A}=p;
-  for(const c of p.tab){l.vh[c]=.8;l.open[c]=1}for(const c of p.stand)l.vh[c]=.8;
+  for(const c of p.tab){l.vh[c]=.8;l.open[c]=1}for(const c of p.stand){l.vh[c]=.46;l.open[c]=1}
   // the table is end on to the window, so whoever comes through goes down the length of it
   const t=at(da+5,m);B.tf(t[0],t[1],turn);B.mesh('painted_wooden_table',0,0,0,0);B.T=null;
   const it=[],put=(k,u,a,hh,rad,o)=>{const q=at(da+5+u/CS,m+a/CS);it.push({k,x:q[0],y:.8,z:q[1],h:hh,rad,rot:r()*6.28,...o})};
@@ -44,12 +44,12 @@ const SCENE={
   for(const[u,a,o]of[[-.55,.78,0],[.35,.8,0],[-.2,-.8,1],[.62,-.78,1]]){const q=at(da+5+u/CS,m+a/CS);l.dyn.push({k:o?'folding_wooden_stool':'painted_wooden_chair_01',x:q[0],z:q[1],rot:Math.atan2(-Math.sign(a)*p.sx,-Math.sign(a)*p.sz)+J(.5)})}
   // his light is on. the light on this side is one small bulb over the gun
   const bulb=(q,y,c,I,R)=>{const i=light(q[0],y,q[1],c,I,R,'steady',{type:'bulb'});B.tube([[q[0],CH,q[1]],[q[0],y+.12,q[1]]],.01,[.06,.06,.06]);B.cyl('metal',q[0],y+.05,q[1],.03,.08,[.3,.3,.28],{n:8});B.cyl('plain',q[0],y-.03,q[1],.05,.09,[1,1,1],{em:4,ei:i,n:7,r2:.03});return i};
-  bulb(at(da+8,m-.5),CH-.7,'#ffc06a',2.5,9);bulb(at(da-1.3,p.sa+1),1.95,'#ffb060',1.3,5.5);
+  bulb(at(da+8,m-.5),CH-.7,'#ffc06a',2.5,9);bulb(at(da-1.7,m+1.4*p.rt),CH-.62,'#ffb060',1.5,5.5);
   {const q=at(da*.3,p.sa?1.6:A-1.6);light(q[0],1.9,q[1],'#a8c4cc',.9,5.5,'steady',{mains:0,type:'sky'})}
-  // what the gun is lying on
-  const sa=p.sa+1,s=at(da-.5,sa);B.tf(s[0],s[1],turn);B.T.x=s[0];const long=!p.v;B.T=null;const bx=(mat,u,a,y,lu,hh,la,c)=>{const q=at(u,a);p.v?B.box(mat,q[0],y,q[1],la,hh,lu,c):B.box(mat,q[0],y,q[1],lu,hh,la,c)};
-  bx('wood',da-.5,sa,.75,.48,.05,.98,[.72,.56,.4]);bx('wood',da-.5,sa,.2,.42,.035,.9,[.6,.46,.34]);for(const a of[sa-.88,sa+.88])for(const u of[-.86,-.14])bx('wood',da+u,a,0,.05,.75,.05,[.5,.38,.28]);
-  p.gun=at(da-.5,sa);p.box=at(da-2.4,sa+.1);
+  // what the gun is lying on: a bench pushed up under the sill, so taking it leaves him looking through the glass
+  const bx=(mat,u,a,y,lu,hh,la,c)=>{const q=at(u,a);p.v?B.box(mat,q[0],y,q[1],la,hh,lu,c):B.box(mat,q[0],y,q[1],lu,hh,la,c)};
+  bx('wood',da-.42,m,.41,.36,.05,1.16,[.72,.56,.4]);for(const a of[m-1.02,m+1.02]){bx('wood',da-.42,a,0,.3,.41,.045,[.5,.38,.28]);}bx('wood',da-.42,m,.16,.06,.05,1.0,[.5,.38,.28]);
+  p.gun=at(da-.45,m);p.box=at(da-2.6,m-2.6*p.rt);
   // there was a door beside the window once. it has been boarded over, which is why it is the window
   if(A>=9){const da_=p.sa?1.15:A-1.15,D=(mat,a,y,la,hh,c,o,z=0)=>{const q=at(da-z/CS-o/CS/2,da_+a/CS);p.v?B.box(mat,q[0],y,q[1],la,hh,o,c):B.box(mat,q[0],y,q[1],o,hh,la,c)};
    D('wood',0,0,.88,2.04,[.42,.3,.22],.04);D('wood',0,2.04,1.06,.09,[.36,.28,.2],.07);for(const s of[-1,1])D('wood',s*.485,0,.09,2.08,[.36,.28,.2],.07);
@@ -58,7 +58,7 @@ const SCENE={
  // ---- while it is being played
  st:0,reset(){this.st=0;this.air=0;this.f=null;this.t=0;this.mk&&(this.mk.style.display='none');const p=L.scene;if(!p)return;p.w=L.windows[p.wi];
   const f=this.f=G.foes.find(f=>f.scene);if(f){f.yaw=Math.atan2(-p.dx-p.sx*p.rt*.9,-p.dz-p.sz*p.rt*.9);f.y0=f.yaw}
-  addItem('r870',p.gun[0],p.gun[1],{});const i=G.items[G.items.length-1];this.gun=i;i.x=p.gun[0];i.z=p.gun[1];i.mesh.position.set(i.x-p.sx*.32,.815,i.z-p.sz*.32);i.mesh.rotation.set(0,0,0);i.mesh.quaternion.setFromAxisAngle(UP,Math.atan2(p.sx,p.sz)+.06).multiply(new THREE.Quaternion().setFromAxisAngle(v3(0,0,1),1.5708));
+  addItem('r870',p.gun[0],p.gun[1],{});const i=G.items[G.items.length-1];this.gun=i;i.x=p.gun[0];i.z=p.gun[1];i.mesh.position.set(i.x-p.sx*.32,.475,i.z-p.sz*.32);i.mesh.rotation.set(0,0,0);i.mesh.quaternion.setFromAxisAngle(UP,Math.atan2(p.sx,p.sz)+.06).multiply(new THREE.Quaternion().setFromAxisAngle(v3(0,0,1),1.5708));{i.mesh.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(i.mesh,true),dx=p.gun[0]-(b.min.x+b.max.x)/2,dz=p.gun[1]-(b.min.z+b.max.z)/2;i.mesh.position.x+=dx;i.mesh.position.z+=dz}
   addItem('12GA',p.box[0],p.box[1]);const b=G.items[G.items.length-1];b.x=p.box[0];b.z=p.box[1];b.mesh.position.set(b.x,0,b.z)},
  // cells past the glass: negative is still in his room
  past(x,z){const w=L.scene.w;return(x-w.x)*L.scene.dx+(z-w.z)*L.scene.dz},
