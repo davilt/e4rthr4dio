@@ -88,5 +88,5 @@ score(){const c=this.ctx,m=this.mus=c.createGain();m.gain.value=0;m.connect(this
  document.addEventListener('visibilitychange',()=>document.hidden?c.suspend():c.resume())},
 mood(){const c=this.ctx,S=this.stems;if(!S)return;const t=c.currentTime,st=G.state,h=st=='play'?this.heat:0,dead=st=='dead'||P&&P.dead&&st=='play';this.mus.gain.setTargetAtTime((STORY.playing?0:1)*(OPT.mus??.8)*(st=='pause'||st=='inv'?.45:1)*(this.ts<.7?.8:1)*1.5,t,.4);
  // danger arrives quickly and leaves slowly
- [h>=2?.55:dead?.7:1,h>=2?.5:h>=1?1:0,h>=2&&!dead?1:0].forEach((v,i)=>{const q=S[i];if(q.v!==v){q.g.gain.cancelScheduledValues(t);q.g.gain.setTargetAtTime(v,t,v>q.v?(i==2?.35:i?1.1:1.5):(i==2?3.2:2.6));q.v=v}});const r=this.ts<.7?.84:1;if(this.rt!==r){this.rt=r;for(const q of S)q.s.playbackRate.setTargetAtTime(r,t,.12)}}
+ [h>=2?.55:dead?.7:1,h>=2?.5:h>=1?1:0,h>=2&&!dead?1:0].forEach((v,i)=>{const q=S[i];if(q.v!==v){q.g.gain.cancelScheduledValues(t);q.g.gain.setTargetAtTime(v,t,v>q.v?(i==2?.35:i?1.1:1.5):(i==2?3.2:2.6));q.v=v}});const r=(this.ts<.7?.84:1)*(HEART.on&&st=='play'?1+Math.round(cl((HEART.bpm-110)/80)*6)*.025:1);if(this.rt!==r){this.rt=r;for(const q of S)q.s.playbackRate.setTargetAtTime(r,t,.12)}}
 };
