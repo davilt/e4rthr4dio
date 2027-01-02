@@ -200,7 +200,7 @@ function saveOpt(){store.set('opt3',OPT);SND.vol=OPT.vol;if(SND.out)SND.out.gain
 const HELP=[['WASD','MOVE - SHIFT RUN'],['LMB','SWING - HOLD FOR HEAVY - FIRE'],['RMB','GUARD - PARRY - AIM'],['SPACE','ROLL - THROUGH WINDOWS TOO - SHOOT DIVE WITH A GUN'],['SHIFT C','SLIDE'],['C','SNEAK'],['F','KICK - FINISH - HOLD BEHIND HIM'],['G','THROW WEAPON'],['B','THROW BOTTLE'],['N','GRENADE - HOLD TO AIM AND COOK'],['L','LOCK ON'],['Q','SLOW TIME'],['E','USE'],['R','RELOAD - AGAIN WHEN DEAD'],['Z','LAUNCHER'],['X','KNOCK'],['T','FLASHLIGHT'],['H','PAINKILLERS'],['V','SWAP SHOULDER - MIDDLE MOUSE'],['1 2 3 4','WEAPONS - TWO LONG GUNS'],['TAB','ATTACHMENTS']];
 function keysHelp(){$('keys').replaceChildren(...HELP.map(([k,t])=>{const d=document.createElement('div');d.append(...(k?[mkTape(k,20,'red')]:[]),mkTape(t,20));return d}))}
 // goes up by one with every update; the shipping script writes it
-const VER='1.48';
+const VER='1.49';
 function menu(){const s=store.get('save'),m=$('menu');const b=(t,f)=>{const e=mkTape(t,36,'black','button');e.onclick=()=>{SND.init();SND.click(.5);f()};return e};
  const T=document.createElement('div');T.className='ttl';T.append(mkTape('DISCONNECTED',STORY.big()));
  STORY.title(1);m.replaceChildren(T,...(s&&(s.fi||s.inv.guns[1])?[b('CONTINUE FLOOR '+FLOORS[s.fi].n,()=>startFloor(s.fi,s.seed,s.inv))]:[]),b('NEW GAME',()=>{G.score=0;STORY.film('intro',()=>startFloor(0,(Math.random()*1e6)|0,null))}),b('FLATLINE',()=>HEART.start()),b('CONTROLS',()=>keysHelp()),b('CREDITS',()=>$('keys').replaceChildren(...[['PEOPLE + MOTION','MICROSOFT ROCKETBOX - MIT'],['MOVES','QUATERNIUS - CC0'],['PROPS + SURFACES','POLY HAVEN - CC0'],['MP5','GINTOKI1234 - CC BY 4.0'],['M4A1 - MK23','FIREWARDEN - CC BY 4.0'],['870 - PM-9','8SIANDUDE - CC BY 4.0'],['SIG M17','PAXANTRIU - CC BY 4.0'],['RHINO','SASIMA - CC BY 4.0'],['SAIGA','DSAMUTA - CC BY 4.0'],['AK','LAMOOT - CC0'],['GLOCK','TMC - CC0'],['GUN SOUNDS','FREE FIREARM LIBRARY - CC0'],['SUPPRESSED','ASTRONAUT77890 - CC BY 4.0'],['HANDLING','MEEMD1C KVV AUDIO - CC BY 4.0'],['','MITTELMORDER CRENSHAWZ10 - CC BY 3.0'],['FOOTSTEPS','KENNEY - CC0'],['BRASS','GRAYJOY - CC0'],['3D','THREE.JS - MIT']].map(([k,t])=>{const d=document.createElement('div');d.append(...(k?[mkTape(k,20,'red')]:[]),mkTape(t,20));return d}))),mkTape('VERSION '+VER,18));$('keys').replaceChildren();
@@ -216,10 +216,23 @@ function initInput(){addEventListener('keydown',e=>{const a=MAP[e.code];if(!a)re
  let had=0;document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)had=1;else if(had&&G.state=='play'){had=0;setState('pause')}else had=0});addEventListener('blur',()=>{if(G.state=='play'&&!G.test)setState('pause')});
  // touch
  TOUCH.init(c)}
-/* by place: B below, A right, Y left, X above */const PB={0:'dive',1:'use',2:'reload',3:'crouch',4:'slow',5:'exec',8:'inv',9:'pause',10:'torch',11:'swap',12:'heal',13:'throw',14:'frag',15:'gun'},pbs={};
-function pad(dt){const A=navigator.getGamepads?[...navigator.getGamepads()].filter(q=>q&&q.connected!==false):[],p=A.find(q=>q.buttons.some(b=>b.pressed))||A.find(q=>q.index===pbs.ix)||A[0];if(p)pbs.ix=p.index;if(!p){TOUCH.pad(0);return null}if(p.buttons.some(b=>b.pressed||b.value>.3)||p.axes.slice(0,4).some(a=>Math.abs(a)>.35))TOUCH.pad(1);for(const i in PB){const d=p.buttons[i]?.pressed;if(d&&!pbs[i]){if(PB[i]=='gun'){let s=P.slot;for(let k=0;k<4;k++){s=(s+1)%4;if(P.guns[s])break}press('s'+s)}else if(i==13)pbs.dn=.0001;/* aiming with a launcher fitted, the kick button sends one */else{const a=pbs['a'+i]=i==5&&G.in.aim&&P.gun.att.gl?'gl':PB[i];press(a)}}
-  /* down: a tap throws a bottle, a hold throws what is in the hands */if(i==13){if(pbs.dn){if(d){pbs.dn+=dt;if(pbs.dn>.35){pbs.dn=0;press('throw')}}else{pbs.dn=0;press(P.bottles>0?'bottle':'throw')}}}else if(!d&&pbs[i]&&PB[i]!='gun')release(pbs['a'+i]||PB[i]);pbs[i]=d}
- if(G.state!='play')return null;const z=v=>Math.abs(v)<.15?0:v,a=z(p.axes[0]),b=-z(p.axes[1]),q=z(p.axes[2]),r=z(p.axes[3]);if(q||r)look(q*Math.abs(q)*1500*dt,r*Math.abs(r)*1000*dt);const f=p.buttons[7]?.value>.3,m=p.buttons[6]?.value>.3;if(f!=pbs.f){G.in.fire=f?1:0;pbs.f=f}if(m!=pbs.m){G.in.aim=m?1:0;pbs.m=m}if(a||b){G.in.run=Math.hypot(a,b)>.95&&!G.in.aim?1:0;return[a,b]}return null}
+// by place: 0 B below, 1 A right, 2 Y left, 3 X above. the ones with a tap and a hold are told apart by time
+const PB={0:'dive',1:'use',2:'melee',3:'crouch',4:'slow',5:'reload',8:'inv',9:'pause',10:'run',11:'swap',12:'heal',13:'throw',14:'frag',15:'gun'},pbs={h:{}};
+const PADT={// button: what a tap does, what a hold does
+ reload:[()=>P.w.cal?press('reload'):kick_(),()=>kick_()],swap:[()=>press('swap'),()=>press('torch')],throw:[()=>press(P.bottles>0?'bottle':'throw'),()=>press('throw')]};
+const kick_=()=>{if(G.state=='play'&&!P.dead&&!P.exec&&!G.kc&&!(P.last>0))kick()};
+// melee from whatever is in the hands: behind a man or over one it finishes him, otherwise it swings, and the gun comes back up after
+function padHit(){if(G.state!='play'||P.dead||P.exec||G.kc||P.last>0||P.heal||P.ck||P.thr)return;if(G.prey||G.fin){pbs.ex=1;press('exec');return}const s=P.slot;attack();if(P.mv&&s)pbs.back=s;if(P.slot==0&&!P.w.cal){G.in.fire=1;G.fired=1;pbs.sw=1}}
+function pad(dt){const A=navigator.getGamepads?[...navigator.getGamepads()].filter(q=>q&&q.connected!==false):[],p=A.find(q=>q.buttons.some(b=>b.pressed))||A.find(q=>q.index===pbs.ix)||A[0];if(p)pbs.ix=p.index;if(!p){TOUCH.pad(0);return null}if(p.buttons.some(b=>b.pressed||b.value>.3)||p.axes.slice(0,4).some(a=>Math.abs(a)>.35))TOUCH.pad(1);
+ for(const i in PB){const d=!!p.buttons[i]?.pressed,was=pbs[i],k=PB[i],H=pbs.h;pbs[i]=d;
+  if(d&&!was){if(k=='gun'){pbs.back=0;let s=P.slot;for(let n=0;n<4;n++){s=(s+1)%4;if(P.guns[s])break}press('s'+s)}else if(k=='run')pbs.run=!pbs.run;else if(k=='melee')padHit();else if(k=='reload'&&G.in.aim&&P.gun.att.gl)press('gl');else if(PADT[k])H[k]=.0001;else press(k)}
+  if(PADT[k]&&H[k]){if(G.state!='play')H[k]=0;else if(d){if((H[k]+=dt)>.35){H[k]=0;PADT[k][1]()}}else{H[k]=0;PADT[k][0]()}}
+  else if(!d&&was){if(k=='melee'){if(pbs.ex){pbs.ex=0;release('exec')}if(pbs.sw){pbs.sw=0;G.in.fire=pbs.f?1:0}}else if(k!='gun'&&k!='run'&&!PADT[k])release(k)}}
+ if(G.state!='play'){pbs.run=0;pbs.back=0;return null}const z=v=>Math.abs(v)<.15?0:v,a=z(p.axes[0]),b=-z(p.axes[1]),q=z(p.axes[2]),r=z(p.axes[3]);if(q||r)look(q*Math.abs(q)*1500*dt,r*Math.abs(r)*1000*dt);const f=p.buttons[7]?.value>.3,m=p.buttons[6]?.value>.3;
+ if(pbs.back){if(P.slot)pbs.back=0;else if(!P.mv&&!pbs.sw&&(f||m||P.comT<=0)){press('s'+pbs.back);pbs.back=0}}
+ if(f!=pbs.f){G.in.fire=f?1:0;pbs.f=f}if(m!=pbs.m){G.in.aim=m?1:0;pbs.m=m}
+ // one click and he runs until he stops, aims or ducks
+ if(!a&&!b||m||P.crouch&&!pbs[10])pbs.run=0;if(a||b){G.in.run=pbs.run?1:0;return[a,b]}if(G.pad)G.in.run=0;return null}
 // ================= frame
 let lt=0;
 function tick(rdt){G.t+=rdt;const st=G.state,play=st=='play';if(st=='load')return;const pm=pad(rdt);if(st=='pause'||st=='inv')return;

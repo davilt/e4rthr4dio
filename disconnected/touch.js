@@ -14,7 +14,7 @@ const TOUCH={b:{},ls:null,lk:null,
  // a controller in the hands clears the thumbs off the screen; a finger on the glass, or pulling the controller out, brings them back
  pad(v){if(!!G.pad==!!v)return;G.pad=v;if(G.touch){G.in.fire=G.in.aim=0;this.clear();document.body.classList.toggle('touch',!v);if(!v)this.lay()}},
  // the buttons go by their Nintendo Switch names
- key(k){return{use:'A',dive:'B',crouch:'X',reload:'Y',exec:'R',slow:'L',fire:'ZR',aim:'ZL',heal:'UP',frag:'LEFT',gun:'RIGHT',bottle:'DOWN',gl:'ZL + R'}[k]||''},
+ key(k){return{use:'A',dive:'B',crouch:'X',reload:'R',exec:'Y',slow:'L',fire:'ZR',aim:'ZL',heal:'UP',frag:'LEFT',gun:'RIGHT',bottle:'DOWN',gl:'ZL + R'}[k]||''},
  init(c){const on=()=>{this.pad(0);if(G.touch)return;G.touch=1;document.body.classList.add('touch');this.lay()};addEventListener('touchstart',on,{passive:true,capture:true});for(const n of['keydown','mousedown'])addEventListener(n,()=>this.pad(0),true);addEventListener('gamepaddisconnected',()=>this.pad(0));if(matchMedia('(hover:none) and (pointer:coarse)').matches)on();
   for(const[a,t,,,r]of this.R)this.mk(a,t,r,a=='fire');for(const[a,t]of this.I)this.mk(a,t,25);this.mk('use','USE',34);this.mk('pause','MENU',24);this.mk('inv','BAG',24);
   const s=this.s=document.createElement('div');s.id='stk';s.append(document.createElement('i'));$('tb').append(s);
