@@ -12,9 +12,9 @@ const TOUCH={b:{},ls:null,lk:null,
  lab(b,t,c='black',n=''){const q=t+c+n+this.k;if(b._t==q)return;b._t=q;const r=+b.style.getPropertyValue('--r'),v=b.firstChild;tape(v,t,r>40?19:r>29?15:13,c);v.style.transform='';const w=parseFloat(v.style.width)||v.width/2,m=r*(this.k||1)*(r<29?2.02:1.75);v.style.transform=w>m?`scale(${(m/w).toFixed(3)})`:'';if(n==='')delete b.dataset.n;else b.dataset.n=n;b.setAttribute('aria-label',t+(n===''?'':' '+n))},
  rel:[],
  // a controller in the hands clears the thumbs off the screen; a finger on the glass, or pulling the controller out, brings them back
- pad(v,id){if(v&&id!==undefined)this.ps=/054c|dualshock|dualsense|playstation/i.test(id);if(!!G.pad==!!v)return;G.pad=v;if(G.touch){G.in.fire=G.in.aim=0;this.clear();document.body.classList.toggle('touch',!v);if(!v)this.lay()}},
- // what a button is called on the thing he is holding
- key(k){const p=this.ps;return{use:p?'TRIANGLE':'Y',exec:p?'R1':'RB',dive:p?'CROSS':'A',fire:p?'R2':'RT',heal:'UP',frag:'LEFT',gun:'RIGHT'}[k]||''},
+ pad(v){if(!!G.pad==!!v)return;G.pad=v;if(G.touch){G.in.fire=G.in.aim=0;this.clear();document.body.classList.toggle('touch',!v);if(!v)this.lay()}},
+ // the buttons go by their Nintendo Switch names
+ key(k){return{use:'A',dive:'B',crouch:'X',reload:'Y',exec:'R',slow:'L',fire:'ZR',aim:'ZL',heal:'UP',frag:'LEFT',gun:'RIGHT',bottle:'DOWN',gl:'ZL + R'}[k]||''},
  init(c){const on=()=>{this.pad(0);if(G.touch)return;G.touch=1;document.body.classList.add('touch');this.lay()};addEventListener('touchstart',on,{passive:true,capture:true});for(const n of['keydown','mousedown'])addEventListener(n,()=>this.pad(0),true);addEventListener('gamepaddisconnected',()=>this.pad(0));if(matchMedia('(hover:none) and (pointer:coarse)').matches)on();
   for(const[a,t,,,r]of this.R)this.mk(a,t,r,a=='fire');for(const[a,t]of this.I)this.mk(a,t,25);this.mk('use','USE',34);this.mk('pause','MENU',24);this.mk('inv','BAG',24);
   const s=this.s=document.createElement('div');s.id='stk';s.append(document.createElement('i'));$('tb').append(s);
