@@ -11,7 +11,11 @@ const TOUCH={b:{},ls:null,lk:null,
   this.rel.push(()=>{id=null;b.classList.remove('dn')});b.addEventListener('touchstart',down,{passive:false});b.addEventListener('touchmove',move,{passive:false});b.addEventListener('touchend',up,{passive:false});b.addEventListener('touchcancel',up,{passive:false});b.addEventListener('contextmenu',e=>e.preventDefault());return b},
  lab(b,t,c='black',n=''){const q=t+c+n+this.k;if(b._t==q)return;b._t=q;const r=+b.style.getPropertyValue('--r'),v=b.firstChild;tape(v,t,r>40?19:r>29?15:13,c);v.style.transform='';const w=parseFloat(v.style.width)||v.width/2,m=r*(this.k||1)*(r<29?2.02:1.75);v.style.transform=w>m?`scale(${(m/w).toFixed(3)})`:'';if(n==='')delete b.dataset.n;else b.dataset.n=n;b.setAttribute('aria-label',t+(n===''?'':' '+n))},
  rel:[],
- init(c){const on=()=>{if(G.touch)return;G.touch=1;document.body.classList.add('touch');this.lay()};addEventListener('touchstart',on,{passive:true});if(matchMedia('(hover:none) and (pointer:coarse)').matches)on();
+ // a controller in the hands clears the thumbs off the screen; a finger on the glass, or pulling the controller out, brings them back
+ pad(v,id){if(v&&id!==undefined)this.ps=/054c|dualshock|dualsense|playstation/i.test(id);if(!!G.pad==!!v)return;G.pad=v;if(G.touch){G.in.fire=G.in.aim=0;this.clear();document.body.classList.toggle('touch',!v);if(!v)this.lay()}},
+ // what a button is called on the thing he is holding
+ key(k){const p=this.ps;return{use:p?'TRIANGLE':'Y',exec:p?'R1':'RB',dive:p?'CROSS':'A',fire:p?'R2':'RT',heal:'UP',frag:'LEFT',gun:'RIGHT'}[k]||''},
+ init(c){const on=()=>{this.pad(0);if(G.touch)return;G.touch=1;document.body.classList.add('touch');this.lay()};addEventListener('touchstart',on,{passive:true,capture:true});for(const n of['keydown','mousedown'])addEventListener(n,()=>this.pad(0),true);addEventListener('gamepaddisconnected',()=>this.pad(0));if(matchMedia('(hover:none) and (pointer:coarse)').matches)on();
   for(const[a,t,,,r]of this.R)this.mk(a,t,r,a=='fire');for(const[a,t]of this.I)this.mk(a,t,25);this.mk('use','USE',34);this.mk('pause','MENU',24);this.mk('inv','BAG',24);
   const s=this.s=document.createElement('div');s.id='stk';s.append(document.createElement('i'));$('tb').append(s);
   c.addEventListener('touchstart',e=>{e.preventDefault();if(G.state!='play')return;for(const t of e.changedTouches){if(t.clientX<innerWidth*.45&&!this.ls){const m=this.sr+8;this.ls={id:t.identifier,x:Math.max(m,t.clientX),y:Math.min(innerHeight-m,t.clientY)};this.move(t)}else if(!this.lk)this.lk={id:t.identifier,x:t.clientX,y:t.clientY}}},{passive:false});
@@ -29,7 +33,7 @@ const TOUCH={b:{},ls:null,lk:null,
   put(this.b.use,(nar?150:330)*k+sr,(nar?330:150)*k+sb);
   this.hx=(nar?72:88)*k+sl;this.hy=H-(nar?76:86)*k-sb;if(!this.ls){this.s.style.left=this.hx+'px';this.s.style.top=this.hy+'px'}this.ix=34*k+sl;this.iy=(nar?178:190)*k+sb},
  // once a frame: what can be pressed, what is held, how many are left
- step(){if(!G.touch||!this.s||!P||!P.gun)return;const g=P.gun,k=this.k,b=this.b,on=(a,v)=>b[a].classList.toggle('on',!!v),lab=(a,t,c)=>this.lab(b[a],t,c);
+ step(){if(!G.touch||G.pad||!this.s||!P||!P.gun)return;const g=P.gun,k=this.k,b=this.b,on=(a,v)=>b[a].classList.toggle('on',!!v),lab=(a,t,c)=>this.lab(b[a],t,c);
   on('aim',G.in.aim);on('crouch',P.crouch);on('slow',G.slow);lab('fire',P.w.cal?'FIRE':'HIT','red');lab('exec',G.prey?'KILL':G.fin?'FINISH':'KICK',G.prey||G.fin?'red':'black');on('exec',G.prey||G.fin);
   b.reload.classList.toggle('off',!P.w.cal);b.aim.classList.toggle('off',!P.w.cal&&P.w.key=='fists'&&0);on('reload',P.w.cal&&!g.ammo&&P.am[P.w.cal]>0);
   const u=G.use&&!G.use.no;b.use.style.display=u&&!P.exec?'':'none';if(u)lab('use',{door:'DOOR',router:'RESET',nade:'THROW',fuse:HEART.on?'SHOCK':'POWER'}[G.use.t]||'TAKE','yellow');

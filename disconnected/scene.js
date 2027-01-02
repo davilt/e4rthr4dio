@@ -72,11 +72,11 @@ const SCENE={
   else if(!this.inside())this.st=0;else if(P.guns.some(g=>g&&g.k=='r870'))this.st=2;else this.st=1},
  // the instructions come up where every other prompt does, one at a time
  say(){const p=L.scene;if(!p||this.st>=9||!this.st||P.dead)return null;const T=G.touch,d=-this.past(P.x,P.z);
-  if(this.st==3)return this.f&&!this.f.dead&&P.air?[T?'FIRE - SHOOT HIM':'LEFT MOUSE - SHOOT HIM','red']:null;
+  if(this.st==3)return this.f&&!this.f.dead&&P.air?[G.pad?TOUCH.key('fire')+' - SHOOT HIM':T?'FIRE - SHOOT HIM':'LEFT MOUSE - SHOOT HIM','red']:null;
   if(P.air)return null;if(this.st==1)return['TAKE THE SHOTGUN','black'];
-  if(!P.w.cal)return[T?'GUN - SHOTGUN':'MOUSE WHEEL - SHOTGUN','black'];
+  if(!P.w.cal)return[G.pad?TOUCH.key('gun')+' - SHOTGUN':T?'GUN - SHOTGUN':'MOUSE WHEEL - SHOTGUN','black'];
   const w=p.w,a=Math.abs((P.x-w.x)*p.sx+(P.z-w.z)*p.sz),face=Math.sin(G.yaw)*p.dx+Math.cos(G.yaw)*p.dz;
-  if(a>1.1||face<.8)return['OUT THROUGH THE WINDOW','black'];if(d>3.1)return['RUN AT THE WINDOW','black'];return[T?'DIVE - JUMP THROUGH':'SPACE - JUMP THROUGH','yellow']},
+  if(a>1.1||face<.8)return['OUT THROUGH THE WINDOW','black'];if(d>3.1)return['RUN AT THE WINDOW','black'];return[G.pad?TOUCH.key('dive')+' - JUMP THROUGH':T?'DIVE - JUMP THROUGH':'SPACE - JUMP THROUGH','yellow']},
  // four corners round the sash
  mark(){let e=this.mk;if(!e){e=this.mk=document.createElement('div');e.id='goal';$('hud').append(e)}const p=L.scene;if(!p||this.st!=2||P.air||P.dead){e.style.display='none';return}const w=p.w,W_=w.n*CS/2;let x0=9,x1=-9,y0=9,y1=-9;for(const s of[-1,1])for(const y of[.9,2.02]){const q=v3(w.x+p.sx*s*W_,y,w.z+p.sz*s*W_).project(CAM);if(q.z>1){e.style.display='none';return}x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
   e.style.display='block';e.style.left=(x0*.5+.5)*100+'%';e.style.width=(x1-x0)*50+'%';e.style.top=(-y1*.5+.5)*100+'%';e.style.height=(y1-y0)*50+'%';const s=this.say();e.style.color=s&&s[1]=='yellow'?'#e0b32a':'#e8e8e0';e.style.opacity=.72+.2*Math.sin(G.t*2.4)}};
